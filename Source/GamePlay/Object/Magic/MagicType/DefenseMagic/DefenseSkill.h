@@ -1,6 +1,7 @@
 #pragma once
 #include "GamePlay/Object/Magic/IMagicSkill.h"
 #include "System/UI/EffectEditor/EffectManager/CustomEffectManager.h"
+#include "GamePlay/Object/Magic/MagicType/DefenseMagic/DefenseMagic.h"
 
 
 class DefenseSkill : public IMagicSkill

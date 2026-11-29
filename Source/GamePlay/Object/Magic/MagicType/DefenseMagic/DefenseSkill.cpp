@@ -64,4 +64,5 @@ void DefenseSkill::Update(const MagicContext& ctx, float elapsedTime)
 // GUI•`‰æ
 void DefenseSkill::DrawGUI()
 {
+
 }

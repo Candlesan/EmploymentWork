@@ -79,6 +79,9 @@ public:
 	// モデル取得
 	virtual std::shared_ptr<Model> GetModel() { return nullptr; }
 
+	// 指定したボーンのワールド座標を取得する（見つかったら true）
+	bool GetBoneWorldPosition(const char* boneName, DirectX::XMFLOAT3& outPos);
+
 	// 速度取得 / 設定
 	const DirectX::XMFLOAT3& GetVelocity() const { return velocity; }
 	const DirectX::XMFLOAT3& GetActualVelocity() const { return actualVelocity; }

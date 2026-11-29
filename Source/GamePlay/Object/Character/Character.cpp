@@ -97,6 +97,20 @@ void Character::UpdateVelocity(float elapsedTime)
 	UpdateVerticalMove(elapsedTime);
 }
 
+// 指定したボーンのワールド座標を取得する（見つかったら true）
+bool Character::GetBoneWorldPosition(const char* boneName, DirectX::XMFLOAT3& outPos)
+{
+	std::shared_ptr<Model> model = GetModel();
+	if (!model) return false;
+
+	int index = model->GetNodeIndex(boneName);
+	if (index < 0) return false;   // 見つからんかった場合
+
+	const DirectX::XMFLOAT4X4& m = model->GetNodes()[index].worldTransform;
+	outPos = { m._41, m._42, m._43 };
+	return true;
+}
+
 // ダメージ処理
 bool Character::ApplyDamage(float damage)
 {

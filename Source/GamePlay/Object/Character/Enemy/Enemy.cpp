@@ -141,11 +141,7 @@ void Enemy::Update(float elapsedTime)
 	if (gamePad.GetButtonDown() & GamePad::BTN_BACK)
 	{
 		AISwitch = true;
-		if (status.isDead)
-		{
-			status.currentHp = status.maxHp;
-			status.isDead = false; 
-		}
+		status.currentHp = status.maxHp;
 	}
 
 	// ダウン状態か
