@@ -25,7 +25,7 @@ public:
 	~ModelRenderer() {}
 
 	// î†ï`âÊ
-	void Draw(ShaderId shaderId, std::shared_ptr<Model> model);
+	void Draw(ShaderId shaderId, std::shared_ptr<Model> model, float dissolve = 0.0f);
 
 	// ï`âÊé¿çs
 	void Render(const RenderContext& rc);
@@ -84,6 +84,7 @@ private:
 		ShaderId				shaderId;
 		std::shared_ptr<Model>	model;
 		float					distance;
+		float					dissolve = 0.0f;
 	};
 
 	struct TransparencyDrawInfo

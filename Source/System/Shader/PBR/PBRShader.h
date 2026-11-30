@@ -19,27 +19,27 @@ public:
 private:
     struct CbMesh
     {
-        DirectX::XMFLOAT4 materialColor;  // [16byte] OK
+        DirectX::XMFLOAT4 materialColor; 
 
-        DirectX::XMFLOAT3 emissiveColor;  // [12byte]
-        float pad0;                       // ★16バイト境界合わせ用のパディング
+        DirectX::XMFLOAT3 emissiveColor; 
+        float pad0;                      
 
-        DirectX::XMFLOAT4 ambientColor;   // [16byte] OK
+        DirectX::XMFLOAT4 ambientColor;  
 
-        float metalness;                  // [4byte]
-        float roughness;                  // [4byte]
-        float adjustMetalness;            // [4byte]
-        float adjustRoughness;            // [4byte] -> 合計16byte OK
+        float metalness;                 
+        float roughness;                 
+        float adjustMetalness;           
+        float adjustRoughness;           
 
-        float oclusionStrength;           // [4byte]
-        float alphaCutoff;                // [4byte]
-        int hasBaseColorTexture;          // [4byte]
-        int hasEmissiveTexture;           // [4byte] -> 合計16byte OK
+        float oclusionStrength;          
+        float alphaCutoff;               
+        int hasBaseColorTexture;         
+        int hasEmissiveTexture;          
 
-        int hasMetalnessRoughnessTexture; // [4byte]
-        int hasOcclusionTexture;          // [4byte]
-        int hasNormalTexture;             // [4byte]
-        float pad1;                       // ★16バイト境界合わせ用
+        int hasMetalnessRoughnessTexture;
+        int hasOcclusionTexture;         
+        int hasNormalTexture;            
+        float dissolve;
     };
     Microsoft::WRL::ComPtr<ID3D11VertexShader>        vertexShader;
     Microsoft::WRL::ComPtr<ID3D11PixelShader>        pixelShader;

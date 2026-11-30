@@ -120,6 +120,12 @@ void Enemy::Initialize()
 	CustomEffectManager::Instance().LoadEffectConfig("enemyStar", "Data/Json/Effect/enemyStar.json");
 	followEffect = CustomEffectManager::Instance().PlayEffect(
 		"enemyStar", { position.x, position.y, position.z }, { 0.0f, 0.0f, 0.0f }, { 1.0f, 1.0f, 1.0f });
+
+	CustomEffectManager::Instance().LoadEffectConfig("Death", "Data/Json/Effect/DeathSpark.json");
+
+	for (auto h : deathEffects) CustomEffectManager::Instance().Stop(h);
+	deathEffects.clear();
+	deathEffectStarted = false;
 }
 
 
@@ -134,6 +140,42 @@ void Enemy::Update(float elapsedTime)
 	if (status.currentHp <= 0.0f)
 	{
 		GameSession::Instance().isCleared = true;
+
+		dissolvetimer += elapsedTime;
+
+		float t = (dissolvetimer - dissolveDelay) / dissolveDuration;
+
+		dissolve = std::clamp(t * 0.25f, 0.0f, 1.0f);
+
+		// 消え始めたらボーンのエフェクトを出す
+		if (dissolve > 0.0f && !deathEffectStarted)
+		{
+			deathEffectStarted = true;
+			for (const char* bone : DEATH_BONES)
+			{
+				DirectX::XMFLOAT3 pos;
+				if (GetBoneWorldPosition(bone, pos))
+				{
+					deathEffects.push_back(CustomEffectManager::Instance().PlayEffect("Death", pos,
+						{ 0, 0, 0 }, { 1, 1, 1 }));
+				}
+			}
+		}
+
+		// ボーンに追従させる
+		for (size_t i = 0; i < deathEffects.size(); ++i)
+		{
+			DirectX::XMFLOAT3 pos;
+			if (GetBoneWorldPosition(DEATH_BONES[i], pos))
+				CustomEffectManager::Instance().SetPosition(deathEffects[i], pos);
+		}
+
+		// 消えきったら止める
+		if (dissolve >= 1.0f && !deathEffects.empty())
+		{
+			for (auto h : deathEffects) CustomEffectManager::Instance().Stop(h);
+			deathEffects.clear();
+		}
 	}
 
 	// スタートボタンを押してAI起動
@@ -259,7 +301,7 @@ void Enemy::Render(RenderContext& rc, ModelRenderer* renderer)
 {
 	if (showEnemy)
 	{
-		renderer->Draw(ShaderId::PBR, enemy);
+		renderer->Draw(ShaderId::PBR, enemy, dissolve);
 	}
 }
 

@@ -36,11 +36,12 @@ ModelRenderer::ModelRenderer(ID3D11Device* device)
 }
 
 // 箱描画
-void ModelRenderer::Draw(ShaderId shaderId, std::shared_ptr<Model> model)
+void ModelRenderer::Draw(ShaderId shaderId, std::shared_ptr<Model> model, float dissolve)
 {
 	DrawInfo& drawInfo = drawInfos.emplace_back();
 	drawInfo.shaderId = shaderId;
 	drawInfo.model = model;
+	drawInfo.dissolve = dissolve;
 }
 
 // 描画実行
@@ -151,7 +152,7 @@ void ModelRenderer::Render(const RenderContext& rc)
 	dc->RSSetState(rc.renderState->GetRasterizerState(RasterizerState::SolidCullBack));
 
 	// メッシュ描画関数
-	auto drawMesh = [&](const Model::Mesh& mesh, Shader* shader)
+	auto drawMesh = [&](const RenderContext& meshRc, const Model::Mesh& mesh, Shader* shader)
 	{
 		// 頂点バッファ設定
 		UINT stride = sizeof(Model::Vertex);
@@ -180,7 +181,7 @@ void ModelRenderer::Render(const RenderContext& rc)
 		dc->UpdateSubresource(skeletonConstantBuffer.Get(), 0, 0, &cbSkeleton, 0, 0);
 
 		// 更新
-		shader->Update(rc, mesh);
+		shader->Update(meshRc, mesh);
 
 		// 描画
 		dc->DrawIndexed(static_cast<UINT>(mesh.indices.size()), 0, 0);
@@ -195,8 +196,12 @@ void ModelRenderer::Render(const RenderContext& rc)
 	// 不透明描画処理
 	for (DrawInfo& drawInfo : drawInfos)
 	{
+
+		RenderContext localRc = rc;
+		localRc.dissolve = drawInfo.dissolve; // このモデルように差し替える
+
 		Shader* shader = shaders[static_cast<int>(drawInfo.shaderId)].get();
-		shader->Begin(rc);
+		shader->Begin(localRc);
 
 		for (const Model::Mesh& mesh : drawInfo.model->GetMeshes())
 		{
@@ -224,20 +229,20 @@ void ModelRenderer::Render(const RenderContext& rc)
 				mesh.material->alphaMode == Model::AlphaMode::Blend)
 			{
 				// 裏面も描画する
-				dc->RSSetState(rc.renderState->GetRasterizerState(RasterizerState::SolidCullNone));
+				dc->RSSetState(localRc.renderState->GetRasterizerState(RasterizerState::SolidCullNone));
 			}
 			else
 			{
 				// 通常のパーツは背面をカット（描画負荷軽減）
-				dc->RSSetState(rc.renderState->GetRasterizerState(
-					rc.isShadowPass ? RasterizerState::SolidCullBack : RasterizerState::SolidCullNone));
+				dc->RSSetState(localRc.renderState->GetRasterizerState(
+					localRc.isShadowPass ? RasterizerState::SolidCullBack : RasterizerState::SolidCullNone));
 			}
 
 			// 描画
-			drawMesh(mesh, shader);
+			drawMesh(localRc,mesh, shader);
 		}
 
-		shader->End(rc);
+		shader->End(localRc);
 	}
 	drawInfos.clear();
 
@@ -261,7 +266,7 @@ void ModelRenderer::Render(const RenderContext& rc)
 		// 半透明も裏側が見えるように設定
 		dc->RSSetState(rc.renderState->GetRasterizerState(RasterizerState::SolidCullNone));
 
-		drawMesh(*transparencyDrawInfo.mesh, shader);
+		drawMesh(rc,*transparencyDrawInfo.mesh, shader);
 
 		shader->End(rc);
 	}

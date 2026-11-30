@@ -202,6 +202,16 @@ private:
 	float hoverSwing = 0.0f;             // 今の揺れ量
 	float hoverSwingTimer = 0.0f;        // 次に揺れ量を変えるまでの時間
 
+	// ── 演出 ──
+	float dissolve = 0.0f; // 死亡時に消える演出
+	float dissolveDuration = 1.0f; // 何秒かけて消えるか
+	float dissolveDelay = 2.167f; // プレイヤーが倒れるまでの時間
+	float dissolvetimer = 0.0f; // 経過時間
+	std::vector<EffectHandle> deathEffects;
+	bool deathEffectStarted = false;
+	static constexpr const char* DEATH_BONES[] = { "pelvis", "spine_02", "head", "hand_l", "hand_r" };
+
+
 	// ── デバッグ発射用フラグ ──
 	bool onNormalMagic = false;
 	bool onChargeMagic = false;

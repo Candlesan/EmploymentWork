@@ -35,7 +35,7 @@ cbuffer MATERIAL_CONSTANT_BUFFER : register(b13)
     int hasMetalnessRoughnessTexture;
     int hasOcclusionTexture;
     int hasNormalTexture;
-    float pad1;
+    float dissolve;
 };
 
 cbuffer SHADOWMAP_CONSTANT_BUFFER : register(b5)

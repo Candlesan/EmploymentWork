@@ -133,8 +133,8 @@ private:
 	bool toTitle = false;
 
 	// クリア・死亡演出
-	float clearWait = 10.0f;
-	float deathWait = 5.0f;
+	float clearWait = 6.0f;
+	float deathWait = 6.0f;
 
 	// ----- デバック機能 -----
 	bool isDebugPaused		= false;	// 一時停止中か

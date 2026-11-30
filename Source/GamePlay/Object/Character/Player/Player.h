@@ -84,6 +84,8 @@ public:
 	DefenseMagic& GetDefenseMagic() { return defenseMagic; }
 
 	float GetCollisonOffset() const { return CollisionOffset; }
+
+	float GetDissolve() const { return dissolve; }
 protected:
 	// =========================================================================
 	//  親子関係のオーバーライド（AnimationCharacterからの継承関数）
@@ -226,6 +228,15 @@ private:
 
 	// ── サウンド ──
 	std::unordered_map<std::string, std::unique_ptr<AudioSource>> sounds;
+
+	// ── 演出 ──
+	float dissolve = 0.0f; // 死亡時に消える演出
+	float dissolveDuration = 1.0f; // 何秒かけて消えるか
+	float dissolveDelay = 2.167f; // プレイヤーが倒れるまでの時間
+	float dissolvetimer = 0.0f; // 経過時間
+	std::vector<EffectHandle> deathEffects;
+	bool deathEffectStarted = false;
+	static constexpr const char* DEATH_BONES[] = { "pelvis", "spine_02", "head", "hand_l", "hand_r" };
 
 	// ── デバック ──
 	bool showAnimarionTransitionEditor = true;

@@ -112,6 +112,7 @@ void PBRShader::Update(const RenderContext& rc, const Model::Mesh& mesh)
     cbMesh.adjustRoughness = rc.pbrRoughness + mesh.material->adjustRoughness;
     cbMesh.oclusionStrength = mesh.material->occlusionStrength;
     cbMesh.alphaCutoff = mesh.material->alphaCutoff;
+    cbMesh.dissolve = rc.dissolve;
 
     // テクスチャの有無をシェーダーに伝えるフラグ
     cbMesh.hasBaseColorTexture = mesh.material->baseMap ? 1 : 0;

@@ -29,6 +29,7 @@ struct RenderContext
 	// PBR用
 	float pbrMetalness = 0.0f;
 	float pbrRoughness = 0.0f;
+	float dissolve = 0.0f; // 死亡演出用
 
 	// IBL用
 	float ambientIntensity = 1.0f; // 環境光の強さ

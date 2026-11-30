@@ -69,6 +69,8 @@ void Player::LoadResources()
 	player->GetNodePoses(initialNodePoses);
 
 	InitializeHeadDirection(); // 頭の向きを初期化（初期姿勢で計算する必要がある）
+
+	CustomEffectManager::Instance().LoadEffectConfig("Death", "Data/Json/Effect/DeathSpark.json");
 }
 
 // ゲームが始まるたびに状態を戻す
@@ -173,6 +175,14 @@ void Player::ResetForNewRun()
 	player->GetNodePoses(nodePoses);
 	player->GetNodePoses(oldNodePoses);
 	SetupInitialAnimationState();    // 初期アニメーションの設定
+
+	// ── 演出 ──
+	dissolve = 0.0f;
+	dissolvetimer = 0.0f;
+
+	for (auto h : deathEffects) CustomEffectManager::Instance().Stop(h);
+	deathEffects.clear();
+	deathEffectStarted = false;
 }
 
 // シーケンサーの初期化
@@ -315,6 +325,41 @@ void Player::Update(float elapsedTime)
 	if (status.currentHp <= 0.0f)
 	{
 		status.isDead = true;
+		dissolvetimer += elapsedTime;
+
+		float t = (dissolvetimer - dissolveDelay) / dissolveDuration;
+
+		dissolve = std::clamp(t * 0.25f, 0.0f, 1.0f);
+
+		// 消え始めたらボーンのエフェクトを出す
+		if (dissolve > 0.0f && !deathEffectStarted)
+		{
+			deathEffectStarted = true;
+			for (const char* bone : DEATH_BONES)
+			{
+				DirectX::XMFLOAT3 pos;
+				if (GetBoneWorldPosition(bone, pos))
+				{
+					deathEffects.push_back(CustomEffectManager::Instance().PlayEffect("Death", pos,
+						{ 0, 0, 0 }, { 1, 1, 1 }));
+				}
+			}
+		}
+
+		// ボーンに追従させる
+		for (size_t i = 0; i < deathEffects.size(); ++i)
+		{
+			DirectX::XMFLOAT3 pos;
+			if (GetBoneWorldPosition(DEATH_BONES[i], pos))
+				CustomEffectManager::Instance().SetPosition(deathEffects[i], pos);
+		}
+
+		// 消えきったら止める
+		if (dissolve >= 1.0f && !deathEffects.empty())
+		{
+			for (auto h : deathEffects) CustomEffectManager::Instance().Stop(h);
+			deathEffects.clear();
+		}
 	}
 
 	GamePad& gamePad = Input::Instance().GetGamePad();
@@ -436,8 +481,8 @@ void Player::Render(RenderContext& rc, ModelRenderer* renderer)
 {
 	if (showPlayer)
 	{
-		renderer->Draw(ShaderId::PBR, player);
-		renderer->Draw(ShaderId::PBR, weapon.model);
+		renderer->Draw(ShaderId::PBR, player, dissolve);
+		renderer->Draw(ShaderId::PBR, weapon.model, dissolve);
 	}
 
 	// 魔法描画

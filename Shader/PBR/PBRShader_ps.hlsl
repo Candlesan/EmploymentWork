@@ -21,7 +21,7 @@ Texture2D stage_shadow_map : register(t5);
 Texture2D character_shadow_map : register(t6);
 SamplerComparisonState shadow_sampler_state : register(s5);
 
-
+// 影をぼかす処理
 float SampleShadowPCF(Texture2D map, float3 tc, float bias)
 {
     float2 size;
@@ -37,11 +37,40 @@ float SampleShadowPCF(Texture2D map, float3 tc, float bias)
     return lit / 9.0f;
 }
 
+// ディゾルブ処理
+float Hash(float3 p)
+{
+    // ワールド座標からデタラメな数を1つ作る
+    p = frac(p * 0.3183099f + 0.1f); // 適当な数を描けて、少数部分だけを残す
+    p *= 17.0f; // 値を大きくして散らす
+    return frac(p.x * p.y * p.z * (p.x + p.y + p.z)); // xyzを混ぜて０～１で返す
+}
+float ValueNoise(float3 p)
+{
+    // 区間を1×1×１に区切って考える
+    float3 i = floor(p), f = frac(p); // i;どの場所にいるか（整数） f:そのマスの中のどこにいるか（０～１）
+    f = f * f * (3.0f - 2.0f * f); // 折れないように滑らかにする
+    
+    // マスの角が8つ合ってHashを取る。
+    // 8つの値をfの割合でx → y → z の順に混ぜる（3次元の線形補間）
+    return lerp(lerp(lerp(Hash(i + float3(0, 0, 0)), Hash(i + float3(1, 0, 0)), f.x),
+                     lerp(Hash(i + float3(0, 1, 0)), Hash(i + float3(1, 1, 0)), f.x), f.y),
+                lerp(lerp(Hash(i + float3(0, 0, 1)), Hash(i + float3(1, 0, 1)), f.x),
+                     lerp(Hash(i + float3(0, 1, 1)), Hash(i + float3(1, 1, 1)), f.x), f.y), f.z);
+}
 
 float4 main(VS_OUT pin, bool is_front_face : SV_IsFrontFace) : SV_TARGET
 {
     // ベースカラーを取得
     float4 base_color = materialColor;
+    
+    float noise = 0.0f;
+    if (dissolve > 0.0f)
+    {
+        noise = ValueNoise(pin.w_position.xyz * 8.0f); // 8.0を変えると模様が変わる
+        clip(noise - dissolve); // clipで削る（描画しない）
+    }
+    
     if (hasBaseColorTexture > 0)
     {
         float4 tex_color = baseColorTexture.Sample(samplerLinear, pin.texcoord);
@@ -200,5 +229,12 @@ float4 main(VS_OUT pin, bool is_front_face : SV_IsFrontFace) : SV_TARGET
     
     // sRGB空間へ
     color.rgb = pow(color.rgb, 1.0f / GammaFactor);
+    
+    if (dissolve > 0.0f)
+    {
+                          //↓値を０から１に収める
+        float edge = 1.0f - saturate((noise - dissolve) / 0.05f); // ふちを光らせる
+        color += float3(1.0f, 1.0f, 1.0f) * edge * 4.0f; // 強めにするとブルームで光る
+    }
     return float4(color, base_color.a);
 }
