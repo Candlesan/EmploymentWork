@@ -44,10 +44,11 @@ void Enemy::Initialize()
 	// 敵モデル・コライダー設定
 	weight = 0.5f;
 	radius = 0.8f;
-	height = 1.6f;
-	collisionOffset = 0.8;
+	height = 1.4f;
+	collisionOffset = 1.2f;
 
 	position = { 0, 0, 10 };
+	scale = { 1.5f, 1.5f, 1.5f };
 	angle = { 0, 3, 0 };
 
 	// パラメータ初期化
@@ -116,11 +117,6 @@ void Enemy::Initialize()
 	defenseMagic.Initialize(this); // 防御魔法の設定の読み込み
 
 	lockOn.Initialize(this, &Player::Instance());
-
-	CustomEffectManager::Instance().LoadEffectConfig("enemyStar", "Data/Json/Effect/enemyStar.json");
-	followEffect = CustomEffectManager::Instance().PlayEffect(
-		"enemyStar", { position.x, position.y, position.z }, { 0.0f, 0.0f, 0.0f }, { 1.0f, 1.0f, 1.0f });
-
 	CustomEffectManager::Instance().LoadEffectConfig("Death", "Data/Json/Effect/DeathSpark.json");
 
 	for (auto h : deathEffects) CustomEffectManager::Instance().Stop(h);

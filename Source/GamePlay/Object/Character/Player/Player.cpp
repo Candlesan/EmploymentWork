@@ -78,6 +78,7 @@ void Player::ResetForNewRun()
 {
 	// ── 位置・移動 ──
 	position = { 0.0f, 0.0f, -10.0f };
+	scale = { 1.5f, 1.5f, 1.5f };
 	angle = { 0.0f, 0.0f, 0.0f };
 	velocity = { 0.0f, 0.0f, 0.0f };
 	moveVecX = 0.0f;
@@ -106,8 +107,8 @@ void Player::ResetForNewRun()
 	// 当たり判定の設定
 	weight = 0.5f;
 	radius = 0.8f;
-	height = 1.0f;
-	CollisionOffset = 0.8;
+	height = 1.4f;
+	CollisionOffset = 1.2;
 
 	// ── 魔法 ──
 	magicManager.Clear();            // 前のゲームで撃った魔法を消す

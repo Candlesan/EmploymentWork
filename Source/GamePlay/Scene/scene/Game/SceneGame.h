@@ -84,15 +84,15 @@ private:
 		Debug   // フリーカメラ
 	};
 	CameraMode cameraMode = CameraMode::Game; // 初期状態はゲーム用
-	float cameraRange = 7.0f; // プレイヤーとの距離
+	float cameraRange = 10.0f; // プレイヤーとの距離
 	DirectX::XMFLOAT3 cameraAngle = { 0, 0, 0 }; // 回転値
 
 	PointLight playerLight; // 周りを照らす用の弱い照明
 	PointLight enemyLight;
 	PointLight playerFaceLight; // キャラクターの顔を照らすライト
 	PointLight enemyFaceLight;
-	DirectX::XMFLOAT3 playerLightPos = { 1, 2.02f, 0.76f };
-	DirectX::XMFLOAT3 enemyLightPos  = { 1, 2.02f, 0.76f };
+	DirectX::XMFLOAT3 playerLightPos = { 0, 2.63f, 1.17f };
+	DirectX::XMFLOAT3 enemyLightPos  = { 0, 2.63f, 1.17f };
 
 	// キャラクターの影
 	float characterShadowAttenuation = 0.0f;

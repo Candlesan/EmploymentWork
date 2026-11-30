@@ -132,21 +132,7 @@ void Character::UpdateStatus(float elapsedTime)
 {
 	// 魔力回復
 	// 攻撃していないまたはガードしながら攻撃していないとき
-	if (defenseMagic.GetIsActive())
-	{
-		status.guardMagicRecoverTimer += elapsedTime;
-
-		// 1秒経過したら回復して、タイマーをリセット
-		if (status.guardMagicRecoverTimer >= 1.0f)
-		{
-			status.currentMagic += status.guardMagicRecoverAmount;
-			if (status.currentMagic > status.maxMagic)
-				status.currentMagic = status.maxMagic;
-
-			status.guardMagicRecoverTimer -= 1.0f; // 0にリセットせず引き算にすると誤差が溜まりにくい
-		}
-	}
-	else
+	if (!defenseMagic.GetIsActive())
 	{
 		// ディレイタイマーがあるか
 		if (status.magicRecoverDelayTimer > 0.0f)
@@ -184,7 +170,6 @@ void Character::UpdateStatus(float elapsedTime)
 		{
 			if (status.currentMagic < status.maxMagic)
 			{
-				status.guardMagicRecoverTimer = 0.0f; // ガードを解除したらタイマーを0にする
 				status.currentMagicRecoverSpeed = status.magicRecoverSpeed;
 
 				// 魔力を回復させる
@@ -203,7 +188,7 @@ void Character::UpdateStatus(float elapsedTime)
 	}
 
 	// ガード値回復
-	if (!defenseMagic.GetIsActive()) // ガードしてないとき
+	if (defenseMagic.GetIsActive()) // ガードしてないとき
 	{
 		// 現在の数値が最大値よりも少なかったら
 		if (status.currentDefenseDurability < status.maxDefenseDurability)

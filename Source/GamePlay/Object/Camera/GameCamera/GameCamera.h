@@ -31,7 +31,7 @@ private:
 	DirectX::XMFLOAT3 target = { 0, 0, 0 }; // 注視点
 	DirectX::XMFLOAT3 currentTarget = { 0, 0, 0 };
 	DirectX::XMFLOAT3 angle = { 0, 0, 0 }; // 回転角度
-	DirectX::XMFLOAT3 offset = { 0.6f, 0.3f, 0.0f }; // オフセット
+	DirectX::XMFLOAT3 offset = { 1.0f, 2.0f, 0.0f }; // オフセット
 	DirectX::XMFLOAT2 currentRotVel = { 0.0f, 0.0f }; // x:縦回転, y:横回転
 	float rollSpeed = DirectX::XMConvertToRadians(80); // 回転速度
 	float rotSpeed = 15.0f;

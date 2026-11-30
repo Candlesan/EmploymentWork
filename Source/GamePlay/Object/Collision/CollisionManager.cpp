@@ -97,7 +97,7 @@ void CollisionManager::ResolveCollision(const Collider& a, const Collider& b,
 std::vector<Collider> CollisionManager::GatherColliders(Player& player, Enemy& enemy, Stage& stage)
 {
 	std::vector<Collider> colliders;
-
+	DirectX::XMFLOAT3 Ppos, Epos;
 	// プレイヤー本体
 	Collider playerBody;
 	playerBody.category = CollisionTag::PlayerBody;
@@ -105,8 +105,8 @@ std::vector<Collider> CollisionManager::GatherColliders(Player& player, Enemy& e
 		static_cast<uint32_t>(CollisionTag::EnemyBody) |
 		static_cast<uint32_t>(CollisionTag::Arena);
 	playerBody.shape = HitBoxShape::Capsule;
-	playerBody.pos = player.GetPosition();
-	playerBody.pos.y += player.GetCollisonOffset();
+	if(player.GetBoneWorldPosition("spine_01", Ppos))
+	playerBody.pos = Ppos;
 	playerBody.dir = player.GetCapsuleDirection();
 	playerBody.radius = player.GetRadius();
 	playerBody.height = player.GetHeight();
@@ -118,8 +118,8 @@ std::vector<Collider> CollisionManager::GatherColliders(Player& player, Enemy& e
 	enemyBody.category = CollisionTag::EnemyBody;
 	enemyBody.targetMask = static_cast<uint32_t>(CollisionTag::Arena);
 	enemyBody.shape = HitBoxShape::Capsule;
-	enemyBody.pos = enemy.GetPosition();
-	enemyBody.pos.y += enemy.GetCollisionOffset();
+	if (enemy.GetBoneWorldPosition("spine_01", Epos))
+	enemyBody.pos = Epos;
 	enemyBody.dir = enemy.GetCapsuleDirection();
 	enemyBody.radius = enemy.GetRadius();
 	enemyBody.height = enemy.GetHeight();
