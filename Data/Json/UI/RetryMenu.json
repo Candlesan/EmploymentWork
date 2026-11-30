@@ -104,6 +104,13 @@
             "focusHorizontal": false,
             "focusIndex": -1,
             "focusLoop": false,
+            "glowColor": [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+            ],
+            "maskTexturePath": "",
             "name": "BackGround",
             "pivot": [
                 0.0,
@@ -279,13 +286,20 @@
             "focusHorizontal": false,
             "focusIndex": -1,
             "focusLoop": false,
+            "glowColor": [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+            ],
+            "maskTexturePath": "",
             "name": "GameOver",
             "pivot": [
                 0.5,
                 0.5
             ],
             "position": [
-                54.900001525878906,
+                37.400001525878906,
                 167.10000610351563
             ],
             "rotation": 0.0,
@@ -1001,6 +1015,13 @@
             "focusHorizontal": false,
             "focusIndex": -1,
             "focusLoop": true,
+            "glowColor": [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+            ],
+            "maskTexturePath": "",
             "name": "Slot",
             "pivot": [
                 0.0,
@@ -1276,6 +1297,13 @@
                             "focusHorizontal": false,
                             "focusIndex": -1,
                             "focusLoop": false,
+                            "glowColor": [
+                                1.0,
+                                1.0,
+                                1.0,
+                                1.0
+                            ],
+                            "maskTexturePath": "",
                             "name": "colon",
                             "pivot": [
                                 0.0,
@@ -1451,6 +1479,13 @@
                             "focusHorizontal": false,
                             "focusIndex": -1,
                             "focusLoop": false,
+                            "glowColor": [
+                                1.0,
+                                1.0,
+                                1.0,
+                                1.0
+                            ],
+                            "maskTexturePath": "",
                             "name": "Select",
                             "pivot": [
                                 0.0,
@@ -1577,6 +1612,13 @@
                     "focusHorizontal": false,
                     "focusIndex": -1,
                     "focusLoop": false,
+                    "glowColor": [
+                        1.0,
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "maskTexturePath": "",
                     "name": "Button_A",
                     "pivot": [
                         0.0,
@@ -1703,6 +1745,13 @@
             "focusHorizontal": false,
             "focusIndex": -1,
             "focusLoop": false,
+            "glowColor": [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+            ],
+            "maskTexturePath": "",
             "name": "Guide",
             "pivot": [
                 0.0,
@@ -1878,6 +1927,13 @@
             "focusHorizontal": false,
             "focusIndex": -1,
             "focusLoop": false,
+            "glowColor": [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+            ],
+            "maskTexturePath": "",
             "name": "fade",
             "pivot": [
                 0.0,

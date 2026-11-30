@@ -766,7 +766,7 @@ void Player::MagicInput(float elapsedTime)
 		upperGraphStack.clear(); // Interceptは単独で積まれるのでまとめて下ろす
 	}
 
-	// 迎撃の構え（撃つ処理は InterceptSkill に移動）
+	// 迎撃の構え
 	if (status.isIntercept && CanControl() && flightController.IsFlying() && !isNormalAttack && !status.isAvoid)
 		PlayActionGraph("Intercept");
 

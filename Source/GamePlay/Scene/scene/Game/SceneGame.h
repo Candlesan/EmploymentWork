@@ -59,7 +59,6 @@ public:
 	void OnResize(float width, float height);
 
 private:
-
 	void DrawModelMaterialEditor(const char* label, Character* character);
 
 	void Save(const std::string& path, Character* character);
@@ -85,8 +84,8 @@ private:
 		Debug   // フリーカメラ
 	};
 	CameraMode cameraMode = CameraMode::Game; // 初期状態はゲーム用
-	float cameraRange = 7.0f;
-	DirectX::XMFLOAT3 cameraAngle = { 0, 0, 0 };
+	float cameraRange = 7.0f; // プレイヤーとの距離
+	DirectX::XMFLOAT3 cameraAngle = { 0, 0, 0 }; // 回転値
 
 	PointLight playerLight; // 周りを照らす用の弱い照明
 	PointLight enemyLight;
@@ -120,36 +119,33 @@ private:
 	bool showUIEdlitor = true;
 
 	UIElement* fade = nullptr;
-	bool isFadeing = false;
 
 	PauseMenu pauseMenu;
-	bool isPaused = false;
-
 	RetryMenu retryMenu;
+
+	// 演出フラグ
+	bool isFadeing = false;
+	bool isPaused = false;
 	bool playerDead = false;
+	bool deathFadeStarted = false;
 	bool isRetry = false;
 	bool reBuild = false;
 	bool toTitle = false;
 
+	// クリア・死亡演出
+	float clearWait = 10.0f;
+	float deathWait = 5.0f;
+
 	// ----- デバック機能 -----
-	bool isDebugPaused = false;      // 一時停止中か
-	bool stepNextFrame = false; // 1フレームだけ進めるか
-
-	// キーのエッジ検出用（前フレームの押下状態を保持）
-	bool wasF5DownLastFrame = false;
-	bool wasF6DownLastFrame = false;
-
-	float timeScale = 1.0f; // 1.0が通常、0.1が10倍スロー
-	float baseTimeScale = 1.0f;
-
-	// デバックプリミティブの描画のONとOFF
-	bool showDebugPrimitive = true;
-
-	// デバック用のカメラや再生速度などの便利機能のON/OFF
-	bool showDebugOption = true; 
-
-	bool invertY = false;
-
-	bool showModel = true; // モデルを表示するか
-	bool showUI = true; // UIを表示するか
+	bool isDebugPaused		= false;	// 一時停止中か
+	bool stepNextFrame		= false;	// 1フレームだけ進めるか
+	bool wasF5DownLastFrame = false;	// F5キーを押したか
+	bool wasF6DownLastFrame = false;	// F6キーを押したか
+	float timeScale			= 1.0f;		// 1.0が通常、0.1が10倍スロー
+	float baseTimeScale		= 1.0f;		// 基準の再生速度
+	bool showDebugPrimitive = true;		// デバックプリミティブの描画のONとOFF
+	bool showDebugOption	= true;		// デバックGUIを表示するか
+	bool invertY			= false;	// カメラの操作反転
+	bool showModel			= true;		// モデルを表示するか
+	bool showUI				= true;		// UIを表示するか
 };

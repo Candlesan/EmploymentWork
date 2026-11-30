@@ -163,9 +163,14 @@ void SceneGame::Update(float elapsedTime)
 
 	if (session.isCleared && !isFadeing)
 	{
-		// フェードを再生する
-		uiCanvas.Play(fade);
-		isFadeing = true;
+		// クリア演出が終わったらフェード→シーン遷移
+		clearWait -= elapsedTime;
+		if (clearWait <= 0.0f)
+		{
+			// フェードを再生する
+			uiCanvas.Play(fade);
+			isFadeing = true;
+		}
 	}
 
 	// フェードが終わったらシーン遷移
@@ -219,31 +224,43 @@ void SceneGame::Update(float elapsedTime)
 	// リトライ画面を表示
 	if (playerDead)
 	{
-		switch (retryMenu.Update(elapsedTime))
+		// 死亡演出を見せる待ち時間
+		if (deathWait > 0.0f)
 		{
-		case RetryMenu::Retry::Retry:
-			uiCanvas.Play(fade);
-			isRetry = true;
-			isFadeing = true;
-
-			break;
-
-		case RetryMenu::Retry::ReBuild:
-			uiCanvas.Play(fade);
-			reBuild = true;
-			isFadeing = true;
-
-			break;
-
-		case RetryMenu::Retry::ToTitle:
-			uiCanvas.Play(fade);
-			toTitle = true;
-			isFadeing = true;
-
-			break;
+			deathWait -= elapsedTime;
 		}
+		else
+		{
+			// フェード開始とメニュー初期化は1回だけ
+			if (!deathFadeStarted)
+			{
+				uiCanvas.Play(fade);
+				retryMenu.Initialize();
+				deathFadeStarted = true;
+			}
 
-		return;
+			uiCanvas.Update(delta);
+
+			// フェードが終わったらメニュー操作
+			if (!uiCanvas.IsPlaying(fade))
+			{
+				switch (retryMenu.Update(elapsedTime))
+				{
+				case RetryMenu::Retry::Retry:
+					SceneManager::Instance().ChangeScene(new SceneLoad(new SceneGame));
+					return;
+
+				case RetryMenu::Retry::ReBuild:
+					SceneManager::Instance().ChangeScene(new SceneLoad(new SceneBuild));
+					return;
+
+				case RetryMenu::Retry::ToTitle:
+					SceneManager::Instance().ChangeScene(new SceneLoad(new SceneTitle));
+					return;
+				}
+			}
+			return;
+		}
 	}
 
 	// スタートボタンでポーズ画面
@@ -257,7 +274,6 @@ void SceneGame::Update(float elapsedTime)
 	if (player.GetStatus().isDead)
 	{
 		playerDead = true;
-		retryMenu.Initialize();
 	}
 
 	// --- キー入力：F5/F6 のエッジ検出（押下の立ち上がり） ---
@@ -508,13 +524,16 @@ void SceneGame::Render()
 			{
 				pauseMenu.Render();
 			}
-			else if (playerDead)
-			{
-				retryMenu.Render();
-			}
 			else
 			{
+				// フェードを含むUIは常に描画する
 				uiCanvas.Render(dc);
+
+				// リトライメニューはフェードが終わってから出す
+				if (playerDead && deathFadeStarted && !uiCanvas.IsPlaying(fade))
+				{
+					retryMenu.Render();
+				}
 			}
 		}
 	}
@@ -748,6 +767,11 @@ void SceneGame::DrawGUI()
 			DrawModelMaterialEditor(u8"プレイヤー：服・髪のマテリアル", &player);
 			DrawModelMaterialEditor(u8"敵：体・鎧のマテリアル", enemy.get());
 		}
+		ImGui::End();
+
+		ImGui::Begin(u8"クリア演出");
+		ImGui::DragFloat(u8"クリア演出の見せる時間", &clearWait, 0.1f);
+		ImGui::DragFloat(u8"死亡演出の見せる時間", &deathWait, 0.1f);
 		ImGui::End();
 
 		ImGui::Begin(u8"表示");
