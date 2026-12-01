@@ -22,7 +22,7 @@ void DefenseSkill::OnHold(const MagicContext& ctx, float elapsedTime)
 		// まだ生きているかを確認する
 		if (!effectManager.Exists(defenseMagicEffect))
 		{
-			defenseMagicEffect = effectManager.PlayEffect("Barreir", ctx.base.position, {0, 0, 0}, { 1.5f, 1.5f, 1.5f });
+			defenseMagicEffect = effectManager.PlayEffect("Barreir", ctx.base.position, {0, 0, 0}, { 1.8f, 1.8f, 1.8f });
 		}
 		else
 		{
@@ -37,8 +37,10 @@ void DefenseSkill::OnRelease(const MagicContext& ctx)
 {
 	ctx.base.owner->SetIsGaurd(false);
 
+	bool isDead = ctx.base.owner->GetStatus().isDead;
+
 	// ボタンを離したら止めて、ポインタも空に戻す
-	if (defenseMagicEffect)
+	if (defenseMagicEffect || isDead)
 	{
 		effectManager.Stop(defenseMagicEffect);
 		defenseMagicEffect = InvalidEffect;

@@ -60,6 +60,7 @@ public:
 	//  セッター
 	// =========================================================================
 	void SetEnemy(Enemy* e) { enemy = e; }
+	void StartDissolve() { isDissolveStart = true; }
 
 	// =========================================================================
 	//  ゲッター
@@ -85,7 +86,9 @@ public:
 
 	float GetCollisonOffset() const { return CollisionOffset; }
 
+	// ── 演出 ──
 	float GetDissolve() const { return dissolve; }
+	bool IsDissolveFinished() const { return dissolve >= 1.0f; } // 死亡演出で消えきったか
 protected:
 	// =========================================================================
 	//  親子関係のオーバーライド（AnimationCharacterからの継承関数）
@@ -152,6 +155,9 @@ private:
 
 	// 敵の方を向き続けているか（向きと回避の両方で使う）
 	bool IsFacingEnemy() const;
+
+	// ゲームが終了したか
+	bool GameEnd();
 private:
 	// =========================================================================
 	//  メンバ変数
@@ -236,6 +242,7 @@ private:
 	float dissolvetimer = 0.0f; // 経過時間
 	std::vector<EffectHandle> deathEffects;
 	bool deathEffectStarted = false;
+	bool isDissolveStart = false;
 	static constexpr const char* DEATH_BONES[] = { "pelvis", "spine_02", "head", "hand_l", "hand_r" };
 
 	// ── デバック ──

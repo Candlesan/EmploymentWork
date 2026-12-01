@@ -77,7 +77,10 @@ void Stage::Render(const RenderContext& rc, ModelRenderer* renderer)
 	{
 		// ステージを描画する
 		renderer->Draw(ShaderId::PBR, stage);
+	}
 
+	if (drawProps)
+	{
 		// 装飾物を描画する
 		for (auto& p : props)
 		{
@@ -109,6 +112,7 @@ void Stage::DrawGUI()
 	{
 		ImGui::Begin(u8"ステージ");
 		ImGui::Checkbox(u8"ステージの表示", &drawStage);
+		ImGui::Checkbox(u8"装飾物の表示", &drawProps);
 		ImGui::Checkbox(u8"エリアの表示", &drawArea);
 		ImGui::Separator();
 

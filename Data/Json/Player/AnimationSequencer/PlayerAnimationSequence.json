@@ -1396,6 +1396,58 @@
             "name": "NormalMagicAttack",
             "ranges": [],
             "speedKeys": []
+        },
+        {
+            "assetName": "AS_Target_03_Seq_0",
+            "events": [],
+            "name": "AS_Target_03_Seq_0",
+            "ranges": [],
+            "speedKeys": [
+                {
+                    "speed": 15.0,
+                    "time": 0.0
+                },
+                {
+                    "speed": 15.0,
+                    "time": 0.5
+                },
+                {
+                    "speed": 1.0,
+                    "time": 0.5099999904632568
+                },
+                {
+                    "speed": 1.0,
+                    "time": 2.1666667461395264
+                }
+            ]
+        },
+        {
+            "assetName": "Exit",
+            "events": [],
+            "name": "Exit",
+            "ranges": [],
+            "speedKeys": []
+        },
+        {
+            "assetName": "AS_Hit_Combat_Air_Large_To_Floor_Loop_Seq_0",
+            "events": [],
+            "name": "AS_Hit_Combat_Air_Large_To_Floor_Loop_Seq_0",
+            "ranges": [],
+            "speedKeys": []
+        },
+        {
+            "assetName": "SK_SwordsmanGirl_01|AS_Idle_Combat_Seq_2",
+            "events": [],
+            "name": "SK_SwordsmanGirl_01|AS_Idle_Combat_Seq_2",
+            "ranges": [],
+            "speedKeys": []
+        },
+        {
+            "assetName": "AS_Block_Hit_Seq_0",
+            "events": [],
+            "name": "AS_Block_Hit_Seq_0",
+            "ranges": [],
+            "speedKeys": []
         }
     ]
 }

@@ -109,10 +109,10 @@
             "conditions": [
                 {
                     "buttonMask": 0,
-                    "negate": true,
+                    "negate": false,
                     "targetDir": 0,
                     "threshold": 0.10000000149011612,
-                    "type": 14
+                    "type": 10
                 }
             ],
             "fromState": "AS_Hit_Combat_Air_Large_To_Floor_Loop_Seq_0",

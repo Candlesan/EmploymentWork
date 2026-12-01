@@ -34,6 +34,16 @@
 // ゲームシーン
 class SceneGame : public Scene
 {
+private:
+	struct CameraShot
+	{
+		Character* target;   // 誰を映すか
+		float duration;      // 何秒
+		float range;         // 距離
+		float pitch;         // 見上げる・見下ろす角度（真上なら 80 度くらい）
+		float yawSpeed;      // 回り込む速さ
+	};
+
 public:
 	SceneGame() {};
 	~SceneGame() override {};
@@ -59,13 +69,18 @@ public:
 	void OnResize(float width, float height);
 
 private:
+	// キャラクターのPBRの調整
 	void DrawModelMaterialEditor(const char* label, Character* character);
 
+	// 保存・読み込み
 	void Save(const std::string& path, Character* character);
 	void Load(const std::string& path, Character* character);
 
 	// デバック表示のON/OFFを切り替える関数
 	void ShowDebugSwitch();
+
+	// ショットを順番に再生する関数
+	void UpdateFinishCamera(float elapsedTime);
 private:
 	// 3Dモデル
 	std::unique_ptr<Stage> stage;
@@ -91,8 +106,8 @@ private:
 	PointLight enemyLight;
 	PointLight playerFaceLight; // キャラクターの顔を照らすライト
 	PointLight enemyFaceLight;
-	DirectX::XMFLOAT3 playerLightPos = { 0, 2.63f, 1.17f };
-	DirectX::XMFLOAT3 enemyLightPos  = { 0, 2.63f, 1.17f };
+	DirectX::XMFLOAT3 playerLightPos = { 1, 2.63f, 1.17f };
+	DirectX::XMFLOAT3 enemyLightPos  = { 1, 2.63f, 1.17f };
 
 	// キャラクターの影
 	float characterShadowAttenuation = 0.0f;
@@ -133,8 +148,16 @@ private:
 	bool toTitle = false;
 
 	// クリア・死亡演出
-	float clearWait = 6.0f;
-	float deathWait = 6.0f;
+	float clearWait = 10.0f;			// クリア演出の時間
+	float deathWait = 6.0f;				// 死亡演出の時間
+	float enemyDissolveTimeing = 0.0f;	// 敵が消える時間
+	float enemyDissolveSpeed = 0.25f;	// 敵が消える速度
+	float gameplayEffectScale = 1.0f;	// ゲーム世界の再生速度
+
+	int   shotIndex = 0;     // 今何番目のショットか
+	float shotTimer = 0.0f;  // そのショットに入ってから何秒たったか
+	std::vector<CameraShot> winShots;
+	std::vector<CameraShot> loseShots;
 
 	// ----- デバック機能 -----
 	bool isDebugPaused		= false;	// 一時停止中か
@@ -143,7 +166,7 @@ private:
 	bool wasF6DownLastFrame = false;	// F6キーを押したか
 	float timeScale			= 1.0f;		// 1.0が通常、0.1が10倍スロー
 	float baseTimeScale		= 1.0f;		// 基準の再生速度
-	bool showDebugPrimitive = true;		// デバックプリミティブの描画のONとOFF
+	bool showDebugPrimitive = false;	// デバックプリミティブの描画のONとOFF
 	bool showDebugOption	= true;		// デバックGUIを表示するか
 	bool invertY			= false;	// カメラの操作反転
 	bool showModel			= true;		// モデルを表示するか

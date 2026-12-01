@@ -133,6 +133,27 @@ void SceneGame::Initialize()
 	isRetry = false;
 	reBuild = false;
 	toTitle = false;
+
+	// 演出の初期化
+	winShots = {
+		{enemy.get(), 3.0f, 8.0f, 15.0f, 20.0f},  // 0: 敵（スロー）
+		{&player,     3.0f, 8.0f, 15.0f, 20.0f},  // 1: プレイヤー（スロー）
+		{enemy.get(), 5.0f, 8.0f, 15.0f, 0.0f},   // 2: 敵（消えきるまで。秒数は使わない）
+	};
+	loseShots = {
+		{&player,     6.0f, 8.0f, 15.0f, 20.0f},
+		{enemy.get(), 3.0f, 8.0f, 15.0f, 20.0f},
+		{&player,     5.0f, 8.0f, 15.0f, 0.0f},
+	};
+
+	clearWait = 0.0f;
+	for (CameraShot s : winShots) clearWait += s.duration;
+	deathWait = 0.0f;
+	for (const CameraShot& s : loseShots) deathWait += s.duration;
+
+	// 敵が消え始めるのは「1つ目のショット（敵を映すカット）が終わったとき」
+	enemy->SetDissolveSpeedMultiplier(enemyDissolveSpeed);
+	enemy->SetDissolveDelay(0.0f);   // 消え始めは StartDissolve で指示するから待ち時間は 0
 }
 
 // 終了化
@@ -156,16 +177,20 @@ void SceneGame::Update(float elapsedTime)
 	Player& player = Player::Instance();
 	LightManager& lightManager = sceneRender.GetLightManager();
 
-	// 演出用の倍率
-	float gameplayEffectScale = 1.0f;
-
 	float delta = elapsedTime * timeScale * gameplayEffectScale;
+	bool gameEnd = (session.isCleared || player.GetStatus().isDead);
 
-	if (session.isCleared && !isFadeing)
+	// フェード
+	if (gameEnd && !isFadeing)
 	{
+		// 敵とプレイヤーを映してる間だけスロー
+		gameplayEffectScale = (shotIndex < 2) ? 0.1f : 1.0f;
+
 		// クリア演出が終わったらフェード→シーン遷移
 		clearWait -= elapsedTime;
-		if (clearWait <= 0.0f)
+
+		// 全部のショットが終わって自分に戻ったらフェード		
+		if (shotIndex >= (int)winShots.size())
 		{
 			// フェードを再生する
 			uiCanvas.Play(fade);
@@ -225,7 +250,7 @@ void SceneGame::Update(float elapsedTime)
 	if (playerDead)
 	{
 		// 死亡演出を見せる待ち時間
-		if (deathWait > 0.0f)
+		if (shotIndex < (int)loseShots.size())
 		{
 			deathWait -= elapsedTime;
 		}
@@ -239,7 +264,7 @@ void SceneGame::Update(float elapsedTime)
 				deathFadeStarted = true;
 			}
 
-			uiCanvas.Update(delta);
+			uiCanvas.Update(elapsedTime);
 
 			// フェードが終わったらメニュー操作
 			if (!uiCanvas.IsPlaying(fade))
@@ -297,6 +322,7 @@ void SceneGame::Update(float elapsedTime)
 		}
 		wasF6DownLastFrame = f6Down;
 	}
+
 	// --- デバッグ用の更新制御 ---
 	bool shouldUpdate = !isDebugPaused || stepNextFrame;
 	stepNextFrame = false; // 1フレーム送りのフラグはすぐに折る
@@ -306,8 +332,21 @@ void SceneGame::Update(float elapsedTime)
 	{
 		// ゲーム用のカメラ更新
 		DirectX::XMFLOAT3 target = player.GetPosition();
-		target.y += 1.2f; // 注視点を少し上にあげる
-		gameCamera->SetTarget(target);
+
+		int shotCount = (int)((session.isCleared) ? winShots.size() : loseShots.size());
+		bool isPlaying = (session.isCleared || player.GetStatus().isDead) && shotIndex < shotCount;
+		gameCamera->SetCinematic(isPlaying);
+
+		if (isPlaying)
+		{
+			UpdateFinishCamera(elapsedTime);
+		}
+		else
+		{
+			target.y += 1.2f;
+			gameCamera->SetTarget(target);
+			gameCamera->SetRange(10.0f);   // 普段の距離に戻す
+		}
 
 		CameraShakeManager::Instance().Update(elapsedTime);
 		gameCamera->Update(elapsedTime, stage->GetTriangles(), stage->GetAreas());
@@ -319,8 +358,10 @@ void SceneGame::Update(float elapsedTime)
 		debugCamera->SyncControllerToCamera(camera);
 	}
 
+	// クリア演出開始
 	if (!session.isCleared)
 	{
+		// 時間を進める
 		session.clearTime += elapsedTime;
 	}
 
@@ -517,7 +558,8 @@ void SceneGame::Render()
 
 	// 2Dスプライト描画
 	{
-		if (showUI)
+		// GUIで表示クリア・死亡していないとき表示
+		if (showUI && !GameSession::Instance().isCleared)
 		{
 			uiEditor.Render(dc);
 			if (isPaused)
@@ -772,6 +814,8 @@ void SceneGame::DrawGUI()
 		ImGui::Begin(u8"クリア演出");
 		ImGui::DragFloat(u8"クリア演出の見せる時間", &clearWait, 0.1f);
 		ImGui::DragFloat(u8"死亡演出の見せる時間", &deathWait, 0.1f);
+		ImGui::DragFloat(u8"敵の消える速度", &enemyDissolveSpeed, 0.1f);
+		ImGui::DragFloat(u8"敵の消え始める時間", &enemyDissolveTimeing, 0.1f);
 		ImGui::End();
 
 		ImGui::Begin(u8"表示");
@@ -934,4 +978,65 @@ void SceneGame::ShowDebugSwitch()
 		showUIEdlitor = !showUIEdlitor;
 	}
 	wasF10DownLastFrame = f10Down;
+}
+
+// ショットを順番に再生する関数
+void SceneGame::UpdateFinishCamera(float elapsedTime)
+{
+	Player& player = Player::Instance();
+
+	// 勝ち負けで順番を変える
+	std::vector<CameraShot> shots = GameSession::Instance().isCleared ? winShots : loseShots;
+
+	// 全部再生し終わったら何もしない
+	if (shotIndex >= (int)shots.size()) return;
+
+	const CameraShot& shot = shots[shotIndex];
+
+	// カメラ対象を変更する
+	DirectX::XMFLOAT3 target = shot.target->GetPosition();
+	gameCamera->SetTarget(target);
+	gameCamera->SetRange(shot.range);
+
+	// キャラの正面を基準にする
+	float baseYaw = shot.target->GetAngle().y + DirectX::XM_PI;
+
+	// 右前から入って右へ流れる
+	constexpr float startYaw = DirectX::XMConvertToRadians(35.0f); // 正面からどれだけずらして始めるか
+
+	// カメラの角度(縦は固定で横は時間で回す)
+	float pitch = DirectX::XMConvertToRadians(shot.pitch);
+	float yaw = baseYaw + startYaw + DirectX::XMConvertToRadians(shot.yawSpeed) * shotTimer;
+	gameCamera->SetAngle({ pitch, yaw, 0.0f });
+
+	// 敵の場合
+	bool isCleared = GameSession::Instance().isCleared;
+	bool isLast = (shotIndex == (int)shots.size() - 1);
+
+	// プレイヤーが死んだとき
+	bool isDead = player.GetStatus().isDead;
+	if (isDead && isLast && shotTimer == 0)
+	{
+		player.StartDissolve();
+	}
+
+	if (shotTimer == 0.0f)
+	{
+		// 補間せずに切り返る
+		gameCamera->SnapTo(target, shot.range);
+	}
+
+	// 時間が来たら次のショットへ移る
+	shotTimer += elapsedTime;
+
+	// 最後のショットは消えたら終わり、それ以外は時間で次
+	bool next = isLast
+		? (isCleared ? enemy->IsDissolveFinished() : player.IsDissolveFinished())
+		: (shotTimer > shot.duration);
+
+	if (next)
+	{
+		shotIndex++;
+		shotTimer = 0.0f;
+	}
 }

@@ -1124,6 +1124,46 @@
             "priority": 0,
             "toSlot": 0,
             "toState": "Walk"
+        },
+        {
+            "Actions": [],
+            "colorA": 1.0,
+            "colorB": 1.0,
+            "colorG": 1.0,
+            "colorR": 1.0,
+            "conditions": [
+                {
+                    "buttonMask": 0,
+                    "negate": false,
+                    "targetDir": 0,
+                    "threshold": 0.0,
+                    "type": 21
+                }
+            ],
+            "fromState": "Walk",
+            "priority": 0,
+            "toSlot": 0,
+            "toState": "Death"
+        },
+        {
+            "Actions": [],
+            "colorA": 1.0,
+            "colorB": 1.0,
+            "colorG": 1.0,
+            "colorR": 1.0,
+            "conditions": [
+                {
+                    "buttonMask": 0,
+                    "negate": false,
+                    "targetDir": 0,
+                    "threshold": 0.0,
+                    "type": 21
+                }
+            ],
+            "fromState": "NormalMagicAttack",
+            "priority": 0,
+            "toSlot": 0,
+            "toState": "Death"
         }
     ],
     "nodes": [

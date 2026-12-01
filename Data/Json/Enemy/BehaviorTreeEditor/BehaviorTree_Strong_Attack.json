@@ -6,18 +6,6 @@
         },
         {
             "from": "Root",
-            "to": "魔力温存"
-        },
-        {
-            "from": "Root",
-            "to": "追撃連射"
-        },
-        {
-            "from": "Root",
-            "to": "ブレイク連射"
-        },
-        {
-            "from": "Root",
             "to": "通常攻撃魔法"
         },
         {
@@ -41,8 +29,8 @@
             "name": "Root",
             "parentName": "",
             "position": [
-                0.0,
-                120.0
+                -22.0,
+                34.0
             ],
             "priority": 1,
             "selectRule": 1
@@ -60,11 +48,6 @@
                     "compareType": 0,
                     "conditionType": "EnemyCurrentMagic",
                     "judgmentValue": 10.0
-                },
-                {
-                    "compareType": 3,
-                    "conditionType": "Random",
-                    "judgmentValue": 40.0
                 }
             ],
             "config": {
@@ -78,101 +61,10 @@
             "name": "迎撃",
             "parentName": "Root",
             "position": [
-                -400.0,
-                280.0
+                -150.0,
+                260.0
             ],
             "priority": 1,
-            "selectRule": 0
-        },
-        {
-            "StateName": "魔力温存",
-            "actionType": "None",
-            "conditions": [
-                {
-                    "compareType": 1,
-                    "conditionType": "EnemyCurrentMagic",
-                    "judgmentValue": 20.0
-                }
-            ],
-            "config": {
-                "animationName": "",
-                "blendTime": 0.20000000298023224,
-                "loop": false,
-                "useRootMotion": false,
-                "useRootMotionEx": false
-            },
-            "interruptible": false,
-            "name": "魔力温存",
-            "parentName": "Root",
-            "position": [
-                -260.0,
-                280.0
-            ],
-            "priority": 2,
-            "selectRule": 0
-        },
-        {
-            "StateName": "追撃連射",
-            "actionType": "RapidFire",
-            "conditions": [
-                {
-                    "compareType": 3,
-                    "conditionType": "PlayerCurrentMagic",
-                    "judgmentValue": 5.0
-                },
-                {
-                    "compareType": 0,
-                    "conditionType": "EnemyCurrentMagic",
-                    "judgmentValue": 40.0
-                }
-            ],
-            "config": {
-                "animationName": "AS_Skill_02_01_Loop_Seq_0",
-                "blendTime": 0.20000000298023224,
-                "loop": true,
-                "useRootMotion": false,
-                "useRootMotionEx": false
-            },
-            "interruptible": false,
-            "name": "追撃連射",
-            "parentName": "Root",
-            "position": [
-                -120.0,
-                280.0
-            ],
-            "priority": 3,
-            "selectRule": 0
-        },
-        {
-            "StateName": "ブレイク連射",
-            "actionType": "RapidFire",
-            "conditions": [
-                {
-                    "compareType": 4,
-                    "conditionType": "IsPlayerDefending",
-                    "judgmentValue": 1.0
-                },
-                {
-                    "compareType": 0,
-                    "conditionType": "EnemyCurrentMagic",
-                    "judgmentValue": 40.0
-                }
-            ],
-            "config": {
-                "animationName": "AS_Skill_02_01_Loop_Seq_0",
-                "blendTime": 0.20000000298023224,
-                "loop": true,
-                "useRootMotion": false,
-                "useRootMotionEx": false
-            },
-            "interruptible": false,
-            "name": "ブレイク連射",
-            "parentName": "Root",
-            "position": [
-                20.0,
-                280.0
-            ],
-            "priority": 4,
             "selectRule": 0
         },
         {
@@ -187,7 +79,7 @@
                 {
                     "compareType": 0,
                     "conditionType": "EnemyCurrentMagic",
-                    "judgmentValue": 30.0
+                    "judgmentValue": 20.0
                 }
             ],
             "config": {
@@ -201,10 +93,10 @@
             "name": "通常攻撃魔法",
             "parentName": "Root",
             "position": [
-                154.0,
-                276.0
+                -38.0,
+                260.0
             ],
-            "priority": 5,
+            "priority": 0,
             "selectRule": 0
         },
         {
@@ -212,9 +104,9 @@
             "actionType": "RapidFire",
             "conditions": [
                 {
-                    "compareType": 0,
-                    "conditionType": "EnemyCurrentMagic",
-                    "judgmentValue": 20.0
+                    "compareType": 4,
+                    "conditionType": "IsPlayerDefending",
+                    "judgmentValue": 1.0
                 }
             ],
             "config": {
@@ -228,10 +120,10 @@
             "name": "連射魔法",
             "parentName": "Root",
             "position": [
-                298.0,
-                276.0
+                90.0,
+                260.0
             ],
-            "priority": 6,
+            "priority": 0,
             "selectRule": 0
         }
     ]

@@ -97,11 +97,11 @@
             "name": "Root",
             "parentName": "",
             "position": [
-                0.0,
-                0.0
+                -6.0,
+                2.0
             ],
             "priority": 1,
-            "selectRule": 1
+            "selectRule": 4
         },
         {
             "StateName": "地上",
@@ -124,8 +124,8 @@
             "name": "地上",
             "parentName": "Root",
             "position": [
-                -400.0,
-                120.0
+                -678.0,
+                66.0
             ],
             "priority": 1,
             "selectRule": 1
@@ -161,7 +161,7 @@
             "name": "緊急回避_ヒート",
             "parentName": "地上",
             "position": [
-                -880.0,
+                -1030.0,
                 260.0
             ],
             "priority": 1,
@@ -203,7 +203,7 @@
             "name": "緊急回避_魔力",
             "parentName": "地上",
             "position": [
-                -760.0,
+                -886.0,
                 260.0
             ],
             "priority": 1,
@@ -230,7 +230,7 @@
             "name": "飛行",
             "parentName": "地上",
             "position": [
-                -640.0,
+                -758.0,
                 260.0
             ],
             "priority": 2,
@@ -262,8 +262,8 @@
             "name": "飛行_追従",
             "parentName": "地上",
             "position": [
-                -640.0,
-                400.0
+                -646.0,
+                260.0
             ],
             "priority": 2,
             "selectRule": 0
@@ -427,8 +427,8 @@
             "name": "空中",
             "parentName": "Root",
             "position": [
-                394.0,
-                116.0
+                458.0,
+                52.0
             ],
             "priority": 0,
             "selectRule": 1

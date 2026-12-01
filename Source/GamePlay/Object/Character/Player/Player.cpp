@@ -326,6 +326,7 @@ void Player::Update(float elapsedTime)
 	if (status.currentHp <= 0.0f)
 	{
 		status.isDead = true;
+		if (isDissolveStart)
 		dissolvetimer += elapsedTime;
 
 		float t = (dissolvetimer - dissolveDelay) / dissolveDuration;
@@ -881,7 +882,7 @@ void Player::UpdateFly(float elapsedTime)
 	GamePad& gamePad = Input::Instance().GetGamePad();
 
 	// ダウン状態になると落下するようにする
-	if (!CanControl())
+	if (IsDownState() || IsReviveState())
 	{
 		flightController.SetFlightMode(FlightMode::OFF);
 		flightController.Update(this, elapsedTime);
@@ -890,8 +891,11 @@ void Player::UpdateFly(float elapsedTime)
 
 	// 入力をまとめる
 	FlightInput input;
-	input.isAButtonDown = (gamePad.GetButton() & GamePad::BTN_A) != 0;
-	input.isAButtonUp = (gamePad.GetButtonUp() & GamePad::BTN_A) != 0;
+	if (!GameEnd())
+	{
+		input.isAButtonDown = (gamePad.GetButton() & GamePad::BTN_A) != 0;
+		input.isAButtonUp = (gamePad.GetButtonUp() & GamePad::BTN_A) != 0;
+	}
 
 	// 入力状態を渡す
 	flightController.ProcessInput(input, elapsedTime);
@@ -1607,6 +1611,16 @@ TransitionContext Player::InputTransitionContext(float elapsedTime)
 	ctx.IsAiming = lockOn.IsHardLock() || status.isIntercept || IsFacingEnemy();
 	ctx.IsFlying = flightController.IsFlying();
 
+	if (GameEnd())
+	{
+		ctx.buttonDown = 0;
+		ctx.buttonHeld = 0;
+		ctx.buttonUp = 0;
+		ctx.HoldTime = 0.0f;
+		ctx.moveLength = 0.0f;
+		ctx.inputDir = {}; 
+	}
+
 	// 移動速度を計算する
 	const DirectX::XMFLOAT3 v = GetVelocity();
 	ctx.MoveSpeed = sqrtf(v.x * v.x + v.z * v.z);
@@ -1951,7 +1965,7 @@ void Player::TurnToPosition(float elapsedTime, const DirectX::XMFLOAT3& target, 
 // 飛行中に身体を傾ける処理
 void Player::bank(float elapsedTime)
 {
-	if (!flightController.IsFlying() || animSequence.GetRange("shot"))
+	if (!flightController.IsFlying() || animSequence.GetRange("shot") || GameEnd())
 	{
 		// 跳んでいないときはもとに戻す
 		flightBankX = 0.0f;
@@ -2114,6 +2128,18 @@ bool Player::IsFacingEnemy() const
 		&& lockOn.IsLocked();
 }
 
+bool Player::GameEnd()
+{
+	if (status.isDead || GameSession::Instance().isCleared)
+	{
+		return true;
+	}
+	else
+	{
+		return false;
+	}
+}
+
 // 今ダウン中かを判定する
 bool Player::IsDownState()
 {
@@ -2150,7 +2176,7 @@ bool Player::IsReviveState()
 // 操作できるか判定する
 bool Player::CanControl()
 {
-	return !IsDownState() && !IsReviveState();
+	return !IsDownState() && !IsReviveState() && !GameEnd();
 }
 
 // 音を取得（無ければ自動ロード）する関数

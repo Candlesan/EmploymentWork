@@ -116,6 +116,10 @@ void Enemy::Initialize()
 	rapidMagicConfig.Load(); // 連射魔法の設定の読み込み
 	defenseMagic.Initialize(this); // 防御魔法の設定の読み込み
 
+	//CustomEffectManager::Instance().LoadEffectConfig("Aura", "Data/Json/Effect/EnemyAura.json");
+	//followEffect = CustomEffectManager::Instance().PlayEffect(
+	//	"Aura", { position.x, position.y, position.z }, { 0.0f, 0.0f, 0.0f }, { 1.0f, 1.0f, 1.0f });
+
 	lockOn.Initialize(this, &Player::Instance());
 	CustomEffectManager::Instance().LoadEffectConfig("Death", "Data/Json/Effect/DeathSpark.json");
 
@@ -132,16 +136,20 @@ void Enemy::Initialize()
 // 更新処理
 void Enemy::Update(float elapsedTime)
 {
+	Player& player = Player::Instance();
+
 	// 死んだらゲームクリアにする
 	if (status.currentHp <= 0.0f)
 	{
 		GameSession::Instance().isCleared = true;
 
+		// 指示が来たら時間を進める
+		if(isDissolveStart)
 		dissolvetimer += elapsedTime;
 
 		float t = (dissolvetimer - dissolveDelay) / dissolveDuration;
 
-		dissolve = std::clamp(t * 0.25f, 0.0f, 1.0f);
+		dissolve = std::clamp(t * dissolveSpeedMultiplier, 0.0f, 1.0f);
 
 		// 消え始めたらボーンのエフェクトを出す
 		if (dissolve > 0.0f && !deathEffectStarted)
@@ -172,6 +180,11 @@ void Enemy::Update(float elapsedTime)
 			for (auto h : deathEffects) CustomEffectManager::Instance().Stop(h);
 			deathEffects.clear();
 		}
+	}
+
+	if (player.GetStatus().isDead)
+	{
+		AISwitch = false;
 	}
 
 	// スタートボタンを押してAI起動
@@ -617,13 +630,21 @@ void Enemy::OnStateChanged(const std::string& oldState, const std::string& newSt
 void Enemy::OnDead()
 {
 	status.isDead = true;
-	forcedState = ForcedState::Dead;
+
+	if (isGround)
+	{
+		ChangeAnimationState("DownLoop");
+		forcedState = ForcedState::Dead;
+	}
+	else
+	{
+		forcedState = ForcedState::DeadAir;
+	}
 
 	moveBT.Abort();
 	attackBT.Abort();
 	defenseBT.Abort();
-	ChangeAnimationState("DownLoop"); // 倒れたままのアニメーション
-	flightController.SetFlightMode(FlightMode::Down);
+	flightController.SetFlightMode(FlightMode::OFF);
 }
 
 
@@ -757,8 +778,21 @@ bool Enemy::UpdateForcedState(float elapsedTime)
 		if (status.isDead) return true;
 
 		// 復活したら起き上がりアニメーション → 終わったら GetUp 側で戦闘再開
-		ChangeAnimationState("DownEnd");
+		ChangeAnimationState("DownLoop");
 		forcedState = ForcedState::GetUp;
+		return true;
+
+	case ForcedState::DeadAir:
+		
+		if (isGround)
+		{
+			ChangeAnimationState("Death_Air");
+			isDissolveStart = true;
+		}
+		else
+		{
+			ChangeAnimationState("DownLoop_Air");
+		}
 		return true;
 	}
 	return false;

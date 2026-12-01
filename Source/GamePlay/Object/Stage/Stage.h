@@ -85,10 +85,12 @@ private:
 		0, 0, 0, 1
 	};
 
+	// 基本パラメーター
 	DirectX::XMFLOAT3 position = { 0.0f, 0.0f, 0.0f };
 	DirectX::XMFLOAT3 angle = { 0.0f, 0.0f, 0.0f };
 	DirectX::XMFLOAT3 scale = { 1.0f, 1.0f, 1.0f };
 	bool drawStage = true;
+	bool drawProps = true;
 
 	// ステージの大きさ
 	DirectX::XMFLOAT3 areaPosition = { 0.0f, -10.0f, 0.0f }; // 移動範囲の位置
@@ -96,13 +98,15 @@ private:
 	float areaHeight = 60.0f; // 移動範囲の高さ
 	bool drawArea = true; // モデルの表示
 
-	bool showStageParameter = true; // GUIの表示
-
+	// 分割エリアの範囲
 	DirectX::XMFLOAT3 volumeMin;
 	DirectX::XMFLOAT3 volumeMax;
 
+	// 装飾物
 	std::vector<StageProp> props; // モデルの装飾
 	int selectedProp = -1; // 選択中のインデックス
 	char propPathBuffer[256] = "Data/Model/Stage/"; // 保存・読み込みのパス
 	float time = 0.0f;
+
+	bool showStageParameter = true; // GUIの表示
 };

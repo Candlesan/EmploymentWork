@@ -71,6 +71,10 @@ public:
 	void SetAvoidCoolDownTimer(float timer) { avoidCoolDownTimer = timer; }
 	void SetRandomValue(float value) { randomValue = value; }
 
+	// ── 演出 ──
+	void SetDissolveDelay(float delay) { dissolveDelay = delay; }
+	void StartDissolve() { isDissolveStart = true; }
+
 	// =========================================================================
 	//  ゲッター
 	// =========================================================================
@@ -94,6 +98,11 @@ public:
 	MagicManager& GetMagicManager() { return magicManager; }
 	DefenseMagic& GetDefenseMagic() { return defenseMagic; }
 
+	// ── 演出 ──
+	bool IsDissolveFinished() const { return dissolve >= 1.0f; } // 死亡演出で消えきったか
+	void SetDissolveSpeedMultiplier(float speed) { dissolveSpeedMultiplier = speed; }
+
+	// ── その他 ──
 	float GetCollisionOffset() const { return collisionOffset; }
 
 protected:
@@ -151,7 +160,16 @@ private:
 	float randomTimer = 0.0f;    // 振り直しまでの時間
 	float randomInterval = 1.0f; // 振り直す間隔（秒）
 
-	enum class ForcedState { None, Down, GetUp, Burst, Break, Dead };
+	enum class ForcedState { 
+		None,
+		Down,
+		DownAir,
+		GetUp, 
+		Burst,
+		Break, 
+		Dead,
+		DeadAir,
+	};
 	ForcedState forcedState = ForcedState::None;
 	bool wasBurstTrigger = false;
 	bool wasBreak = false;
@@ -204,12 +222,14 @@ private:
 
 	// ── 演出 ──
 	float dissolve = 0.0f; // 死亡時に消える演出
+	float dissolveSpeedMultiplier = 0.25f; // ディゾルブ速度の倍率
 	float dissolveDuration = 1.0f; // 何秒かけて消えるか
-	float dissolveDelay = 2.167f; // プレイヤーが倒れるまでの時間
+	float dissolveDelay = 2.167f; // 敵が倒れるまでの時間
 	float dissolvetimer = 0.0f; // 経過時間
-	std::vector<EffectHandle> deathEffects;
+	bool isDissolveStart = false;
 	bool deathEffectStarted = false;
 	static constexpr const char* DEATH_BONES[] = { "pelvis", "spine_02", "head", "hand_l", "hand_r" };
+	std::vector<EffectHandle> deathEffects;
 
 
 	// ── デバッグ発射用フラグ ──

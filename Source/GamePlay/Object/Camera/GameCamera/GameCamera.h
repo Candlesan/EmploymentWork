@@ -25,6 +25,10 @@ public:
 	// ロックオン対象を外から渡す
 	void SetInvertY(bool y) { isInvertY = y; }
 
+	void SetCinematic(bool on) { isCinematic = on; }
+
+	void SnapTo(const DirectX::XMFLOAT3& t, float r);
+
 	void DrawGUI();
 
 private:
@@ -39,7 +43,6 @@ private:
 	float lockOnLerpSpeed = 10.0f;
 	float lerpSpeed = 8.0f;
 	float maxLag = 10.0f;
-
 
 	float range = 10.0f; // 距離
 	float currentDistance = range;
@@ -58,4 +61,6 @@ private:
 	bool isInvertY = false; // true：リバース / false：ノーマル
 
 	DirectX::XMFLOAT3 testPosition = { 0.0f, 0.0f, 0.0f };
+
+	bool isCinematic = false;
 };

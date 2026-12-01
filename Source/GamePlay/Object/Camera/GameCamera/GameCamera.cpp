@@ -38,52 +38,56 @@ void GameCamera::Update(float elapsedTime, const std::vector<Collision::Triangle
 	DirectX::XMFLOAT2 track = player.GetLockOnSystem().GetTarckingAssist(player.GetPosition(), inputRate);
 	angle.x += track.x;
 	angle.y += track.y;
-	
+
 	// expf(-速さ * elapsedTime)必ず 0〜1 の範囲に収まる
 	float rotT = 1.0f - expf(-rotSpeed * elapsedTime);
 	currentRotVel.x = Mathf::Lerp(currentRotVel.x, targetVelX, rotT);
 	currentRotVel.y = Mathf::Lerp(currentRotVel.y, targetVelY, rotT);
 
-	if (player.GetLockOnSystem().IsHardLock()
-		&& player.GetLockOnSystem().GetTarget() != nullptr)
+	// ゲームが終わったら入力しない
+	if (!isCinematic)
 	{
-		// スティック入力を無視して敵の方向に角度を合わせる
-		DirectX::XMFLOAT3 enemyPos = player.GetLockOnSystem().GetTarget()->GetPosition();
-		float dx = enemyPos.x - currentTarget.x;
-		float dy = enemyPos.y - currentTarget.y;
-		float dz = enemyPos.z - currentTarget.z;
-
-		// 目標の角度
-		float targetYaw = std::atan2f(dx, dz);
-		float targetPitch = -atan2f(dy, sqrtf(dx * dx + dz * dz));
-
-		float lockOnT = 1.0f - expf(-lockOnLerpSpeed * elapsedTime);
-
-		// 縦はそのまま補間
-		angle.x = Mathf::Lerp(angle.x, targetPitch, lockOnT);
-
-		// 横は -π〜π の境目で逆回りしないように差分を丸めてから補間
-		float diff = targetYaw - angle.y;
-		while (diff > DirectX::XM_PI) diff -= DirectX::XM_2PI;
-		while (diff < -DirectX::XM_PI) diff += DirectX::XM_2PI;
-		angle.y = Mathf::Lerp(angle.y, angle.y + diff, lockOnT);
-	}
-	else
-	{
-		// スティックの入力値に合わせてX軸とY軸を回転
-		angle.x += currentRotVel.x * elapsedTime;
-		angle.y += currentRotVel.y * elapsedTime;
-
-		// カメラの上下の制限をかける
-		const float MAX_ANGLE = DirectX::XMConvertToRadians(80.0f);
-
-		if (angle.x > MAX_ANGLE)
+		if (player.GetLockOnSystem().IsHardLock()
+			&& player.GetLockOnSystem().GetTarget() != nullptr)
 		{
-			angle.x = MAX_ANGLE;
+			// スティック入力を無視して敵の方向に角度を合わせる
+			DirectX::XMFLOAT3 enemyPos = player.GetLockOnSystem().GetTarget()->GetPosition();
+			float dx = enemyPos.x - currentTarget.x;
+			float dy = enemyPos.y - currentTarget.y;
+			float dz = enemyPos.z - currentTarget.z;
+
+			// 目標の角度
+			float targetYaw = std::atan2f(dx, dz);
+			float targetPitch = -atan2f(dy, sqrtf(dx * dx + dz * dz));
+
+			float lockOnT = 1.0f - expf(-lockOnLerpSpeed * elapsedTime);
+
+			// 縦はそのまま補間
+			angle.x = Mathf::Lerp(angle.x, targetPitch, lockOnT);
+
+			// 横は -π〜π の境目で逆回りしないように差分を丸めてから補間
+			float diff = targetYaw - angle.y;
+			while (diff > DirectX::XM_PI) diff -= DirectX::XM_2PI;
+			while (diff < -DirectX::XM_PI) diff += DirectX::XM_2PI;
+			angle.y = Mathf::Lerp(angle.y, angle.y + diff, lockOnT);
 		}
-		else if (angle.x < -MAX_ANGLE)
+		else
 		{
-			angle.x = -MAX_ANGLE;
+			// スティックの入力値に合わせてX軸とY軸を回転
+			angle.x += currentRotVel.x * elapsedTime;
+			angle.y += currentRotVel.y * elapsedTime;
+
+			// カメラの上下の制限をかける
+			const float MAX_ANGLE = DirectX::XMConvertToRadians(80.0f);
+
+			if (angle.x > MAX_ANGLE)
+			{
+				angle.x = MAX_ANGLE;
+			}
+			else if (angle.x < -MAX_ANGLE)
+			{
+				angle.x = -MAX_ANGLE;
+			}
 		}
 	}
 
@@ -200,6 +204,14 @@ void GameCamera::Update(float elapsedTime, const std::vector<Collision::Triangle
 		camera.GetFar()
 	);
 	camera.SetLookAt(eye, pivot, DirectX::XMFLOAT3(0, 1, 0));
+}
+
+void GameCamera::SnapTo(const DirectX::XMFLOAT3& t, float r)
+{
+	target = t;
+	currentTarget = t;
+	range = r;
+	currentDistance = r;
 }
 
 void GameCamera::DrawGUI()

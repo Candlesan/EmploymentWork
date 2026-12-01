@@ -31,6 +31,22 @@
                 "loop": false,
                 "blendTime": 0.2
             }
+        },
+        {
+            "StateName": "DownLoop_Air",
+            "config": {
+                "animationName": "AS_Hit_Combat_Air_Large_To_Floor_Loop_Seq_0",
+                "loop": true,
+                "blendTime": 0.2
+            }
+        },
+        {
+            "StateName": "Death_Air",
+            "config": {
+                "animationName": "AS_Hit_Combat_Air_Large_To_Floor_End_Seq_0",
+                "loop": false,
+                "blendTime": 0.2
+            }
         }
     ]
 }
