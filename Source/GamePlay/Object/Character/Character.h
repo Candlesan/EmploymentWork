@@ -34,7 +34,7 @@ struct CharacterStatus
 	float maxDefenseDurability = 100.0f;		// 防御魔法の最大耐久値
 	float currentDefenseDurability = 100.0f;	// 現在の防御魔法の耐久値
 	float defenseRecoverSpeed = 5.0f;			// 防御魔法の耐久値の回復速度
-	float defenseMagicCost = 3.0f;				// 防御魔法の魔力消費量
+	float defenseMagicCost = 1.0f;				// 防御魔法の魔力消費量
 
 	// --- 状態フラグ ---
 	bool isDown = false;			// 魔力切れダウン中か

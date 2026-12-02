@@ -502,7 +502,6 @@ void SceneGame::Render()
 			}
 		}
 
-#ifdef _DEBUG
 		if (showModel)
 		{
 			player.RenderDebugPrimitive(shapeRenderer);
@@ -511,8 +510,6 @@ void SceneGame::Render()
 			CameraShakeManager::Instance().RenderDebugPrimitive(shapeRenderer);
 			rc.lightManager->RenderDebugPrimitive(shapeRenderer);
 		}
-#endif // DEBUG
-
 	}
 
 	// 3Dモデル描画
