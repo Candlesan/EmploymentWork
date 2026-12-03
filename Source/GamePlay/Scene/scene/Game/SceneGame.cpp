@@ -77,7 +77,7 @@ void SceneGame::Initialize()
 	CustomEffectManager::Instance().PlayEffect(
 		"StageMana", { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { 1.0f, 1.0f, 1.0f });
 	CustomEffectManager::Instance().PlayEffect(
-		"MoonStone_Light", { 0.0f, 1.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { 1.0f, 1.0f, 1.0f });
+		"MoonStone_Light", { -1.1, 1.0f, -0.8f }, { 0.0f, 0.0f, 0.0f }, { 1.0f, 1.0f, 1.0f });
 	CustomEffectManager::Instance().PlayEffect(
 		"Star", { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { 1.0f, 1.0f, 1.0f });
 

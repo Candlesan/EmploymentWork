@@ -1,12 +1,15 @@
 #include "MagicBase.h"
 
+// システム
 #include "System/UI/EffectEditor/EffectManager/CustomEffectManager.h"
 
+// ゲーム
+#include "GamePlay/Object/Character/Character.h"
 #include "GamePlay/Object/Magic/MagicManager.h"
 #include "GamePlay/Object/CameraShake/CameraShake.h"
 
-
 #include <algorithm>
+
 
 // コンストラクタ
 MagicBase::MagicBase(MagicManager* manager)
@@ -46,14 +49,52 @@ void MagicBase::PlayHitEffect(const DirectX::XMFLOAT3& pos)
 
 	DirectX::XMFLOAT3 scale = { hitEffectScale, hitEffectScale, hitEffectScale };
 
-	if (GetMagicKind() == MagicKind::Rapid)
+	if (useBurstEffect)
 	{
+		// 単発で出す
 		CustomEffectManager::Instance().PlayBurst(hitEffectName, pos, angle, scale);
 	}
 	else
 	{
+		// 普通に再生する
 		CustomEffectManager::Instance().PlayEffect(hitEffectName, pos, angle, scale);
 	}
+}
+
+// 当たった時の処理
+void MagicBase::OnHit(const HitInfo& info)
+{
+	if (!isAlive) return; // 生きているか確認
+
+	switch (info.target)
+	{
+	case HitTarget::Character:
+		// キャラクターならダメージを与える出す
+		info.character->ApplyDamage(GetDamage());
+		PlayHitEffect(info.pos);
+		OnTerminate();
+
+		break;
+	case HitTarget::Guard:
+		// ガードならガードの耐久値にダメージを与えエフェクトを出す
+		info.character->OnGuardHit(guardDamage);
+		PlayHitEffect(info.pos);
+		OnTerminate();
+
+		break;
+	case HitTarget::Arena:
+		// ステージならエフェクトを出す
+		PlayHitEffect(info.pos);
+		OnTerminate();
+
+		break;
+	}
+}
+
+// 撃ち落とせるなら
+bool MagicBase::TryIntercept(Character* interceptor)
+{
+	return false;
 }
 
 // カメラシェイクを渡す関数
@@ -64,6 +105,7 @@ void MagicBase::SetHitShake(float strength, float duration, float radius)
 	hitShakeRadius = radius;
 }
 
+// 行列更新
 void MagicBase::UpdateTransform()
 {
 	DirectX::XMVECTOR Front, Up, Right;

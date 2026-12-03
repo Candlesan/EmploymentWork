@@ -17,9 +17,9 @@
             "name": "台座",
             "path": "Data\\Model\\Stage\\Props\\pedestal\\sm_plinthprickett.gltf",
             "position": [
+                -1.100000023841858,
                 0.0,
-                0.0,
-                0.0
+                -0.8999999761581421
             ],
             "rotateSpeed": 0.0,
             "scale": [
@@ -45,9 +45,9 @@
             "name": "月の石",
             "path": "Data\\Model\\Stage\\Props\\MoonStorn\\Moonstone_07.gltf",
             "position": [
-                0.0,
+                -1.100000023841858,
                 1.7999999523162842,
-                0.0
+                -0.8999999761581421
             ],
             "rotateSpeed": 10.0,
             "scale": [

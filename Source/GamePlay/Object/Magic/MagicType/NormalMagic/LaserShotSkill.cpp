@@ -75,6 +75,7 @@ void LaserShotSkill::DrawGUI()
 
 		ImGui::Text(u8"--- 通常撃ち ---");
 		ImGui::DragFloat(u8"通常ダメージ", &config.normalDamage, 1.0f);
+		ImGui::DragFloat(u8"通常ダメージ", &config.guardDamage, 1.0f);
 		ImGui::DragFloat(u8"通常判定の太さ (半径)", &config.normalRadius, 0.1f, 0.1f, 5.0f);
 		ImGui::DragFloat(u8"通常の魔力消費量", &config.normalMagicCost, 0.1f);
 		ImGui::Separator();

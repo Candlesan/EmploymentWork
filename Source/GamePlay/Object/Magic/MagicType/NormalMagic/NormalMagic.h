@@ -17,6 +17,7 @@ public:
         float normalMagicCost = 10.0f;      // 通常の魔力消費量
         float chargeMagicCost = 20.0f;      // チャージ時の魔力消費量
         float chargeHoldMagicCost = 1.0f;   // 最大チャージ維持中の魔力消費量
+        float chargeGuardDamage = 35.0f;    // 最大チャージ時の防御魔法へのダメージ
 
         float range = 100.0f;		        // 射程距離
 
@@ -41,6 +42,7 @@ public:
 
             j["normalDamage"] = normalDamage;
             j["chargeDamage"] = chargeDamage;
+            j["chargeGuardDamage"] = chargeGuardDamage;
 
             j["normalRadius"] = normalRadius;
             j["chargeRadius"] = chargeRadius;
@@ -81,6 +83,7 @@ public:
                 LoadBase(j); // 親を読み込む
                 if (j.find("normalDamage") != j.end()) normalDamage = j["normalDamage"];
                 if (j.find("chargeDamage") != j.end()) chargeDamage = j["chargeDamage"];
+                if (j.find("chargeGuardDamage") != j.end()) chargeGuardDamage = j["chargeGuardDamage"];
 
                 if (j.find("normalRadius") != j.end()) normalRadius = j["normalRadius"];
                 if (j.find("chargeRadius") != j.end()) chargeRadius = j["chargeRadius"];

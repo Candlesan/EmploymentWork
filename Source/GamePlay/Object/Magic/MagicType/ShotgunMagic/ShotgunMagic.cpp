@@ -72,6 +72,7 @@ void ShotgunMagic::Emit(MagicManager* manager, const MagicSpawnInfo& info, const
 		magic->SetWaitTimer(0.0f);
 		magic->SetIsAlive(true);
 		magic->SetHitEffect("RapidHit", 1.0f);
+		magic->SetUseBurstEffect(true);
 
 		if (info.owner != nullptr)
 

@@ -1,4 +1,6 @@
 ﻿#include "MagicProjectile.h"
+
+// システム
 #include "System/Effect/EffectManager.h"
 #include "System/UI/EffectEditor/EffectManager/CustomEffectManager.h"
 #include "System/Core/Mathf.h"
@@ -94,9 +96,6 @@ void MagicProjectile::Update(float elapsedTime)
 
 		break;
 	}
-
-	////オブジェクト行列を更新
-	//UpdateTransform();
 }
 
 // 描画処理
@@ -186,6 +185,7 @@ void MagicProjectile::Launch(const DirectX::XMFLOAT3& dir, const DirectX::XMFLOA
 	this->state = ProjectileState::Wait;
 }
 
+// 距離減衰の計算
 float MagicProjectile::GetDamage() const
 {
 	if (!useFalloff) return damage;

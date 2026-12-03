@@ -11,8 +11,9 @@
 class MagicManager;
 class Character;
 
+
 // 魔法の種類
-enum class MagicKind {Normal, Rapid, Shotgun};
+enum class MagicKind { Normal, Rapid, Shotgun };
 
 // 通常魔法の状態
 enum class NormalMagicLevel { Normal, Charged };
@@ -23,6 +24,16 @@ struct InterceptProfile
 	NormalMagicLevel normalLevel = NormalMagicLevel::Normal; // 連射魔法の時は当たらない
 	float magicRefund = 0.0f; // 迎撃成功時の返ってくる魔力量
 };
+
+// 当たり判定
+enum class HitTarget { Character, Guard, Arena };
+struct HitInfo
+{
+	HitTarget target;
+	Character* character = nullptr; // 壁ならnullptr
+	DirectX::XMFLOAT3 pos;
+};
+
 
 class MagicBase
 {
@@ -64,6 +75,9 @@ public:
 	void SetShape(HitBoxShape s) { shape = s; }
 	HitBoxShape GetShape() const { return shape; }
 
+	// 当たった時の処理
+	virtual void OnHit(const HitInfo& info);
+
 	// 魔法の種類のゲッター/セッター
 	MagicKind GetMagicKind() const { return magicKind; }
 	void SetMagicKind(MagicKind k) { magicKind = k; }
@@ -75,6 +89,7 @@ public:
 	// 迎撃成功時の魔力回復のゲッター
 	float GetMagicmagicRefund() const { return interceptProfile.magicRefund; }
 	void SetMagicmagicRefund(float regein) { interceptProfile.magicRefund = regein; }
+	virtual bool TryIntercept(Character* interceptor); // 撃ち落とせるなら
 
 	// 魔法を撃った人
 	Character* GetOwner() const { return owner; }
@@ -88,7 +103,6 @@ public:
 	float GetGuardDamage() const { return guardDamage; }
 	void SetGuardDamage(float d) { guardDamage = d; }
 
-
 	// ヒットエフェクトを出す関数
 	void PlayHitEffect(const DirectX::XMFLOAT3& pos);
 	void SetHitEffect(const std::string& name, float scale = 1.0f)
@@ -96,15 +110,18 @@ public:
 		hitEffectName = name;
 		hitEffectScale = scale;
 	}
+	void SetUseBurstEffect(bool flag) { useBurstEffect = flag; }
 	const DirectX::XMFLOAT3& GetPrevPosition() const { return prevPosition; }
 
 	// カメラシェイクを渡す関数
 	void SetHitShake(float strength, float duration, float radius);
+
 protected:
 	// 行列更新処理 
 	void UpdateTransform();
 
 protected:
+	// 基本パラメータ
 	DirectX::XMFLOAT3 position = { 0, 0, 0 };
 	DirectX::XMFLOAT3 direction = { 0, 0, 1 };
 	DirectX::XMFLOAT3 scale = { 1, 1, 1 };
@@ -115,6 +132,7 @@ protected:
 	float guardDamage = 0.0f;
 	bool isAlive = true;
 
+	// 親クラス
 	MagicManager* manager = nullptr;
 
 	HitBoxShape shape = HitBoxShape::Sphere;
@@ -122,13 +140,22 @@ protected:
 	InterceptProfile interceptProfile;
 	Character* owner = nullptr;
 
+	// エフェクト
 	std::string hitEffectName = "";
 	float hitEffectScale = 1.0f;
 	bool hitEffectPlayed = false;
 
 	DirectX::XMFLOAT3 prevPosition = {};
 
+	// カメラシェイク
 	float hitShakeStrength = 0.0f; // 0なら揺らさない
 	float hitShakeDuration = 0.0f;
 	float hitShakeRadius = 0.0f;   // 0以下なら位置なしの揺れ
+
+	int  id						= 0;	 //  弾ごとの番号
+	bool canBeIntercepted		= false; // 撃ち落とせるか
+	bool IsInterceptReserved	= false; // 迎撃で狙われているか
+	bool hasCollison			= true; // 当たり判定を集める
+	bool hitArena				= true; // 壁・ステージに当たるか
+	bool useBurstEffect			= false; // 単発エフェクトを出すか
 };

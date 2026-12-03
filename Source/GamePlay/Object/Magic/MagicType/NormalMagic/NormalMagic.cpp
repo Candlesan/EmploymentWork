@@ -159,7 +159,7 @@ void NormalMagic::Emit(MagicManager* manager, const MagicSpawnInfo& info, const 
 	magic->SetRadius(radius);
 	magic->SetGrow(range, rangeDuration);
 	magic->SetDamage(damage); // 生身へのダメージ
-	magic->SetGuardDamage(config.guardDamage); // 防御魔法へのダメージ
+	magic->SetGuardDamage(config.chargeGuardDamage); // 防御魔法へのダメージ（今は最大チャージの値で）
 	magic->SetHitEffect("NormalMagicHit");
 	magic->SetHitShake(0.5f, 0.4f, 30.0f);
 

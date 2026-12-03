@@ -111,6 +111,7 @@ void RapidMagic::Emit(MagicManager* manager, const MagicSpawnInfo& info, const R
 	magic->SetWaitTimer(0.0f);
 	magic->SetIsAlive(true);
 	magic->SetHitEffect(rapidHitEfc, 1.0f);
+	magic->SetUseBurstEffect(true);
 
 	// ”­ŽË
 	magic->Launch(dir, startPos, 0.0f);

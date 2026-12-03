@@ -30,35 +30,19 @@ void CollisionManager::ResolveCollision(const Collider& a, const Collider& b,
 		MagicBase* magic = static_cast<MagicBase*>(a.owner); // void*やからキャストしてあげる必要がある
 		Character* target = static_cast<Character*>(b.owner);
 
-		if (target->GetStatus().isAvoid) return; // 回避中は無敵（魔法を消さずにすり抜けさせる）
+		if (target->GetStatus().isAvoid) return; // 回避中は判定しない
 
-		// 防御魔法を展開していないときにダメージ
-		if (!target->GetIsGaurd())
-		{
-			target->ApplyDamage(magic->GetDamage());
-		}
-
-		if (!target->GetIsGaurd())magic->PlayHitEffect(ComputeHitPosition(a, b));
-		magic->OnTerminate(); // 当たったら魔法を消す
-
+		// ガード中ならガードに当たったことにする
+		HitTarget t = target->GetIsGaurd() ? HitTarget::Guard : HitTarget::Character;
+		DirectX::XMFLOAT3 pos = ComputeHitPosition(a, b);
+		magic->OnHit({ t, target, pos });
 	}
 	// aが魔法でbが防御魔法の場合
 	else if (IsMagicTag(a.category) && IsDefenseTag(b.category))
 	{
 		MagicBase* magic = static_cast<MagicBase*>(a.owner); // void*やからキャストしてあげる必要がある
 		Character* guardOwner = static_cast<Character*>(b.owner);
-
-		bool wasBroken = guardOwner->GetStatus().isBreak;
-		guardOwner->OnGuardHit(magic->GetGuardDamage());  // ガード耐久値を削る
-
-		if (magic->GetMagicKind() == MagicKind::Normal && magic->GetNormalMagicLevel() == NormalMagicLevel::Charged)
-		{
-			guardOwner->OnGuardHit(35);
-		}
-
-		if (magic->GetMagicKind() == MagicKind::Rapid) magic->PlayHitEffect(a.pos);
-
-		magic->OnTerminate(); // 魔法は消える
+		magic->OnHit({ HitTarget::Guard, guardOwner, a.pos });
 	}
 	// aもbもキャラクターの場合押し出し処理
 	else if (IsCharacterTag(a.category) && IsCharacterTag(b.category))
@@ -86,10 +70,7 @@ void CollisionManager::ResolveCollision(const Collider& a, const Collider& b,
 	else if (IsMagicTag(a.category) && IsArenaTag(b.category))
 	{
 		MagicBase* magic = static_cast<MagicBase*>(a.owner);
-		if (!magic->GetIsAlive()) return; // 既に何かに当たって消えた魔法は無視する
-
-		if (magic->GetMagicKind() == MagicKind::Rapid) magic->PlayHitEffect(a.pos);
-		magic->OnTerminate(); // 魔法は消える
+		magic->OnHit({ HitTarget::Arena, nullptr, a.pos });
 	}
 }
 
@@ -317,7 +298,6 @@ void CollisionManager::CheckCollisions(std::vector<Collider>& colliders)
 		}
 	}
 }
-
 
 
 
