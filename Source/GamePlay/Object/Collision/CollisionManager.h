@@ -16,14 +16,12 @@ enum class CollisionTag : uint32_t
 {
 	None				= 0,
 	PlayerBody			= 1 << 0, // プレイヤー本体      
-	EnemyBody			= 1 << 1, // 敵本体       
-	PlayerNomalMagic	= 1 << 2, // プレイヤーの通常攻撃魔法
-	PlayerRapidMagic	= 1 << 3, // プレイヤーの連射魔法
-	PlayerDefenseMagic	= 1 << 4, // プレイヤーの防御魔法
-	EnemyNormalMagic	= 1 << 5, // 敵の通常攻撃魔法
-	EnemyRapidMagic		= 1 << 6, // 敵の連射魔法
-	EnemyDefenseMagic	= 1 << 7, // 敵の防御魔法
-	Arena				= 1 << 8  // 移動範囲
+	EnemyBody			= 1 << 1, // 敵本体  
+	PlayerMagic			= 1 << 2, // プレイヤーの魔法
+	PlayerDefenseMagic	= 1 << 3, // プレイヤーの防御魔法
+	EnemyMagic			= 1 << 4, // プレイヤーの魔法
+	EnemyDefenseMagic	= 1 << 5, // 敵の防御魔法
+	Arena				= 1 << 6  // 移動範囲
 };
 
 // 当たり判定1つ分のデータ

@@ -116,6 +116,11 @@ public:
 	// カメラシェイクを渡す関数
 	void SetHitShake(float strength, float duration, float radius);
 
+	// コリジョンのセッター/ゲッター
+	void SetHitArena(bool flag) { hitArena = flag; }
+	bool GetHitArena() const { return hitArena; }
+	bool GetHasCollision() const { return hasCollison; }
+
 protected:
 	// 行列更新処理 
 	void UpdateTransform();

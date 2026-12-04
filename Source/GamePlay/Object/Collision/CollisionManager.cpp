@@ -126,24 +126,18 @@ std::vector<Collider> CollisionManager::GatherColliders(Player& player, Enemy& e
 		MagicBase* pMagic = playerMagicMgr.getMagic(i);
 
 		if (!pMagic->GetIsAlive()) continue;
+		if (!pMagic->GetHasCollision()) continue;
 
 		Collider playerMagic; // ループごとに作る
+		playerMagic.category = CollisionTag::PlayerMagic;
+		playerMagic.targetMask =
+			static_cast<uint32_t>(CollisionTag::EnemyBody) |
+			static_cast<uint32_t>(CollisionTag::EnemyDefenseMagic);
 
-		// 魔法の種類でカテゴリーを分ける
-		if (pMagic->GetMagicKind() == MagicKind::Normal)
-		{
-			playerMagic.category = CollisionTag::PlayerNomalMagic;
-			playerMagic.targetMask =
-				static_cast<uint32_t>(CollisionTag::EnemyBody) |
-				static_cast<uint32_t>(CollisionTag::EnemyDefenseMagic);
-		}
-		else// MagicKind::Rapid
-		{
-			playerMagic.category = CollisionTag::PlayerRapidMagic;
-			playerMagic.targetMask = static_cast<uint32_t>(CollisionTag::EnemyBody)
-				| static_cast<uint32_t>(CollisionTag::EnemyDefenseMagic) |
-				static_cast<uint32_t>(CollisionTag::Arena);
-		}
+		// 壁に当たる魔法だけ、移動範囲とも判定する
+		if (pMagic->GetHitArena())
+			playerMagic.targetMask |= static_cast<uint32_t>(CollisionTag::Arena);
+
 		playerMagic.shape = pMagic->GetShape();
 		playerMagic.pos = pMagic->GetPosition();
 		playerMagic.dir = pMagic->GetDirection();
@@ -160,26 +154,18 @@ std::vector<Collider> CollisionManager::GatherColliders(Player& player, Enemy& e
 	{
 		MagicBase* eMagic = enemyMagicMgr.getMagic(i);
 		if (!eMagic->GetIsAlive()) continue;
+		if (!eMagic->GetHasCollision()) continue;
 
 		Collider enemyMagic; // ループごとに作る
+		enemyMagic.category = CollisionTag::EnemyMagic;
+		enemyMagic.targetMask =
+			static_cast<uint32_t>(CollisionTag::PlayerBody) |
+			static_cast<uint32_t>(CollisionTag::PlayerDefenseMagic);
 
-		// 魔法の種類でカテゴリーを分ける
-		if (eMagic->GetMagicKind() == MagicKind::Normal)
-		{
-			enemyMagic.category = CollisionTag::EnemyNormalMagic;
-			enemyMagic.targetMask =
-				static_cast<uint32_t>(CollisionTag::PlayerBody) |
-				static_cast<uint32_t>(CollisionTag::PlayerDefenseMagic);
+		// 壁に当たる魔法だけ、移動範囲とも判定する
+		if (eMagic->GetHitArena())
+			enemyMagic.targetMask |= static_cast<uint32_t>(CollisionTag::Arena);
 
-		}
-		else// MagicKind::Rapid
-		{
-			enemyMagic.category = CollisionTag::EnemyRapidMagic;
-			enemyMagic.targetMask =
-				static_cast<uint32_t>(CollisionTag::PlayerBody) |
-				static_cast<uint32_t>(CollisionTag::PlayerDefenseMagic) |
-				static_cast<uint32_t>(CollisionTag::Arena);
-		}
 		enemyMagic.shape = eMagic->GetShape();
 		enemyMagic.pos = eMagic->GetPosition();
 		enemyMagic.dir = eMagic->GetDirection();
@@ -335,12 +321,13 @@ void CollisionManager::CheckMagicVsStage(MagicManager& magicMgr, Stage& stage)
 	{
 		MagicBase* magic = magicMgr.getMagic(i);
 		if (!magic->GetIsAlive()) continue;
+		if (!magic->GetHasCollision()) continue;
 
 		XMFLOAT3 startF, dirF, hitPos, hitNormal;
 		float distance = magic->GetHeight(); // レーザーの長さ分だけ飛ばす
 		float castRadius = 0.1f;
 
-		if (magic->GetMagicKind() == MagicKind::Normal)
+		if (magic->GetShape() == HitBoxShape::Capsule)
 		{
 			// レーザーの始点（posは真ん中なので半分戻す）
 			XMVECTOR dir = XMVector3Normalize(XMLoadFloat3(&magic->GetDirection()));
@@ -366,8 +353,7 @@ void CollisionManager::CheckMagicVsStage(MagicManager& magicMgr, Stage& stage)
 		if (Collision::SphereCast(startF, dirF, castRadius, distance,
 			stage.GetTriangles(), stage.GetAreas(), hitPos, hitNormal, true))
 		{
-			magic->PlayHitEffect(hitPos);
-			magic->OnTerminate(); // 魔法は消える
+			magic->OnHit({ HitTarget::Arena, nullptr, hitPos });
 		}
 	}
 }
@@ -389,8 +375,7 @@ bool CollisionManager::IsArenaTag(CollisionTag tag)
 // このタグは魔法系か？
 bool CollisionManager::IsMagicTag(CollisionTag tag)
 {
-	return tag == CollisionTag::PlayerNomalMagic || tag == CollisionTag::PlayerRapidMagic
-		|| tag == CollisionTag::EnemyNormalMagic || tag == CollisionTag::EnemyRapidMagic;
+	return tag == CollisionTag::PlayerMagic || tag == CollisionTag::EnemyMagic;
 }
 
 // このタグは防御魔法か？
