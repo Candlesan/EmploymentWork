@@ -402,6 +402,7 @@ ActionBase::State Intercept::Run(float elapsedTime)
     if (phase == Phase::Start)
     {
         owner->StartOverlayAnimation(stateName);
+        owner->SetIsIntercept(true);
         interceptConfig.Load();
         fireTimer = 0.0f;
         phase = Phase::Attacking;
@@ -419,7 +420,7 @@ ActionBase::State Intercept::Run(float elapsedTime)
     MagicBase* targetMagic = nullptr;
     for (MagicBase* magic : targets)
     {
-        if (magic->GetCanBeIntercepted())
+        if (magic->GetCanBeIntercepted() && !magic->GetInterceptReserved())
         {
             targetMagic = magic;
             break; // 最初に見つかったのを返す
@@ -459,10 +460,8 @@ ActionBase::State Intercept::Run(float elapsedTime)
         owner->SetIsIntercept(true);
         owner->SetIsRapidFire(true);
 
-        interceptMagic.Emit(&owner->GetMagicManager(), info, interceptConfig);
+        interceptMagic.Emit(&owner->GetMagicManager(), info, interceptConfig, targetMagic);
         fireTimer = interceptConfig.interval;
-
-        targetMagic->TryIntercept(owner);
     }
 
     return State::Run;

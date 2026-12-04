@@ -147,3 +147,13 @@ std::vector<MagicBase*> MagicManager::FindNearProjectiles(
 
 	return target;
 }
+
+// Œ}Œ‚—p‚É“o˜^‚³‚ê‚½’e‚ğ’T‚·
+MagicBase* MagicManager::FindById(int id)
+{
+	for (MagicBase* magic : projectiles)
+	{
+		if (magic->GetId() == id && magic->GetIsAlive()) return magic;
+	}
+	return nullptr; // Šù‚ÉÁ‚¦‚Ä‚¢‚é
+}

@@ -41,8 +41,8 @@
             "conditions": [
                 {
                     "compareType": 2,
-                    "conditionType": "IncomingMagicCount",
-                    "judgmentValue": 7.0
+                    "conditionType": "InterceptableMagicCount",
+                    "judgmentValue": 1.0
                 },
                 {
                     "compareType": 0,

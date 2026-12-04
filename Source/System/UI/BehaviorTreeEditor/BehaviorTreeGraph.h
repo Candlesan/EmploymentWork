@@ -30,6 +30,7 @@ enum class BTConditionType
 	IsFlying,				// 自分が飛行中か
 	PlayerIsFlying,			// プレイヤーが飛んでいるか
 	IsDead,					// 今死んだか
+	InterceptableMagicCount,// 撃ち落とせる魔法の数
 	Count,					// enumの総数
 };
 
@@ -90,6 +91,7 @@ inline const BTConditionInfo kConditionInfos[] = {
 	{BTConditionType::PlayerCurrentDefense,   "PlayerCurrentDefense",   u8"プレイヤーの現在の防御魔法の耐久値"},
 	{BTConditionType::IsPlayerDefending,      "IsPlayerDefending",      u8"プレイヤーが防御魔法を展開中か (1.0=Yes, 0.0=No)"},
 	{BTConditionType::IncomingMagicCount,     "IncomingMagicCount",     u8"自身に向かって飛んできている魔法の数"},
+	{BTConditionType::InterceptableMagicCount, "InterceptableMagicCount", u8"撃ち落とせる魔法の数"},
 	{BTConditionType::IsBreak,                "IsBreak",                u8"バリアブレイクをしたか"},
 	{BTConditionType::AvoidCoolDownTimer,     "AvoidCoolDownTimer",     u8"回避用のクールダウンがあるか"},
 	{BTConditionType::Random,                 "Random",                 u8"確率"},

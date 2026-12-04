@@ -402,6 +402,9 @@ void Enemy::DrawGUI()
 			ImGui::Text(u8"魔法クールダウン: %f", magicCoolDownTimer);
 			ImGui::Separator();
 
+			// 迎撃
+			ImGui::DragFloat(u8"迎撃の感知範囲", &interceptRadius, 0.01f);
+
 			// ホバー中の上下移動
 			if (ImGui::CollapsingHeader(u8"ホバーの上下移動"))
 			{

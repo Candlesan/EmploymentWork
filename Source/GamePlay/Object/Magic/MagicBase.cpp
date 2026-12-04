@@ -17,6 +17,9 @@ MagicBase::MagicBase(MagicManager* manager)
 {
 	// 生成時にマネージャーに登録する
 	manager->Register(this);
+
+	static int nextId = 0;
+	id = ++nextId;
 }
 
 // 破棄
@@ -110,6 +113,15 @@ void MagicBase::SetHitShake(float strength, float duration, float radius)
 	hitShakeStrength = strength;
 	hitShakeDuration = duration;
 	hitShakeRadius = radius;
+}
+
+bool MagicBase::IsApproaching(const DirectX::XMFLOAT3& pos) const
+{
+	// 弾の進む向きに pos があれば、向かってきている
+	float dot = (pos.x - position.x) * direction.x
+		+ (pos.y - position.y) * direction.y
+		+ (pos.z - position.z) * direction.z;
+	return dot > 0.0f;
 }
 
 // 行列更新

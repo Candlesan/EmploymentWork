@@ -1,0 +1,62 @@
+{
+    "damage": 1.0,
+    "guardDamage": 1.0,
+    "hitHeight": 1.0,
+    "hitRadius": 0.5,
+    "interceptRadius": 50.0,
+    "interval": 0.019999999552965164,
+    "lifeTimer": 1.0,
+    "magicCost": 0.5,
+    "offsetAngle": [
+        0.0,
+        0.0,
+        0.0
+    ],
+    "offsetPosition": [
+        0.0,
+        0.0,
+        0.0
+    ],
+    "offsetScale": [
+        1.0,
+        1.0,
+        1.0
+    ],
+    "scale": 1.0,
+    "spawnOffsetX": 0.0,
+    "spawnOffsetY": 1.0,
+    "spawnOffsetZ": 0.0,
+    "spawnOffsets": [
+        [
+            -1.0,
+            1.0,
+            0.0
+        ],
+        [
+            -2.0,
+            0.5,
+            0.0
+        ],
+        [
+            -1.0,
+            0.25,
+            0.0
+        ],
+        [
+            1.0,
+            1.0,
+            0.0
+        ],
+        [
+            2.0,
+            0.5,
+            0.0
+        ],
+        [
+            1.0,
+            0.25,
+            0.0
+        ]
+    ],
+    "speed": 200.0
+}

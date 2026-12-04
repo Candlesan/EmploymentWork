@@ -117,6 +117,12 @@ public:
 	bool GetHitArena() const { return hitArena; }
 	bool GetHasCollision() const { return hasCollison; }
 
+	int GetId() const { return id; } // 迎撃用のid
+	MagicManager* GetManager() const { return manager; }
+	void SetInterceptReserved(bool flag) { IsInterceptReserved = flag; }
+	bool GetInterceptReserved() const { return IsInterceptReserved; }
+
+	bool IsApproaching(const DirectX::XMFLOAT3& pos) const;
 protected:
 	// 行列更新処理 
 	void UpdateTransform();

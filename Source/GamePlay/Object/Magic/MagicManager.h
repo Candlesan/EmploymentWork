@@ -45,6 +45,9 @@ public:
 
 	// Œ»İƒŠƒXƒg‚É“ü‚Á‚Ä‚¢‚é–‚–@‚ğæ“¾‚·‚é
 	const std::vector<MagicBase*>& GetProjectiles() const { return projectiles; }
+
+	// Œ}Œ‚—p‚É“o˜^‚³‚ê‚½’e‚ğ’T‚·
+	MagicBase* FindById(int id);
 private:
 	std::vector<MagicBase*> projectiles;
 	std::set<MagicBase*> removes;

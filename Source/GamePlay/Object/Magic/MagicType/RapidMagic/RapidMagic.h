@@ -13,7 +13,7 @@ public:
         float rapidInterval = 0.1; // 発射間隔
         float gaurdDamage = 2; // 防御魔法へのダメージ
         float diffusion = 0.0f; // 拡散
-        float interceptBonus = 2.0f; // 迎撃された時に相手に返す魔力のボーナス
+        float interceptBonus = 10.0f; // 迎撃された時に相手に返す魔力のボーナス
 
        DirectX::XMFLOAT3 spawnOffsets[6] = {
             { -1.0f,  1.0f,   0.0f }, // 左上

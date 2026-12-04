@@ -48,6 +48,7 @@ public:
 		falloffMinRate = minRate;
 	}
 	float GetDamage() const override;
+
 private:
 	float waitTimer = 0.0f; // ‘Ò‹@ŽžŠÔ
 	float lifeTimer = 3.0f; // Žõ–½

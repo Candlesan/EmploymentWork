@@ -11,6 +11,7 @@ public:
 	struct InterceptMagicConfig : public MagicInfo
 	{
 		float interceptRadius = 50.0f; // Œ}Œ‚‚Ì”ÍˆÍ
+		bool useShake = false;
 
 		DirectX::XMFLOAT3 spawnOffsets[6] = {
 			{ -1.0f,  1.0f,   0.0f }, // ¶ã
@@ -79,10 +80,10 @@ public:
 	void Initialize();
 
 	// ”­ËŠÖ”
-	void Emit(MagicManager* manager, const MagicSpawnInfo& info, const InterceptMagicConfig& config);
+	void Emit(MagicManager* manager, const MagicSpawnInfo& info, const InterceptMagicConfig& config, MagicBase* target);
 
 	// XVˆ—
-	void Update(float elapsedTime, MagicManager* manager, const MagicSpawnInfo& info, const InterceptMagicConfig& config, bool isTriggered);
+	void Update(float elapsedTime, MagicManager* manager, const MagicSpawnInfo& info, const InterceptMagicConfig& config, bool isTriggered, MagicBase* target);
 
 	// GUI•`‰æ
 	void DrawGUI(InterceptMagicConfig& config);

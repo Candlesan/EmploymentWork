@@ -14,6 +14,8 @@ InterceptSkill::InterceptSkill()
 	// 連射魔法を初期化
 	interceptMagic.Initialize();
 	config.Load(); // Jsonを読み込み
+
+	config.useShake = true;
 }
 
 // 長押し
@@ -34,7 +36,8 @@ void InterceptSkill::OnHold(const MagicContext& ctx, float elapsedTime)
 	MagicBase* targetMagic = nullptr;
 	for (MagicBase* magic : targets)
 	{
-		if (magic->GetCanBeIntercepted())
+		// 迎撃出来るかつ標的がいるかつこっちに向かっていている時
+		if (magic->GetCanBeIntercepted() && !magic->GetInterceptReserved() && magic->IsApproaching(centerPos)) 
 		{
 			targetMagic = magic;
 			break; // 最初に見つかったのを返す
@@ -54,10 +57,7 @@ void InterceptSkill::OnHold(const MagicContext& ctx, float elapsedTime)
 	spawnInfo.direction = interceptDir;
 	spawnInfo.targetPos = targetMagic->GetPosition();
 
-	interceptMagic.Update(elapsedTime, ctx.magicManager, spawnInfo, config, true);
-
-	if (targetMagic->TryIntercept(ctx.base.owner))
-		CameraShakeManager::Instance().Add(targetMagic->GetPosition(), 30.0f, 0.8f, 0.1f);
+	interceptMagic.Update(elapsedTime, ctx.magicManager, spawnInfo, config, true, targetMagic);
 }
 
 // GUI描画

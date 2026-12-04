@@ -50,6 +50,7 @@ bool FloatConditionJudgment::Judgment()
         currentValue = player.GetIsGaurd() ? 1.0f : 0.0f;
         break;
     case BTConditionType::IncomingMagicCount: // 自身に向かって飛んできている魔法の数 (回避・迎撃判断用)
+    case BTConditionType::InterceptableMagicCount:
     {
         // プレイヤーからの魔法を受け取る
         MagicManager& magicManager = Player::Instance().GetMagicManager();
@@ -61,6 +62,8 @@ bool FloatConditionJudgment::Judgment()
         // 内積をとって正か負かで判定をとる
         for (auto& p : magic)
         {
+            if (conditionType == BTConditionType::InterceptableMagicCount && !p->GetCanBeIntercepted()) continue;
+
             // 進行ベクトルを計算する
             DirectX::XMVECTOR magicPos = DirectX::XMLoadFloat3(&p->GetPosition());
             DirectX::XMVECTOR moveDir = DirectX::XMVector3Normalize(DirectX::XMVectorSubtract(magicPos, EPos));

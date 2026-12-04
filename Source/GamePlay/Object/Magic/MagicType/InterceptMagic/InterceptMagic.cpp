@@ -3,6 +3,7 @@
 // ゲーム
 #include "GamePlay/Object/Character/Character.h"
 #include "GamePlay/Object/Magic/MagicProjectile.h"
+#include "GamePlay/Object/Magic/MagicType/InterceptMagic/InterceptProjectile.h"
 #include "GamePlay/Object/Magic/MagicMove/StraightMagic/StraightMove.h"
 
 // システム
@@ -22,7 +23,7 @@ void InterceptMagic::Initialize()
 	effectManager.GetOrCreateResident("Intercept");
 }
 
-void InterceptMagic::Emit(MagicManager* manager, const MagicSpawnInfo& info, const InterceptMagicConfig& config)
+void InterceptMagic::Emit(MagicManager* manager, const MagicSpawnInfo& info, const InterceptMagicConfig& config, MagicBase* target)
 {
 	DirectX::XMFLOAT3 localOffset = config.spawnOffsets[currentSpawnIndex];
 
@@ -68,13 +69,16 @@ void InterceptMagic::Emit(MagicManager* manager, const MagicSpawnInfo& info, con
 
 	// ==========================================================================================
 
-	MagicProjectile* magic = new MagicProjectile(manager, interceptMagic);
+	InterceptProjectile* magic = new InterceptProjectile(manager, interceptMagic);
 	magic->SetOwner(info.owner);
 	magic->SetMoveComponent(std::make_unique<StraightMove>());
 	magic->SetHasCollision(false); // 体・ガード・壁に当たらない
 	magic->SetRadius(config.hitRadius);
 	magic->SetSpeed(config.speed);
-	magic->SetLifeTimer(config.lifeTimer);
+
+	magic->SetTarget(target);
+	magic->SetUseShake(config.useShake);
+	target->SetInterceptReserved(true);
 
 	magic->Launch(dir, startPos, 0.0f);
 	info.owner->ConsumMagic(config.magicCost);
@@ -83,7 +87,7 @@ void InterceptMagic::Emit(MagicManager* manager, const MagicSpawnInfo& info, con
 }
 
 // 更新処理
-void  InterceptMagic::Update(float elapsedTime, MagicManager* manager, const MagicSpawnInfo& info, const InterceptMagicConfig& config, bool isTriggered)
+void  InterceptMagic::Update(float elapsedTime, MagicManager* manager, const MagicSpawnInfo& info, const InterceptMagicConfig& config, bool isTriggered, MagicBase* target)
 {
 	// ボタンを押されているか
 	if (isTriggered)
@@ -94,7 +98,7 @@ void  InterceptMagic::Update(float elapsedTime, MagicManager* manager, const Mag
 		if (rapidTimer <= 0.0f)
 		{
 			// 弾を一定間隔で生成する
-			Emit(manager, info, config);
+			Emit(manager, info, config, target);
 			rapidTimer = config.interval; // 内部でタイマーリセット
 		}
 	}
