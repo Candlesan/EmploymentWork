@@ -15,6 +15,7 @@ public:
 		float falloffStart = 0.0f;   // ‚±‚±‚Ü‚Å‚Í100%
 		float falloffEnd = 0.0f;     // ‚±‚±‚ÅÅ’á‚Ì”{—¦‚É‚È‚é
 		float falloffMinRate = 1.0f; // Å’á‚Ì”{—¦
+		float interceptBonus = 1.0f; // Œ}Œ‚¬Œ÷‚Ì‰ñ•œ—Ê
 
 		void Save() const
 		{
@@ -26,6 +27,7 @@ public:
 			j["falloffStart"] = falloffStart;
 			j["falloffEnd"] = falloffEnd;
 			j["falloffMinRate"] = falloffMinRate;
+			j["interceptBonus"] = interceptBonus;
 
 			std::ofstream file("Data/Json/Magic/ShotgunMagic.json");
 			file << j.dump(4);
@@ -47,6 +49,7 @@ public:
 				if (j.find("falloffStart") != j.end()) falloffStart = j["falloffStart"];
 				if (j.find("falloffEnd") != j.end()) falloffEnd = j["falloffEnd"];
 				if (j.find("falloffMinRate") != j.end()) falloffMinRate = j["falloffMinRate"];
+				if (j.find("interceptBonus") != j.end()) interceptBonus = j["interceptBonus"];
 			}
 		}
 	};

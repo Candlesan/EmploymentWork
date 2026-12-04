@@ -2,6 +2,7 @@
 #include "GamePlay/Object/Character/Enemy/Enemy.h"
 #include "GamePlay/Object/Character/Enemy/BehaviorTree/Base/ActionBase.h"
 #include "GamePlay/Object/Magic/MagicType/NormalMagic/NormalMagic.h"
+#include "GamePlay/Object/Magic/MagicType/InterceptMagic/InterceptMagic.h"
 
 #include "System/UI/EffectEditor/EffectManager/CustomEffect.h"
 #include "System/UI/EffectEditor/EffectManager/CustomEffectManager.h"
@@ -184,10 +185,10 @@ public:
 };
 
 // 迎撃
-class InterceptMagic : public ActionBase
+class Intercept : public ActionBase
 {
 public:
-	InterceptMagic(Enemy* enemy, std::string stateName) : ActionBase(enemy, stateName) {}
+	Intercept(Enemy* enemy, std::string stateName) : ActionBase(enemy, stateName) {}
 	ActionBase::State Run(float elapsedTime);
 
 	void Abort() override {
@@ -207,10 +208,8 @@ private:
 	};
 
 	Phase phase = Phase::Start;
-	NormalMagic normalMagic;
-	NormalMagic::NormalMagicConfig normalConfig;
-	RapidMagic rapidMagic;
-	RapidMagic::RapidMagicConfig rapidFireConfig;
+	InterceptMagic interceptMagic;
+	InterceptMagic::InterceptMagicConfig interceptConfig;
 	bool hasFired = false; // 既に魔法を発射したかのフラグ
 	float fireTimer = 0.0f;     // 撃ち続ける残り時間
 };

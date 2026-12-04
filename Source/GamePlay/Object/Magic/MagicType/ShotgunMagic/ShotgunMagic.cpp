@@ -60,7 +60,6 @@ void ShotgunMagic::Emit(MagicManager* manager, const MagicSpawnInfo& info, const
 		// 直進移動コンポーネントセット
 		magic->SetMoveComponent(std::make_unique<StraightMove>());
 
-		magic->SetMagicKind(MagicKind::Shotgun); // ショットガン
 		magic->SetShape(HitBoxShape::Sphere);  // 当たり判定の形状
 
 		magic->SetRadius(config.hitRadius);			// 当たり判定の半径
@@ -75,6 +74,10 @@ void ShotgunMagic::Emit(MagicManager* manager, const MagicSpawnInfo& info, const
 		magic->SetUseBurstEffect(true);
 
 		if (info.owner != nullptr)
+		{
+			magic->SetCanBeIntercepted(true);
+			magic->SetMagicmagicRefund(config.magicCost + config.interceptBonus);
+		}
 
 		// 発射
 		magic->Launch(dir, startPos, 0.0f);
@@ -111,6 +114,7 @@ void ShotgunMagic::DrawGUI(ShotgunMagicConfig& config)
 
 	ImGui::DragFloat(u8"魔法の速度", &config.speed, 0.1f);
 	ImGui::DragFloat(u8"魔力消費量", &config.magicCost, 0.1f);
+	ImGui::DragFloat(u8"迎撃時の還元ボーナス##Rapid", &config.interceptBonus, 0.1f);
 	ImGui::DragFloat(u8"当たり判定の大きさ", &config.hitRadius, 0.01f);
 	ImGui::Separator();
 

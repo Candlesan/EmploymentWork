@@ -152,7 +152,6 @@ void NormalMagic::Emit(MagicManager* manager, const MagicSpawnInfo& info, const 
 	MagicProjectile* magic = new MagicProjectile(manager, "");
 	magic->SetOwner(info.owner); // 誰が撃ったか
 
-	magic->SetMagicKind(MagicKind::Normal); // 魔法の種類
 	magic->SetHitArena(false);				// 移動範囲とは判定しない（柱などはレイで判定する）
 	magic->SetShape(HitBoxShape::Capsule);  // 当たり判定の形状
 

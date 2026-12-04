@@ -1,8 +1,11 @@
 #include "RapidMagic.h"
+
+// ゲーム
 #include "GamePlay/Object/Character/Character.h"
 #include "GamePlay/Object/Magic/MagicProjectile.h"
 #include "GamePlay/Object/Magic/MagicMove/StraightMagic/StraightMove.h"
 
+// システム
 #include "System/Effect/EffectManager.h" 
 #include "System/UI/EffectEditor/EffectManager/CustomEffectManager.h" 
 
@@ -18,17 +21,11 @@ void RapidMagic::Initialize()
 	effectManager.LoadEffectConfig("RapidMagic", "Data/Json/Effect/RapidFireMagic2.json");
 	effectManager.LoadEffectConfig("RapidHit", "Data/Json/Effect/RapidHit.json");
 	effectManager.GetOrCreateResident("RapidHit");
-
-	// 迎撃
-	effectManager.LoadEffectConfig("InterceptShot", "Data/Json/Effect/InterceptShot.json");
-	effectManager.LoadEffectConfig("Intercept", "Data/Json/Effect/Intercept.json");
-	effectManager.GetOrCreateResident("Intercept");
 }
 
 // 魔法を生成
 void RapidMagic::Emit(MagicManager* manager, const MagicSpawnInfo& info, const RapidMagicConfig& config)
 {
-
 	DirectX::XMFLOAT3 localOffset = config.spawnOffsets[currentSpawnIndex];
 
 	// オフセットの合成
@@ -94,7 +91,6 @@ void RapidMagic::Emit(MagicManager* manager, const MagicSpawnInfo& info, const R
 	// 直進移動コンポーネントセット
 	magic->SetMoveComponent(std::make_unique<StraightMove>());
 
-	magic->SetMagicKind(MagicKind::Rapid); // 連射魔法
 	magic->SetShape(HitBoxShape::Sphere);  // 当たり判定の形状
 
 	magic->SetRadius(config.hitRadius);			// 当たり判定の半径
@@ -103,6 +99,7 @@ void RapidMagic::Emit(MagicManager* manager, const MagicSpawnInfo& info, const R
 
 	if (info.owner != nullptr)
 	{
+		magic->SetCanBeIntercepted(true);
 		magic->SetMagicmagicRefund(config.magicCost + config.interceptBonus);
 	}
 
@@ -150,13 +147,13 @@ void RapidMagic::DrawGUI(RapidMagicConfig& config)
 	}
 	ImGui::Separator();
 
-	ImGui::DragFloat(u8"発射間隔", &config.rapidInterval, 0.01f);
-	ImGui::DragFloat(u8"拡散", &config.diffusion, 0.1f);
-	ImGui::DragFloat(u8"生身へのダメージ", &config.damage, 0.1f);
-	ImGui::DragFloat(u8"防御魔法へのダメージ", &config.gaurdDamage, 0.1f);
-	ImGui::DragFloat(u8"魔法の速度", &config.speed, 0.1f);
-	ImGui::DragFloat(u8"魔力消費量", &config.magicCost, 0.1f);
-	ImGui::DragFloat(u8"迎撃時の還元ボーナス", &config.interceptBonus, 0.1f);
+	ImGui::DragFloat(u8"発射間隔##Rapid", &config.rapidInterval, 0.01f);
+	ImGui::DragFloat(u8"拡散##Rapid", &config.diffusion, 0.1f);
+	ImGui::DragFloat(u8"生身へのダメージ##Rapid", &config.damage, 0.1f);
+	ImGui::DragFloat(u8"防御魔法へのダメージ##Rapid", &config.gaurdDamage, 0.1f);
+	ImGui::DragFloat(u8"魔法の速度##Rapid", &config.speed, 0.1f);
+	ImGui::DragFloat(u8"魔力消費量##Rapid", &config.magicCost, 0.1f);
+	ImGui::DragFloat(u8"迎撃時の還元ボーナス##Rapid", &config.interceptBonus, 0.1f);
 
 
 	ImGui::DragFloat3(u8"手元オフセット##rapid", &config.spawnOffset.x, 0.1f);

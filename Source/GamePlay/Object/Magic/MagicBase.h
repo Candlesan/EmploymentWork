@@ -12,9 +12,6 @@ class MagicManager;
 class Character;
 
 
-// 魔法の種類
-enum class MagicKind { Normal, Rapid, Shotgun };
-
 // 通常魔法の状態
 enum class NormalMagicLevel { Normal, Charged };
 
@@ -74,13 +71,10 @@ public:
 	// 形状のゲッター/セッター
 	void SetShape(HitBoxShape s) { shape = s; }
 	HitBoxShape GetShape() const { return shape; }
+	void SetHasCollision(bool flag) { hasCollison = flag; }
 
 	// 当たった時の処理
 	virtual void OnHit(const HitInfo& info);
-
-	// 魔法の種類のゲッター/セッター
-	MagicKind GetMagicKind() const { return magicKind; }
-	void SetMagicKind(MagicKind k) { magicKind = k; }
 
 	// 通常魔法の状態
 	NormalMagicLevel GetNormalMagicLevel() const { return interceptProfile.normalLevel; }
@@ -90,6 +84,8 @@ public:
 	float GetMagicmagicRefund() const { return interceptProfile.magicRefund; }
 	void SetMagicmagicRefund(float regein) { interceptProfile.magicRefund = regein; }
 	virtual bool TryIntercept(Character* interceptor); // 撃ち落とせるなら
+	void SetCanBeIntercepted(bool flag) { canBeIntercepted = flag; }
+	bool GetCanBeIntercepted() { return canBeIntercepted; }
 
 	// 魔法を撃った人
 	Character* GetOwner() const { return owner; }
@@ -141,7 +137,6 @@ protected:
 	MagicManager* manager = nullptr;
 
 	HitBoxShape shape = HitBoxShape::Sphere;
-	MagicKind magicKind = MagicKind::Normal;
 	InterceptProfile interceptProfile;
 	Character* owner = nullptr;
 
@@ -160,7 +155,7 @@ protected:
 	int  id						= 0;	 //  弾ごとの番号
 	bool canBeIntercepted		= false; // 撃ち落とせるか
 	bool IsInterceptReserved	= false; // 迎撃で狙われているか
-	bool hasCollison			= true; // 当たり判定を集める
-	bool hitArena				= true; // 壁・ステージに当たるか
+	bool hasCollison			= true;  // 当たり判定を集める
+	bool hitArena				= true;  // 壁・ステージに当たるか
 	bool useBurstEffect			= false; // 単発エフェクトを出すか
 };

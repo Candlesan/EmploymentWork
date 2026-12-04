@@ -94,7 +94,14 @@ void MagicBase::OnHit(const HitInfo& info)
 // 撃ち落とせるなら
 bool MagicBase::TryIntercept(Character* interceptor)
 {
-	return false;
+	if (!isAlive || !canBeIntercepted) return false;
+
+	// 撃ち落とした後の処理
+	interceptor->RecoverMagic(interceptProfile.magicRefund); // 迎撃した人の魔力を回復
+	CustomEffectManager::Instance().PlayBurst("Intercept", position, { 0, 0, 0 }, { 1, 1, 1 });
+
+	OnTerminate(); // 撃ち落としたら消す
+	return true;
 }
 
 // カメラシェイクを渡す関数

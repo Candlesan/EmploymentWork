@@ -12,19 +12,8 @@
 InterceptSkill::InterceptSkill()
 {
 	// ˜AŽË–‚–@‚ð‰Šú‰»
-	rapidMagic.Initialize();
+	interceptMagic.Initialize();
 	config.Load(); // Json‚ð“Ç‚Ýž‚Ý
-
-	// ƒGƒtƒFƒNƒg‚ðÝ’è
-	rapidMagic.SetEffect("InterceptShot");
-	rapidMagic.SetHitEffect("Intercept");
-
-	// Œ}Œ‚‚ÌÝ’è
-	config.damage		= 0.0f;  // ƒLƒƒƒ‰ƒNƒ^[‚É—^‚¦‚éƒ_ƒ[ƒW
-	config.gaurdDamage	= 0.0f;	  // –hŒä–‚–@‚É—^‚¦‚éƒ_ƒ[ƒW
-	config.hitRadius	= 0.25f;  // “–‚½‚è”»’è‚Ì‘å‚«‚³
-	config.speed		= 40.0f; // ’e‘¬
-
 }
 
 // ’·‰Ÿ‚µ
@@ -41,11 +30,18 @@ void InterceptSkill::OnHold(const MagicContext& ctx, float elapsedTime)
 
 	// ˆê”Ô‹ß‚¢–‚–@‚ðŽæ“¾‚·‚é
 	auto targets = ctx.opponentMagicManager->FindNearProjectiles(ctx.base.owner, centerPos, interceptRadius);
-	if (targets.empty()) return; 
 
+	MagicBase* targetMagic = nullptr;
+	for (MagicBase* magic : targets)
+	{
+		if (magic->GetCanBeIntercepted())
+		{
+			targetMagic = magic;
+			break; // Å‰‚ÉŒ©‚Â‚©‚Á‚½‚Ì‚ð•Ô‚·
+		}
+	}
+	if (targetMagic == nullptr) return; // Œ‚‚¿—Ž‚Æ‚¹‚é’e‚ª‚È‚¢
 
-	MagicBase* targetMagic = targets[0];
-	
 	// Œ}Œ‚‚·‚é•ûŒü‚ðŒvŽZ‚·‚é
 	DirectX::XMVECTOR magicPos = DirectX::XMLoadFloat3(&targetMagic->GetPosition());
 	DirectX::XMVECTOR playerPos = DirectX::XMLoadFloat3(&ctx.base.position);
@@ -58,16 +54,10 @@ void InterceptSkill::OnHold(const MagicContext& ctx, float elapsedTime)
 	spawnInfo.direction = interceptDir;
 	spawnInfo.targetPos = targetMagic->GetPosition();
 
-	rapidMagic.Update(elapsedTime, ctx.magicManager, spawnInfo, config, true);
+	interceptMagic.Update(elapsedTime, ctx.magicManager, spawnInfo, config, true);
 
-	// “G‚ª˜AŽË–‚–@‚È‚çŒ‚‚¿—Ž‚Æ‚·
-	if (targetMagic->GetMagicKind() == MagicKind::Rapid && targetMagic->GetIsAlive())
-	{
-		ctx.base.owner->RecoverMagic(targetMagic->GetMagicmagicRefund());
-		CustomEffectManager::Instance().PlayBurst("Intercept", targetMagic->GetPosition(), { 0, 0, 0 }, { 1, 1, 1 });
+	if (targetMagic->TryIntercept(ctx.base.owner))
 		CameraShakeManager::Instance().Add(targetMagic->GetPosition(), 30.0f, 0.8f, 0.1f);
-		targetMagic->OnTerminate();
-	}
 }
 
 // GUI•`‰æ
@@ -75,7 +65,7 @@ void InterceptSkill::DrawGUI()
 {
 	if (ImGui::CollapsingHeader(u8"Œ}Œ‚"))
 	{
-		ImGui::DragFloat(u8"Œ}Œ‚‚ð‚·‚é‹——£", &interceptRadius, 0.1f);
+		interceptMagic.DrawGUI(config);
 	}
 }
 

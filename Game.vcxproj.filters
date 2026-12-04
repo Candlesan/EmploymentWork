@@ -708,6 +708,9 @@
     <ClInclude Include="Source\System\Shader\SceneRenderEnv\SceneRenderEnv.h">
       <Filter>Source\System\Shader\SceneRenderEnv</Filter>
     </ClInclude>
+    <ClInclude Include="Source\GamePlay\Object\Magic\MagicType\InterceptMagic\InterceptMagic.h">
+      <Filter>Source\GamepPlay\Object\Magic\MagicType\InterceptMagic</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="External\imgui-docking\imgui.cpp">
@@ -1060,6 +1063,9 @@
     </ClCompile>
     <ClCompile Include="Source\System\Shader\SceneRenderEnv\SceneRenderEnv.cpp">
       <Filter>Source\System\Shader\SceneRenderEnv</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\GamePlay\Object\Magic\MagicType\InterceptMagic\InterceptMagic.cpp">
+      <Filter>Source\GamepPlay\Object\Magic\MagicType\InterceptMagic</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>

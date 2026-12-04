@@ -42,7 +42,7 @@ ActionBase* ActionFactory::Creat(BTActionType type, Enemy* enemy, const std::str
 
 		break;
 	case BTActionType::Intercept:
-		return new InterceptMagic(enemy, stateName);
+		return new Intercept(enemy, stateName);
 
 		break;
 	case BTActionType::Guard:

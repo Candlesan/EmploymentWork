@@ -397,13 +397,12 @@ ActionBase::State DropGuardMagic::Run(float elapsedTime)
 }
 
 // 迎撃
-ActionBase::State InterceptMagic::Run(float elapsedTime)
+ActionBase::State Intercept::Run(float elapsedTime)
 {
     if (phase == Phase::Start)
     {
         owner->StartOverlayAnimation(stateName);
-        normalConfig.Load();
-        rapidFireConfig.Load();
+        interceptConfig.Load();
         fireTimer = 0.0f;
         phase = Phase::Attacking;
         return State::Run;
@@ -417,22 +416,26 @@ ActionBase::State InterceptMagic::Run(float elapsedTime)
     MagicManager& playerManager = Player::Instance().GetMagicManager();
     std::vector<MagicBase*> targets = playerManager.FindNearProjectiles(owner, centerPos, owner->GetIntercepRudius());
 
+    MagicBase* targetMagic = nullptr;
+    for (MagicBase* magic : targets)
+    {
+        if (magic->GetCanBeIntercepted())
+        {
+            targetMagic = magic;
+            break; // 最初に見つかったのを返す
+        }
+    }
+
     // 撃ち落とす魔法がなくなったら終了
-    if (targets.empty())
+    if (targetMagic == nullptr)
     {
         phase = Phase::Start;
         owner->SetIsIntercept(false);
         owner->SetIsRapidFire(false);
 
-        // 撃つ前に見た目を迎撃用にする
-        rapidMagic.SetEffect("InterceptShot");
-        rapidMagic.SetHitEffect("Intercept");
-
         owner->StopOverlayAnimation();
         return State::Complete;
     }
-
-    MagicBase* targetMagic = targets[0]; // ソート済みの１番近い魔法
 
     owner->LockAtTarget(elapsedTime, Player::Instance().GetPosition());
 
@@ -453,22 +456,13 @@ ActionBase::State InterceptMagic::Run(float elapsedTime)
     fireTimer -= elapsedTime;
     if (fireTimer <= 0.0f)
     {
-        if (targetMagic->GetMagicKind() == MagicKind::Rapid)
-        {
-            // 連射で迎撃している間
-            owner->SetIsIntercept(true);
-            owner->SetIsRapidFire(true);
+        owner->SetIsIntercept(true);
+        owner->SetIsRapidFire(true);
 
-            rapidFireConfig.speed = 40.0f;
+        interceptMagic.Emit(&owner->GetMagicManager(), info, interceptConfig);
+        fireTimer = interceptConfig.interval;
 
-            rapidMagic.Emit(&owner->GetMagicManager(), info, rapidFireConfig);
-            fireTimer = rapidFireConfig.rapidInterval;
-        }
-
-        // 撃ち落とす
-        owner->RecoverMagic(targetMagic->GetMagicmagicRefund());
-        CustomEffectManager::Instance().PlayBurst("Intercept", targetMagic->GetPosition(), { 0, 0, 0 }, { 1.0f, 1.0f, 1.0f });
-        targetMagic->OnTerminate();
+        targetMagic->TryIntercept(owner);
     }
 
     return State::Run;
