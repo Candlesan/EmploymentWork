@@ -1,6 +1,10 @@
 #pragma once
+
+#include "System/UI/EffectEditor/EffectManager/CustomEffectManager.h" 
+
 #include "GamePlay/Object/Magic/MagicManager.h"
 #include "GamePlay/Object/Magic/MagicInfor.h"
+
 #include <fstream>
 #include <random>
 
@@ -84,6 +88,14 @@ public:
         }
     };
 
+private:
+    struct CircleInfo
+    {
+        EffectHandle handle;
+        int slot;
+    };
+    std::vector<CircleInfo> circles;
+
 public:
     // 初期化
     void Initialize();
@@ -102,8 +114,19 @@ public:
     void SetHitEffect(const std::string& hitEffectName) { rapidHitEfc = hitEffectName; }
 
 private:
+    // スポーン位置を計算する関数
+    DirectX::XMFLOAT3 CalcSpawnPosition(int index, const MagicSpawnInfo& info, const RapidMagicConfig& config) const;
+
+    // スポーンの向きを計算する関数
+    DirectX::XMFLOAT3 CalcSpawnAngle(int index, const MagicSpawnInfo& info, const RapidMagicConfig& config);
+private:
     std::string rapidMagic = "RapidMagic"; // エフェクト本体
     std::string rapidHitEfc = "RapidHit"; // ヒットエフェクト
+
+    // 魔法陣の位置・回転計算保存用
+    DirectX::XMFLOAT3 aimDir = {};
+    DirectX::XMFLOAT3 circleAngle = {};
+
     int currentSpawnIndex = 0;
     float rapidTimer = 0.0f;
     std::mt19937 rng{ std::random_device{}() };

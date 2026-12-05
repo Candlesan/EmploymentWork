@@ -7,7 +7,6 @@
 
 // システム
 #include "System/Effect/EffectManager.h" 
-#include "System/UI/EffectEditor/EffectManager/CustomEffectManager.h" 
 
 #include <imgui.h>
 
@@ -20,53 +19,21 @@ void RapidMagic::Initialize()
 	// 連射魔法
 	effectManager.LoadEffectConfig("RapidMagic", "Data/Json/Effect/RapidFireMagic2.json");
 	effectManager.LoadEffectConfig("RapidHit", "Data/Json/Effect/RapidHit2.json");
+	effectManager.LoadEffectConfig("MagicCircle", "Data/Json/Effect/MagicCircle_Fast.json");
 	effectManager.GetOrCreateResident("RapidHit");
 }
 
 // 魔法を生成
 void RapidMagic::Emit(MagicManager* manager, const MagicSpawnInfo& info, const RapidMagicConfig& config)
 {
-	DirectX::XMFLOAT3 localOffset = config.spawnOffsets[currentSpawnIndex];
-
-	// オフセットの合成
-	DirectX::XMFLOAT3 totalOffset = {
-		config.spawnOffset.x + localOffset.x,
-		config.spawnOffset.y + localOffset.y,
-		config.spawnOffset.z + localOffset.z,
-	};
-
-
-	// ======================== 6か所の発射位置のワールド座標を計算する ===========================
-	// 水平方向の前方向
-	float len = sqrtf(info.direction.x * info.direction.x + info.direction.z * info.direction.z);
-	DirectX::XMFLOAT3 forward = { 0.0f, 0.0f, 0.0f };
-	if (len > 0.0001f)
-	{
-		// 正規化する
-		forward.x = info.direction.x / len;
-		forward.z = info.direction.z / len;
-	}
-
-	// 前方向から右方向ベクトルを作る
-	DirectX::XMFLOAT3 right = { forward.z, 0.0f, -forward.x };
-
-	// プレイヤーの位置・向きからワールド座標を求める
-	DirectX::XMFLOAT3 startPos = {
-		info.position.x + (right.x * totalOffset.x) + (forward.x * totalOffset.z),
-		info.position.y + totalOffset.y,
-		info.position.z + (right.z * totalOffset.x) + (forward.z * totalOffset.z),
-	};	 
-
-	// ============================================================================================
-
 	// ============================ 発射方向＋拡散の値を計算する ================================
+	DirectX::XMFLOAT3 startPos = CalcSpawnPosition(currentSpawnIndex, info, config);
 	DirectX::XMVECTOR S = DirectX::XMLoadFloat3(&startPos);
 	DirectX::XMVECTOR T = DirectX::XMLoadFloat3(&info.targetPos);
 	DirectX::XMVECTOR V = DirectX::XMVectorSubtract(T, S);
 	DirectX::XMVECTOR Dir = DirectX::XMVector3Normalize(V);
 
-	DirectX::XMFLOAT3 dir;
-	DirectX::XMStoreFloat3(&dir, Dir);
+	DirectX::XMStoreFloat3(&aimDir, Dir);
 
 	// 拡散を入れる
 	std::uniform_real_distribution<float> dist01(0.0f, 1.0f);
@@ -78,8 +45,8 @@ void RapidMagic::Emit(MagicManager* manager, const MagicSpawnInfo& info, const R
 	float offsetX = r * cosf(theta);
 	float offsetY = r * sinf(theta);
 
-	dir.x += offsetX;
-	dir.y += offsetY;
+	aimDir.x += offsetX;
+	aimDir.y += offsetY;
 
 	// ==========================================================================================
 
@@ -111,7 +78,7 @@ void RapidMagic::Emit(MagicManager* manager, const MagicSpawnInfo& info, const R
 	magic->SetUseBurstEffect(true);
 
 	// 発射
-	magic->Launch(dir, startPos, 0.0f);
+	magic->Launch(aimDir, startPos, 0.0f);
 	info.owner->ConsumMagic(config.magicCost);
 
 	// 次に発射のためにインデックスを１つ進める
@@ -121,15 +88,36 @@ void RapidMagic::Emit(MagicManager* manager, const MagicSpawnInfo& info, const R
 // 更新処理
 void  RapidMagic::Update(float elapsedTime, MagicManager* manager, const MagicSpawnInfo& info, const RapidMagicConfig& config, bool isTriggered)
 {
+	CustomEffectManager& effectManager = CustomEffectManager::Instance();
+
+	//　スポーン位置に魔法陣を出す
+	DirectX::XMFLOAT3 startPos = CalcSpawnPosition(currentSpawnIndex, info, config);
+
 	if (isTriggered)
 	{
 		rapidTimer -= elapsedTime;
 
 		if (rapidTimer <= 0.0f)
 		{
+			circles.push_back({ CustomEffectManager::Instance().PlayEffect("MagicCircle", startPos, circleAngle, { 1, 1, 1 }) , currentSpawnIndex });
+
+			// 生成
 			Emit(manager, info, config);
 			rapidTimer = config.rapidInterval; // 内部でタイマーリセット
 		}
+	}
+
+	for (auto& it = circles.begin(); it != circles.end();)
+	{
+		if (!effectManager.Exists(it->handle))
+		{
+			it = circles.erase(it); // 生きてないものは消す
+			continue;
+		}
+
+		effectManager.SetPosition(it->handle, CalcSpawnPosition(it->slot, info, config));
+		effectManager.SetAngle(it->handle, CalcSpawnAngle(it->slot, info, config));
+		++it;
 	}
 }
 
@@ -168,4 +156,56 @@ void RapidMagic::DrawGUI(RapidMagicConfig& config)
 		}
 		ImGui::TreePop();
 	}
+}
+
+// スポーン位置を計算する関数
+DirectX::XMFLOAT3 RapidMagic::CalcSpawnPosition(int index, const MagicSpawnInfo& info, const RapidMagicConfig& config) const
+{
+	DirectX::XMFLOAT3 localOffset = config.spawnOffsets[index];
+
+	// オフセットの合成
+	DirectX::XMFLOAT3 totalOffset = {
+		config.spawnOffset.x + localOffset.x,
+		config.spawnOffset.y + localOffset.y,
+		config.spawnOffset.z + localOffset.z,
+	};
+
+
+	// ======================== 6か所の発射位置のワールド座標を計算する ===========================
+	// 水平方向の前方向
+	float len = sqrtf(info.direction.x * info.direction.x + info.direction.z * info.direction.z);
+	DirectX::XMFLOAT3 forward = { 0.0f, 0.0f, 0.0f };
+	if (len > 0.0001f)
+	{
+		// 正規化する
+		forward.x = info.direction.x / len;
+		forward.z = info.direction.z / len;
+	}
+
+	// 前方向から右方向ベクトルを作る
+	DirectX::XMFLOAT3 right = { forward.z, 0.0f, -forward.x };
+
+	// プレイヤーの位置・向きからワールド座標を求める
+	DirectX::XMFLOAT3 resultStartPos;
+	resultStartPos.x = info.position.x + (right.x * totalOffset.x) + (forward.x * totalOffset.z);
+	resultStartPos.y = info.position.y + totalOffset.y;
+	resultStartPos.z = info.position.z + (right.z * totalOffset.x) + (forward.z * totalOffset.z);
+
+	// ============================================================================================
+
+	return resultStartPos;
+}
+
+// スポーンの向きを計算する関数
+DirectX::XMFLOAT3 RapidMagic::CalcSpawnAngle(int index, const MagicSpawnInfo& info, const RapidMagicConfig& config)
+{
+	// 魔法陣の向き
+	DirectX::XMFLOAT3 resultAngle{};
+	float yaw = atan2f(info.direction.x, info.direction.z);
+	float horizontal = sqrtf(info.direction.x * info.direction.x + info.direction.z * info.direction.z);
+	float pitch = atan2f(-info.direction.y, horizontal);
+	resultAngle.x += DirectX::XMConvertToDegrees(pitch);
+	resultAngle.y += DirectX::XMConvertToDegrees(yaw);
+
+	return resultAngle;
 }
