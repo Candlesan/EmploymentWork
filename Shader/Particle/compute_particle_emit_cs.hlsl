@@ -39,6 +39,8 @@ void main(uint3 dispatch_thread_id : SV_DispatchThreadID)
     particle_data_buffer[particle_index].fade_param.z = emit_particle_butter[emit_index].fade_param.z; // ‰ŠúÅ‘åõ–½
     particle_data_buffer[particle_index].fade_param.w = emit_particle_butter[emit_index].fade_param.w; // ‘¬“xİ’è
     
+    particle_data_buffer[particle_index].spawnPosition = emit_particle_butter[emit_index].position;
+
     particle_data_buffer[particle_index].position = emit_particle_butter[emit_index].position;
     particle_data_buffer[particle_index].rotation = emit_particle_butter[emit_index].rotation;
     particle_data_buffer[particle_index].scale = emit_particle_butter[emit_index].scale;

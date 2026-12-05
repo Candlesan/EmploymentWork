@@ -135,7 +135,14 @@ void main(point GS_IN gin[1], inout TriangleStream<PS_IN> output)
         side = (sideLen > 0.0001f) ? side / sideLen : float3(1, 0, 0); // 真正面から見ているときの保険
         
         float width = scale.x;
-        float length_ = scale.y + speed * p.scale_param.z; // scale_param.zは伸ばす量
+        
+        float3 moved = p.position.xyz - p.spawnPosition.xyz; // 移動量
+        if (local_space != 0)
+        {
+            moved = mul(float4(moved, 0), parent_world).xyz;
+        }
+        float traveled = length(moved);
+        float length_ = min(scale.y + speed * p.scale_param.z, traveled); // scale_param.zは伸ばす量
         
         // 粒の位置が先頭になるように、四角形の中心をうしろ
         float3 center = worldPos - dir * (length_ * 0.5f);

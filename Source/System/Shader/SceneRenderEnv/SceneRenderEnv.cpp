@@ -1,8 +1,13 @@
 #include "SceneRenderEnv.h"
 
+// グラフィックス
 #include "System/Graphic/Graphics.h"
 #include "System/Graphic/GpuResourceUtils.h"
 
+// エフェクト
+#include "System/UI/EffectEditor/EffectManager/CustomEffectManager.h"
+
+// シェーダー
 #include "System/Shader/fullscreen_quad/fullscreen_quad.h"
 #include "System/Shader/FrameBuffer/FrameBuffer.h"
 #include "System/Shader/SkyMap/SkyMap.h"
@@ -49,6 +54,22 @@ void SceneRenderEnv::Initialize()
 	bloomer->bloom_intensity = bloom_intensity;
 	bloomer->bloom_extraction_threshold = bloom_extraction;
 	bloomer->exposure = bloom_exposure;
+
+	// 自作エフェクトマネージャー初期化
+	CustomEffectManager::Instance().Initialize(device);
+	// シングルトンなので、リトライ前のゲームで出ていたエフェクト（防御魔法など）が残らないように消す
+	CustomEffectManager::Instance().StopAll();
+
+	// ステージの常時エフェクト（StopAllの後で再生する）
+	CustomEffectManager::Instance().LoadEffectConfig("StageMana", "Data/Json/Effect/StageMana.json");
+	CustomEffectManager::Instance().LoadEffectConfig("MoonStone_Light", "Data/Json/Effect/MoonStone_Light.json");
+	CustomEffectManager::Instance().LoadEffectConfig("Star", "Data/Json/Effect/Star.json");
+	CustomEffectManager::Instance().PlayEffect(
+		"StageMana", { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { 1.0f, 1.0f, 1.0f });
+	CustomEffectManager::Instance().PlayEffect(
+		"MoonStone_Light", { -1.1, 1.0f, -0.9f }, { 0.0f, 0.0f, 0.0f }, { 1.0f, 1.0f, 1.0f });
+	CustomEffectManager::Instance().PlayEffect(
+		"Star", { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { 1.0f, 1.0f, 1.0f });
 }
 
 // 描画

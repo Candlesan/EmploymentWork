@@ -65,22 +65,6 @@ void SceneGame::Initialize()
 	// ステージ初期化
 	stage = std::make_unique<Stage>();
 
-	// 自作エフェクトマネージャー初期化
-	CustomEffectManager::Instance().Initialize(device);
-	// シングルトンなので、リトライ前のゲームで出ていたエフェクト（防御魔法など）が残らないように消す
-	CustomEffectManager::Instance().StopAll();
-
-	// ステージの常時エフェクト（StopAllの後で再生する）
-	CustomEffectManager::Instance().LoadEffectConfig("StageMana", "Data/Json/Effect/StageMana.json");
-	CustomEffectManager::Instance().LoadEffectConfig("MoonStone_Light", "Data/Json/Effect/MoonStone_Light.json");
-	CustomEffectManager::Instance().LoadEffectConfig("Star", "Data/Json/Effect/Star.json");
-	CustomEffectManager::Instance().PlayEffect(
-		"StageMana", { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { 1.0f, 1.0f, 1.0f });
-	CustomEffectManager::Instance().PlayEffect(
-		"MoonStone_Light", { -1.1, 1.0f, -0.8f }, { 0.0f, 0.0f, 0.0f }, { 1.0f, 1.0f, 1.0f });
-	CustomEffectManager::Instance().PlayEffect(
-		"Star", { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { 1.0f, 1.0f, 1.0f });
-
 	// プレイヤー初期化
 	Player& player = Player::Instance();
 	player.Initialize();

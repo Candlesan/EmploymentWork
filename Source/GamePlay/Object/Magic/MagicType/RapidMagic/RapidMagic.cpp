@@ -19,7 +19,7 @@ void RapidMagic::Initialize()
 
 	// ˜AŽË–‚–@
 	effectManager.LoadEffectConfig("RapidMagic", "Data/Json/Effect/RapidFireMagic2.json");
-	effectManager.LoadEffectConfig("RapidHit", "Data/Json/Effect/RapidHit.json");
+	effectManager.LoadEffectConfig("RapidHit", "Data/Json/Effect/RapidHit2.json");
 	effectManager.GetOrCreateResident("RapidHit");
 }
 

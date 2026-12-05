@@ -60,6 +60,7 @@ public:
     {
         DirectX::XMFLOAT4 parameter; // x : パーティクル処理タイプ,y：生存時間,zw：空き
 
+        DirectX::XMFLOAT4 spawnPosition = { 0, 0, 0, 0 }; // 生成位置（ストレッチ制限用）
         DirectX::XMFLOAT4 position; // 生成座標
         DirectX::XMFLOAT4 rotation; // 拡縮情報
         DirectX::XMFLOAT4 scale; // 回転情報

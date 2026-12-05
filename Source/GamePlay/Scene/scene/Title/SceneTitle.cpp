@@ -48,23 +48,6 @@ void SceneTitle::Initialize()
 	debugCamera = std::make_unique<DebugCamera>();
 	debugCamera->SyncCameraToController(camera);
 
-	// 自作エフェクトマネージャー初期化
-	CustomEffectManager::Instance().Initialize(device);
-
-	// シングルトンなので、リトライ前のゲームで出ていたエフェクト（防御魔法など）が残らないように消す
-	CustomEffectManager::Instance().StopAll();
-
-	// ステージの常時エフェクト
-	CustomEffectManager::Instance().LoadEffectConfig("StageMana", "Data/Json/Effect/StageMana.json");
-	CustomEffectManager::Instance().LoadEffectConfig("MoonStone_Light", "Data/Json/Effect/MoonStone_Light.json");
-	CustomEffectManager::Instance().LoadEffectConfig("Star", "Data/Json/Effect/Star.json");
-	CustomEffectManager::Instance().PlayEffect(
-		"StageMana", { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { 1.0f, 1.0f, 1.0f });
-	CustomEffectManager::Instance().PlayEffect(
-		"MoonStone_Light", { 0.0f, 1.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { 1.0f, 1.0f, 1.0f });
-	CustomEffectManager::Instance().PlayEffect(
-		"Star", { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { 1.0f, 1.0f, 1.0f });
-
 	// UIエディターの初期化
 	uiEditor.Initialize(device);
 	uiCanvas.Initialize(device);

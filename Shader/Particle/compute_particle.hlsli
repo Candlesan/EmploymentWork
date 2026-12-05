@@ -46,6 +46,7 @@ struct particle_data
 {
     float4 parameter; // x : パーティクル処理タイプ, y : 生存時間, z : UVスクロールX, w : UVスクロールY
 
+    float4 spawnPosition; // 生成位置（ストレッチ制限用）
     float4 position; // 生成座標
     float4 rotation; // 回転情報
     float4 scale; // 拡縮情報
