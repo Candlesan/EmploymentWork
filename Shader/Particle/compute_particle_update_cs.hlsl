@@ -88,7 +88,7 @@ void main(uint3 dispatch_thread_id : SV_DispatchThreadID)
     // 力(渦・引力・ノイズ)
     {
         float3 pos = data.position.xyz;
-        float3 toP = pos - force_attract.xyz; // 中心→粒のベクトルを算出
+        float3 toP = pos - data.spawnPosition.xyz; // 中心→粒のベクトルを算出
         float dist = length(toP); // 中心点からパーティクルまでの直線距離を求める
         
         // 渦：軸の周りを回る動き

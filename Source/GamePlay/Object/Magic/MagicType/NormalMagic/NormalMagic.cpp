@@ -101,12 +101,8 @@ void NormalMagic::Emit(MagicManager* manager, const MagicSpawnInfo& info, const 
 	// ================ チャージ魔法の計算 =================
 
 	// チャージ魔法位置のオフセット計算
-	DirectX::XMFLOAT3 laserChargeFinalPos =
-	{
-		startPos.x + (right.x * config.laserChargeOffsetPosition.x) + (forward.x * config.laserChargeOffsetPosition.z),
-		startPos.y + config.laserChargeOffsetPosition.y,
-		startPos.z + (right.z * config.laserChargeOffsetPosition.x) + (forward.z * config.laserChargeOffsetPosition.z)
-	};
+	DirectX::XMFLOAT3 laserChargeFinalPos = {};
+	info.owner->GetBoneWorldPosition("spine_01", laserChargeFinalPos);
 
 	// チャージ魔法の計算した回転角度
 	DirectX::XMFLOAT3 laserChargeFinalAngle = {
@@ -125,13 +121,10 @@ void NormalMagic::Emit(MagicManager* manager, const MagicSpawnInfo& info, const 
 
 	// ================ 魔法陣の計算 =================
 
-	// 魔法陣の位置オフセット
-	DirectX::XMFLOAT3 circleFinalPos =
-	{
-		info.position.x + (right.x * config.circleOffsetPosition.x) + (forward.x * config.circleOffsetPosition.z),
-		info.position.y + config.circleOffsetPosition.y,
-		info.position.z + (right.z * config.circleOffsetPosition.x) + (forward.z * config.circleOffsetPosition.z)
-	};
+	// 魔法陣の位置
+	DirectX::XMFLOAT3 circleFinalPos = {};
+	info.owner->GetBoneWorldPosition("spine_01", circleFinalPos);
+
 
 	// 魔法陣の計算した回転角度
 	DirectX::XMFLOAT3 circleFinalAngle = {

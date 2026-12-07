@@ -233,10 +233,26 @@ void CustomEffect::Update(float elapsedTime)
         {
             if (!node.particleManager) continue;
 
+            const auto& c = node.config;
+            bool local = (node.config.particleFollowMode == 1);
+
             node.particleManager->SetParent(node.worldTransform, false);
             node.particleManager->SetBlendMode(node.config.blendMode);
             node.particleManager->SetDissolve(node.config.dissolveMode,
                 node.config.dissolveSoftness);
+
+            node.particleManager->SetTrail(c.trailEnable, c.trailWidth, c.trailInterval, c.trailAlign, c.trailPoints);
+
+            // 相対位置モードじゃなかったらワールド座標を渡す
+            DirectX::XMFLOAT3 center = local
+                ? DirectX::XMFLOAT3{ 0, 0, 0 }
+            : DirectX::XMFLOAT3{ node.worldTransform._41, node.worldTransform._42, node.worldTransform._43 };
+
+            node.particleManager->SetForces(
+                { c.vortexAxis.x, c.vortexAxis.y, c.vortexAxis.z, c.vortexStrength },
+                { center.x, center.y, center.z, c.attractStrength },
+                { c.noiseStrength, c.noiseFrequency, 0.0f, 0.0f });
+
             node.particleManager->Update(dc, { 0.0f, 0.0f, 0.0f }, elapsedTime); // 移動差分は0
         }
 
