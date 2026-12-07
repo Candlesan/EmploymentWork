@@ -32,11 +32,24 @@ EffectHandle CustomEffectManager::PlayEffect(const std::string& effectName, Dire
 	auto it = effectConfigs.find(effectName);
 	if (it == effectConfigs.end()) return InvalidEffect; // エフェクトが無かったら0を返す
 
-	auto effect = std::make_unique<CustomEffect>();
-	effect->Initialize(device, it->second);
+	std::unique_ptr<CustomEffect> effect;
+	auto& list = pool[effectName];
+
+	// リストが空じゃなかったら
+	if (!list.empty()) // 待機中が1個でもある時
+	{
+		effect = std::move(list.back()); // リストの最後の1個を取り出しeffectに移す
+		list.pop_back();				 // 取り出した場所をリストから出す。
+	}
+	else // 0個(名前が初めて + 全部再生中)は新しく作る
+	{
+		effect = CreateEffect(effectName); // ないときだけ作る
+		if (!effect) return InvalidEffect;
+	}
 	effect->Play(position, angle, scale);
 
 	EffectHandle handle = nextHandle++;
+	activeNames[handle] = effectName; // 保存場所を覚えておく
 	activeEffects[handle] = std::move(effect);
 	return handle;
 }
@@ -74,8 +87,12 @@ void CustomEffectManager::Update(float elapsedTime)
 	{
 		it->second->Update(elapsedTime);
 		
+		// 消す代わりにプールへ戻す
 		if (it->second->IsFinished())
 		{
+			it->second->Stop(); // エフェクトは止めておく
+			pool[activeNames[it->first]].push_back(std::move(it->second)); // 所有権を渡してエフェクトをプールに渡す
+			activeNames.erase(it->first); // 再生が終わったものを消す
 			it = activeEffects.erase(it); // 次の要素を消す
 		}
 		else
@@ -142,11 +159,14 @@ void CustomEffectManager::RenderMeshVFX(ModelRenderer* modelRenderer)
 // 再生中のエフェクトだけ全部消す（読み込んだ設定は残す）
 void CustomEffectManager::StopAll()
 {
+	activeNames.clear();
 	activeEffects.clear();
 }
 
 void CustomEffectManager::Clear()
 {
+	pool.clear();
+	activeNames.clear();
 	activeEffects.clear();
 	effectConfigs.clear();
 	residentEffects.clear();
@@ -201,4 +221,17 @@ void CustomEffectManager::SetScale(EffectHandle handle, const DirectX::XMFLOAT3&
 {
 	auto it = activeEffects.find(handle);
 	if (it != activeEffects.end()) it->second->SetScale(scale);
+}
+
+// 事前にエフェクトを読み込んでおく
+void CustomEffectManager::Prewarm(const std::string& effectName, int count)
+{
+	auto& list = pool[effectName]; // キーを登録する
+
+	while ((int)list.size() < count) // 指定した値まで回す
+	{
+		auto effect = CreateEffect(effectName); // エフェクトを作る
+		if (!effect) return;
+		list.push_back(std::move(effect)); // 所有権を渡して積み込む
+	}
 }

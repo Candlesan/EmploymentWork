@@ -75,7 +75,7 @@
             "lifeTimeRandom": 0.0,
             "lightIntensity": 1.0,
             "lightRange": 1.0,
-            "maxParticle": 128,
+            "maxParticle": 10,
             "meshPath": "",
             "name": "Node",
             "noiseFrequency": 0.0,

@@ -7,6 +7,7 @@
 #include <string>
 #include <vector>
 #include <map>
+#include <unordered_map>
 #include <DirectXMath.h>
 
 using EffectHandle = int; // 0は無効になる
@@ -56,6 +57,8 @@ public:
 
 	void CollectLights(LightManager& lightManager) const;
 
+	// 便利機能
+	void Prewarm(const std::string& effectName, int count); // 事前にエフェクトを読み込んでおく
 	bool Exists(EffectHandle handle) const; // まだ生きているか
 	void Stop(EffectHandle handle);	// 停止関数
 	void SetPosition(EffectHandle handle, const DirectX::XMFLOAT3& position);
@@ -66,6 +69,7 @@ private:
 	CustomEffectManager() = default;
 	~CustomEffectManager() { Clear(); }
 
+
 private:
 	ID3D11Device* device;
 
@@ -75,4 +79,8 @@ private:
 	// Effekseerみたいにハンドルに変更
 	std::map<EffectHandle, std::unique_ptr<CustomEffect>> activeEffects;
 	EffectHandle nextHandle = 1;
+
+	// 終わったエフェクトを名前ごとに溜めておく
+	std::unordered_map<std::string, std::vector<std::unique_ptr<CustomEffect>>> pool; // 再生が終わって使っていないエフェクトを覚えておく変数
+	std::unordered_map<EffectHandle, std::string> activeNames; // 終わったエフェクトをどの名前のpoolに戻すかを覚えておく変数
 };

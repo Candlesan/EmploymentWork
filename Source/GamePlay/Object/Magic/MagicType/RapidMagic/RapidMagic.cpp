@@ -21,6 +21,7 @@ void RapidMagic::Initialize()
 	effectManager.LoadEffectConfig("RapidHit", "Data/Json/Effect/RapidHit2.json");
 	effectManager.LoadEffectConfig("MagicCircle", "Data/Json/Effect/MagicCircle_Fast.json");
 	effectManager.GetOrCreateResident("RapidHit");
+	effectManager.Prewarm("MagivVircle", 8); // Å‰‚Ì8”­‚¾‚¯“Ç‚İ‚ñ‚Å‚¨‚­
 }
 
 // –‚–@‚ğ¶¬
