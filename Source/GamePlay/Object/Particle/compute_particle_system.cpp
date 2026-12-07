@@ -32,14 +32,14 @@ compute_particle_system::compute_particle_system(ID3D11Device* device, UINT part
 	for (UINT i = 0; i < exponent; ++i)
 	{
 		UINT increment = 1 << i;
-		for (UINT j = 0; j < i; ++j)
+		for (UINT j = 0; j < i + 1; ++j)
 		{
 			bitonic_sort_constants constant{};
 			constant.increment = increment;
-			constant.direction = 2 << 1;
+			constant.direction = 2 << i;
 
 			SortStep step;
-			step.useC2 = (increment <= BitonicSortB2Thread);
+			step.useC2 = (increment <= BitonicSortC2Thread);
 			step.groups = step.useC2
 				? num_emit_particles / 2 / BitonicSortC2Thread
 				: num_emit_particles / 2 / BitonicSortB2Thread;
@@ -244,11 +244,22 @@ void compute_particle_system::emit(const emit_particle_data& data)
 		return;
 	}
 
+	aliveUntil = (std::max)(aliveUntil, systemTime + data.parameter.y); // parameter.yは寿命
+
 	emit_particles.emplace_back(data);
 }
 
 void compute_particle_system::update(ID3D11DeviceContext* immediate_context, DirectX::XMFLOAT3 parent_delta, float elapsed_time)
 {
+	// システムの時間を進める
+	systemTime += elapsed_time;
+
+	// 出す予定の粒がなくて、全部の粒の寿命が過ぎていたら何もしない
+	if (emit_particles.empty() && systemTime > aliveUntil && one_shot_initialize)
+	{
+		return;
+	}
+
 	//	定数バッファ設定
 	{
 		immediate_context->CSSetConstantBuffers(10, 1, common_constant_buffer.GetAddressOf());
@@ -399,6 +410,12 @@ void compute_particle_system::update(ID3D11DeviceContext* immediate_context, Dir
 
 void compute_particle_system::render(ID3D11DeviceContext* immediate_context)
 {
+	// 出す予定の粒がなくて、全部の粒の寿命が過ぎていたら何もしない
+	if (emit_particles.empty() && systemTime > aliveUntil && one_shot_initialize)
+	{
+		return;
+	}
+
 	//	点描画設定
 	immediate_context->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_POINTLIST);
 
@@ -481,6 +498,8 @@ void compute_particle_system::render_trail(ID3D11DeviceContext* immediate_contex
 
 void compute_particle_system::clear(ID3D11DeviceContext* immediate_context)
 {
+	aliveUntil = systemTime;
+
 	// CPU側の生成町キューを空にする
 	emit_particles.clear();
 

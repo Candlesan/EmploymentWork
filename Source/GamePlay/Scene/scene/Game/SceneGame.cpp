@@ -540,7 +540,7 @@ void SceneGame::Render()
 	// 2Dスプライト描画
 	{
 		// GUIで表示クリア・死亡していないとき表示
-		if (showUI && !GameSession::Instance().isCleared)
+		if (showUI && !GameSession::Instance().isCleared && !player.GetStatus().isDead)
 		{
 			uiEditor.Render(dc);
 			if (isPaused)

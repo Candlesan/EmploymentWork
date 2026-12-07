@@ -319,4 +319,7 @@ private:
 
     static Microsoft::WRL::ComPtr<ID3D11VertexShader> trail_vertex_shader;
     static Microsoft::WRL::ComPtr<ID3D11PixelShader>  trail_pixel_shader;
+
+    float systemTime = 0.0f; // このシステムの経過時間
+    float aliveUntil = 0.0f; // この時刻までは粒が生きている可能性がある
 };
