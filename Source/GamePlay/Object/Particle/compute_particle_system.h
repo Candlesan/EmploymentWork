@@ -172,6 +172,16 @@ public:
         UINT	direction;
         UINT	dummy[2];
     };
+
+    // ソートの1ステップ
+    struct SortStep
+    {
+        Microsoft::WRL::ComPtr<ID3D11Buffer> constantbuffer; // このステップ用の値が入った定数バッファ
+        bool useC2; // true: c2 シェーダー(まとめて処理)、false: b2 シェーダー
+        UINT groups; // Dispatchする数
+    };
+    std::vector<SortStep> sortSteps;
+
     static constexpr UINT BitonicSortB2Thread = 256;
     static constexpr UINT BitonicSortC2Thread = 512;
 

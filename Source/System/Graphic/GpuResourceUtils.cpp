@@ -101,6 +101,19 @@ HRESULT GpuResourceUtils::LoadComputShader(
 	const char* filename,
 	ID3D11ComputeShader** compute_shader)
 {
+	static std::unordered_map<std::string, Microsoft::WRL::ComPtr<ID3D11ComputeShader>> cache; // キャッシュで返すようにする
+
+	auto it = cache.find(filename);
+
+	// 見つかったら
+	if (it != cache.end())
+	{
+		*compute_shader = it->second.Get(); // 呼び出し元にキャッシュのアドレスを書き込む
+		(*compute_shader)->AddRef(); // 呼び出し側のComPtrがReleaseするから参照を増やす
+		return S_OK;
+	}
+
+	// なかったら新しくファイルを開いて作る
 	FILE* fp{ nullptr };
 	fopen_s(&fp, filename, "rb");
 	_ASSERT_EXPR_A(fp, "CSO File not found");
@@ -117,6 +130,7 @@ HRESULT GpuResourceUtils::LoadComputShader(
 	hr = device->CreateComputeShader(cso_data.get(), cso_sz, nullptr, compute_shader);
 	_ASSERT_EXPR(SUCCEEDED(hr), HRTrace(hr));
 
+	if (SUCCEEDED(hr)) cache[filename] = *compute_shader; // キャッシュに保存する
 	return hr;
 }
 

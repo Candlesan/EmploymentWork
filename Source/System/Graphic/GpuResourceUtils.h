@@ -60,5 +60,4 @@ public:
 		ID3D11Device* device,
 		UINT bufferSize,
 		ID3D11Buffer** constantBuffer);
-
 };

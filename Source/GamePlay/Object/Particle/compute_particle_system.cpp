@@ -27,6 +27,38 @@ compute_particle_system::compute_particle_system(ID3D11Device* device, UINT part
 	//	バイトニックソートの仕様上、2の累乗にしておく必要があるためパーティクル数を補正
 	float	f_exponent = log2f(static_cast<float>(particles_count));
 	int		exponent = static_cast<int>(ceilf(f_exponent) + 0.5f);
+
+	// updateと同じ順番で、ステップを並べる
+	for (UINT i = 0; i < exponent; ++i)
+	{
+		UINT increment = 1 << i;
+		for (UINT j = 0; j < i; ++j)
+		{
+			bitonic_sort_constants constant{};
+			constant.increment = increment;
+			constant.direction = 2 << 1;
+
+			SortStep step;
+			step.useC2 = (increment <= BitonicSortB2Thread);
+			step.groups = step.useC2
+				? num_emit_particles / 2 / BitonicSortC2Thread
+				: num_emit_particles / 2 / BitonicSortB2Thread;
+
+			// 中身を最初に入れて作る
+			D3D11_BUFFER_DESC desc{};
+			desc.ByteWidth = sizeof(bitonic_sort_constants); // 16の倍数になっているかを確認
+			desc.Usage = D3D11_USAGE_IMMUTABLE; // 後から書き換えないから
+			desc.BindFlags = D3D11_BIND_CONSTANT_BUFFER;
+			D3D11_SUBRESOURCE_DATA data{ &constant };
+			device->CreateBuffer(&desc, &data, step.constantbuffer.GetAddressOf());
+
+			sortSteps.push_back(step);
+
+			if (step.useC2) break; // c2を使ったらこの段階は終わり
+			increment /= 2;
+		}
+	}
+
 	particles_count = static_cast<UINT>(pow(2, exponent) + 0.5f);
 	particles_count = max(min(particles_count, 1 << 27), 1 << 7);
 
@@ -336,30 +368,17 @@ void compute_particle_system::update(ID3D11DeviceContext* immediate_context, Dir
 
 	//	バイトニックソート
 	{
-		//	https://www.bealto.com/gpu-sorting_parallel-bitonic-1.html
-		float	f_exponent = log2f(static_cast<float>(num_particles));
-		UINT	exponent = static_cast<UINT>(ceilf(f_exponent) + 0.5f);
-		for (UINT i = 0; i < exponent; ++i)
+		ID3D11ComputeShader* current = nullptr;
+		for (const SortStep& step : sortSteps)
 		{
-			immediate_context->CSSetShader(sort_b2_shader.Get(), nullptr, 0);
-			UINT increment = 1 << i;
-			for (UINT j = 0; j < i + 1; ++j)
+			ID3D11ComputeShader* shader = step.useC2 ? sort_c2_shader.Get() : sort_b2_shader.Get();
+			if (shader != current) // 同じシェーダーなら設定し直さない
 			{
-				bitonic_sort_constants	constant;
-				constant.increment = increment;
-				constant.direction = 2 << i;
-				immediate_context->UpdateSubresource(bitonic_sort_constant_buffer.Get(), 0, nullptr, &constant, 0, 0);
-
-				if (increment <= BitonicSortC2Thread)
-				{
-					immediate_context->CSSetShader(sort_c2_shader.Get(), nullptr, 0);
-					immediate_context->Dispatch(num_particles / 2 / BitonicSortC2Thread, 1, 1);
-					break;
-				}
-
-				immediate_context->Dispatch(num_particles / 2 / BitonicSortB2Thread, 1, 1);
-				increment /= 2;
+				immediate_context->CSSetShader(shader, nullptr, 0);
+				current = shader;
 			}
+			immediate_context->CSSetConstantBuffers(11, 1, step.constantbuffer.GetAddressOf()); // 差し替えるだけ
+			immediate_context->Dispatch(step.groups, 1, 1);
 		}
 	}
 
