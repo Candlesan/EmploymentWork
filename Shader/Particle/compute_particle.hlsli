@@ -80,6 +80,8 @@ struct particle_data
     float4 end_color; // 終点の色
     float4 color_param; // x: 始点と終点の速度, y: 寿命, z: 空き, w: 空き
     
+    float4 force_center; // 発生した瞬間のフォースフィールドの中心位置
+    
     float4 fade_param;
  };
 

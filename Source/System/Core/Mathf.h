@@ -22,6 +22,11 @@ public:
 	// 長さを返す関数
 	static float Length(const DirectX::XMFLOAT3& vel);
 
+	// Vel = A->B
+	static float Length(const DirectX::XMFLOAT3& velA, const DirectX::XMFLOAT3& velB);
+
+	static void Direction(const DirectX::XMFLOAT3& velA, const DirectX::XMFLOAT3& velB, DirectX::XMFLOAT3& direction);
+
 	// 自作エフェクト用イージング関数 (t: 0.0~1.0, startSpeed: 0~6, endSpeed: 0~6)
 	static float EaseCurve(float t, int startSpeed, int endSpeed);
 

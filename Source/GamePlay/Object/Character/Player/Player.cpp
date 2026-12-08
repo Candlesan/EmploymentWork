@@ -166,6 +166,7 @@ void Player::ResetForNewRun()
 	isOverlayPlaying = false;
 	smoothMoveLength = 0.0f;
 	weapon.isVisible = false;
+	isDissolveStart = false;
 
 	// アニメーターを作り直す（上半身の再生状態なども消える）
 	animator = std::make_unique<Animator>();

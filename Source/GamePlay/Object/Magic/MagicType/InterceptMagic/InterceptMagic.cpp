@@ -20,6 +20,8 @@ void InterceptMagic::Initialize()
 	// 迎撃魔法のエフェクトを初期化する
 	effectManager.LoadEffectConfig("InterceptShot", "Data/Json/Effect/InterceptShot.json");
 	effectManager.LoadEffectConfig("Intercept", "Data/Json/Effect/Intercept.json");
+	effectManager.LoadEffectConfig("ManaOrb", "Data/Json/Effect/ManaOrb.json");
+	effectManager.LoadEffectConfig("ManaDrain", "Data/Json/Effect/ManaDrain.json");
 	effectManager.GetOrCreateResident("Intercept");
 }
 

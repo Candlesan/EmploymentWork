@@ -114,6 +114,8 @@ bool Character::GetBoneWorldPosition(const char* boneName, DirectX::XMFLOAT3& ou
 // ダメージ処理
 bool Character::ApplyDamage(float damage)
 {
+	if (damage <= 0.0f) return false; // ダメージ量が0ならfalse
+
 	// HPを減らす
 	this->status.currentHp -= damage;
 

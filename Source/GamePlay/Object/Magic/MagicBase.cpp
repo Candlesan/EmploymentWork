@@ -7,6 +7,7 @@
 #include "GamePlay/Object/Character/Character.h"
 #include "GamePlay/Object/Magic/MagicManager.h"
 #include "GamePlay/Object/CameraShake/CameraShake.h"
+#include "GamePlay/Object/Magic/MagicType/InterceptMagic/DrainOrbManager.h"
 
 #include <algorithm>
 
@@ -100,8 +101,9 @@ bool MagicBase::TryIntercept(Character* interceptor, float drain)
 	if (!isAlive || !canBeIntercepted) return false;
 
 	// 撃ち落とした後の処理
-	interceptor->RecoverMagic(drain); // ドレイン量回復する
 	CustomEffectManager::Instance().PlayBurst("Intercept", position, { 0, 0, 0 }, { 1, 1, 1 });
+
+	DrainOrbManager::Instance().Spawn(position, interceptor, drain);
 
 	// ドレイン量がが攻撃力以上なら撃つ落とす
 	if (drain >= damage)

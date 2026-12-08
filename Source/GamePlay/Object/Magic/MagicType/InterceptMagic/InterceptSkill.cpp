@@ -1,7 +1,5 @@
 #include "InterceptSkill.h"
 
-#include "System/UI/EffectEditor/EffectManager/CustomEffectManager.h"
-
 #include "GamePlay/Object/CameraShake/CameraShake.h"
 #include "GamePlay/Object/Character/Character.h"
 
@@ -17,6 +15,12 @@ InterceptSkill::InterceptSkill()
 
 	config.useShake = true;
 	currentDrain = config.maxDrain;
+}
+
+// 押した瞬間
+void InterceptSkill::OnPress(const MagicContext& ctx)
+{
+	isHolding = true;
 }
 
 // 長押し
@@ -66,13 +70,39 @@ void InterceptSkill::OnHold(const MagicContext& ctx, float elapsedTime)
 	}
 }
 
+// 離したとき
+void InterceptSkill::OnRelease(const MagicContext& ctx)
+{
+	isHolding = false;
+}
+
 // 更新処理
 void InterceptSkill::Update(const MagicContext& ctx, float elapsedTime)
 {
-	if (isHolding) return; // 押してないときは飛ばす
+	CustomEffectManager& manager = CustomEffectManager::Instance();
+	DirectX::XMFLOAT3 followPos;
+	ctx.base.owner->GetBoneWorldPosition("spine_01", followPos);
 
-	// 離している間だけドレイン量を戻す
-	currentDrain = (std::min)(currentDrain + config.drainRegene * elapsedTime, config.maxDrain);
+	if (isHolding)
+	{
+		// まだ生きているかを確認する
+		if (!manager.Exists(followEffect))
+		{
+			followEffect = manager.PlayEffect("ManaDrain", followPos, { 0, 0, 0 }, { 1, 1, 1 });
+		}
+		else
+		{
+			// 出してる間はプレイヤーに追従させる
+			manager.SetPosition(followEffect, followPos);
+		}
+	}
+	else
+	{
+		manager.Stop(followEffect);
+
+		// 離している間だけドレイン量を戻す
+		currentDrain = (std::min)(currentDrain + config.drainRegene * elapsedTime, config.maxDrain);
+	}
 }
 
 // GUI描画

@@ -91,6 +91,8 @@ public:
         DirectX::XMFLOAT4 end_color = { 1, 1, 1, 1 }; // 終点の色
         DirectX::XMFLOAT4 color_param = { -1, 0, 0, 0 }; // x:色イージングの始点速度, y:色イージングの終点速度, z:空き, w:空き
 
+        DirectX::XMFLOAT4 force_center = { 0, 0, 0, 0 };
+
         // x:フェードイン秒数, y:フェードアウト秒数, z:フェードインの速度設定（始点・終点速度）, w:フェードアウトの速度設定（始点・終点速度）
         DirectX::XMFLOAT4 fade_param;
     };

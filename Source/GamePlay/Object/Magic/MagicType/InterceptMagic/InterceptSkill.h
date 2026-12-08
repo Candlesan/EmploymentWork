@@ -1,6 +1,7 @@
 #pragma once
 #include "GamePlay/Object/Magic/IMagicSkill.h"
 #include "GamePlay/Object/Magic/MagicType/InterceptMagic/InterceptMagic.h"
+#include "System/UI/EffectEditor/EffectManager/CustomEffectManager.h"
 
 
 class InterceptSkill : public IMagicSkill
@@ -8,9 +9,9 @@ class InterceptSkill : public IMagicSkill
 public:
 	InterceptSkill();
 
-	void OnPress(const MagicContext& ctx) override { isHolding = true; }
+	void OnPress(const MagicContext& ctx) override;
 	void OnHold(const MagicContext& ctx, float elapsedTime) override;
-	void OnRelease(const MagicContext& ctx) override { isHolding = false; }
+	void OnRelease(const MagicContext& ctx) override;
 
 	void Update(const MagicContext& ctx, float elapsedTime) override;
 	void DrawGUI() override;
@@ -26,4 +27,6 @@ private:
 
 	bool isHolding = false; // 押し続けているか
 	float currentDrain = 0.0f; // 現在の吸収量
+
+	EffectHandle followEffect = InvalidEffect;   // 追従エフェクトのハンドル
 };

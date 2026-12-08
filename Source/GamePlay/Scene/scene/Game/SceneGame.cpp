@@ -26,6 +26,7 @@
 #include "GamePlay/Object/Collision/Collision.h"
 
 #include "GamePlay/Object/Character/Player/Player.h"
+#include "GamePlay/Object/Magic/MagicType/InterceptMagic/DrainOrbManager.h"
 
 #include <imgui.h>
 #include <fstream>
@@ -149,6 +150,7 @@ void SceneGame::Finalize()
 	CameraShakeManager::Instance().Clear();
 	player.Finalize();
 	CustomEffectManager::Instance().StopAll();
+	DrainOrbManager::Instance().Clear();
 }
 
 // 更新処理
@@ -163,6 +165,14 @@ void SceneGame::Update(float elapsedTime)
 
 	float delta = elapsedTime * timeScale * gameplayEffectScale;
 	bool gameEnd = (session.isCleared || player.GetStatus().isDead);
+
+	if (gameEnd)
+	{
+		for (auto& e : uiCanvas.GetElements())
+		{
+			if (e->name != "fade") e->visible = false;
+		}
+	}
 
 	// フェード
 	if (gameEnd && !isFadeing)
@@ -386,6 +396,8 @@ void SceneGame::Update(float elapsedTime)
 		// 当たり判定更新
 		collisonManager.Update(player, *enemy, *stage);
 
+		DrainOrbManager::Instance().Update(delta);
+
 		// デバック表示のON/OFFを切り替える関数
 		ShowDebugSwitch();
 
@@ -540,7 +552,7 @@ void SceneGame::Render()
 	// 2Dスプライト描画
 	{
 		// GUIで表示クリア・死亡していないとき表示
-		if (showUI && !GameSession::Instance().isCleared && !player.GetStatus().isDead)
+		if (showUI)
 		{
 			uiEditor.Render(dc);
 			if (isPaused)

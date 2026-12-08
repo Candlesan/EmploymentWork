@@ -51,6 +51,25 @@ float Mathf::Length(const DirectX::XMFLOAT3& vel)
 	return DirectX::XMVectorGetX(DirectX::XMVector3Length(Length));
 }
 
+float Mathf::Length(const DirectX::XMFLOAT3& velA, const DirectX::XMFLOAT3& velB)
+{
+	DirectX::XMVECTOR A = DirectX::XMLoadFloat3(&velA);
+	DirectX::XMVECTOR B = DirectX::XMLoadFloat3(&velB);
+	DirectX::XMVECTOR Vel = DirectX::XMVectorSubtract(A, B);
+
+	return DirectX::XMVectorGetX(DirectX::XMVector3Length(Vel));
+}
+
+void Mathf::Direction(const DirectX::XMFLOAT3& velA, const DirectX::XMFLOAT3& velB, DirectX::XMFLOAT3& direction)
+{
+	DirectX::XMVECTOR A = DirectX::XMLoadFloat3(&velA);
+	DirectX::XMVECTOR B = DirectX::XMLoadFloat3(&velB);
+	DirectX::XMVECTOR Vel = DirectX::XMVectorSubtract(A, B);
+	DirectX::XMVECTOR Dir = DirectX::XMVector3Normalize(Vel);
+
+	DirectX::XMStoreFloat3(&direction, Dir);
+}
+
 // 3次エルミート補間によるイージング
 float Mathf::EaseCurve(float t, int startSpeed, int endSpeed)
 {

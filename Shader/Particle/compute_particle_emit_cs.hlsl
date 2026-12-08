@@ -68,6 +68,8 @@ void main(uint3 dispatch_thread_id : SV_DispatchThreadID)
     particle_data_buffer[particle_index].end_color = emit_particle_butter[emit_index].end_color;
     particle_data_buffer[particle_index].color_param = emit_particle_butter[emit_index].color_param;
     
+    particle_data_buffer[particle_index].force_center = float4(force_attract.xyz, 0);
+    
     uint type = (uint) (emit_particle_butter[emit_index].parameter.x + 0.5f);
     float w = 1.0f / texture_split_count.x;
     float h = 1.0f / texture_split_count.y;
