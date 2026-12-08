@@ -23,7 +23,10 @@ void InterceptMagic::Initialize()
 	effectManager.GetOrCreateResident("Intercept");
 }
 
-void InterceptMagic::Emit(MagicManager* manager, const MagicSpawnInfo& info, const InterceptMagicConfig& config, MagicBase* target)
+void InterceptMagic::Emit(
+	MagicManager* manager, const MagicSpawnInfo& info,
+	const InterceptMagicConfig& config, MagicBase* target,
+	float drain)
 {
 	DirectX::XMFLOAT3 localOffset = config.spawnOffsets[currentSpawnIndex];
 
@@ -79,6 +82,7 @@ void InterceptMagic::Emit(MagicManager* manager, const MagicSpawnInfo& info, con
 	magic->SetTarget(target);
 	magic->SetUseShake(config.useShake);
 	target->SetInterceptReserved(true);
+	magic->SetDrain(drain);
 
 	magic->Launch(dir, startPos, 0.0f);
 	info.owner->ConsumMagic(config.magicCost);
@@ -87,21 +91,24 @@ void InterceptMagic::Emit(MagicManager* manager, const MagicSpawnInfo& info, con
 }
 
 // 更新処理
-void  InterceptMagic::Update(float elapsedTime, MagicManager* manager, const MagicSpawnInfo& info, const InterceptMagicConfig& config, bool isTriggered, MagicBase* target)
+bool InterceptMagic::Update(
+	float elapsedTime,
+	MagicManager* manager, const MagicSpawnInfo& info, const InterceptMagicConfig& config,
+	bool isTriggered, MagicBase* target, float drain)
 {
 	// ボタンを押されているか
-	if (isTriggered)
-	{
-		// 時間を進める
-		rapidTimer -= elapsedTime;
+	if (!isTriggered) return false;
 
-		if (rapidTimer <= 0.0f)
-		{
-			// 弾を一定間隔で生成する
-			Emit(manager, info, config, target);
-			rapidTimer = config.interval; // 内部でタイマーリセット
-		}
-	}
+	// 時間を進める
+	rapidTimer -= elapsedTime;
+
+	if (rapidTimer > 0.0f) return false;
+		
+	// 弾を一定間隔で生成する
+	Emit(manager, info, config, target, drain);
+	rapidTimer = config.interval; // 内部でタイマーリセット
+
+	return true;
 }
 
 void InterceptMagic::DrawGUI(InterceptMagicConfig& config)
@@ -125,6 +132,10 @@ void InterceptMagic::DrawGUI(InterceptMagicConfig& config)
 	ImGui::DragFloat(u8"当たり判定の半径##Intercept", &config.hitRadius, 0.01f);
 	ImGui::Separator();
 
-	ImGui::Text(u8"固有パラメータ##Intercept");
+	ImGui::Text(u8"固有パラメータ");
 	ImGui::DragFloat(u8"迎撃範囲", &config.interceptRadius, 0.01f);
+	ImGui::DragFloat(u8"最大の吸収量", &config.maxDrain, 0.01f);
+	ImGui::DragFloat(u8"最小の吸収量", &config.minDrain, 0.01f);
+	ImGui::DragFloat(u8"1発撃つごとの減少量", &config.drainDecay, 0.01f);
+	ImGui::DragFloat(u8"1秒当たりに戻る量", &config.drainRegene, 0.01f);
 }

@@ -404,7 +404,9 @@ ActionBase::State Intercept::Run(float elapsedTime)
         owner->StartOverlayAnimation(stateName);
         owner->SetIsIntercept(true);
         interceptConfig.Load();
-        fireTimer = 0.0f;
+        fireTimer = Mathf::RandomRange(1.0f, 5.0f);
+        currentDrain = interceptConfig.maxDrain;
+        isHold = true;
         phase = Phase::Attacking;
         return State::Run;
     }
@@ -433,6 +435,8 @@ ActionBase::State Intercept::Run(float elapsedTime)
         phase = Phase::Start;
         owner->SetIsIntercept(false);
         owner->SetIsRapidFire(false);
+        currentDrain = interceptConfig.maxDrain;
+        isHold = false;
 
         owner->StopOverlayAnimation();
         return State::Complete;
@@ -454,13 +458,18 @@ ActionBase::State Intercept::Run(float elapsedTime)
     info.targetPos = targetMagic->GetPosition();
     info.holdTime = 0.0f;
 
+    if (interceptMagic.Update(elapsedTime, &owner->GetMagicManager(), info, interceptConfig,
+        true, targetMagic, currentDrain))
+    {
+        currentDrain = (std::max)(currentDrain - targetMagic->GetDamage() * interceptConfig.drainDecay,
+            interceptConfig.minDrain);
+    }
+
     fireTimer -= elapsedTime;
     if (fireTimer <= 0.0f)
     {
         owner->SetIsIntercept(true);
         owner->SetIsRapidFire(true);
-
-        interceptMagic.Emit(&owner->GetMagicManager(), info, interceptConfig, targetMagic);
         fireTimer = interceptConfig.interval;
     }
 

@@ -18,8 +18,11 @@ public:
 		targetManager = target->GetManager();
 	}
 	void SetUseShake(bool flag) { useShake = flag; }
+
+	void SetDrain(float d) { drain = d; }
 private:
 	int targetId = 0;
 	MagicManager* targetManager = nullptr;
 	bool useShake = false;
+	float drain = 0.0f;
 };

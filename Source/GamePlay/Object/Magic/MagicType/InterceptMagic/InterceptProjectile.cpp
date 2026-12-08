@@ -28,7 +28,7 @@ void InterceptProjectile::Update(float elapsedTime)
 	// “Í‚¢‚½‚ç—¼•ûÁ‚¦‚é
 	if (distance <= reach)
 	{
-		if (target->TryIntercept(owner) && useShake)
+		if (target->TryIntercept(owner, drain) && useShake)
 		{
 			CameraShakeManager::Instance().Add(position, 23.0f, 0.8f, 0.1f);
 		}

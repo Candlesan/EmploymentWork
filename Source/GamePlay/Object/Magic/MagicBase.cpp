@@ -95,15 +95,25 @@ void MagicBase::OnHit(const HitInfo& info)
 }
 
 // 撃ち落とせるなら
-bool MagicBase::TryIntercept(Character* interceptor)
+bool MagicBase::TryIntercept(Character* interceptor, float drain)
 {
 	if (!isAlive || !canBeIntercepted) return false;
 
 	// 撃ち落とした後の処理
-	interceptor->RecoverMagic(interceptProfile.magicRefund); // 迎撃した人の魔力を回復
+	interceptor->RecoverMagic(drain); // ドレイン量回復する
 	CustomEffectManager::Instance().PlayBurst("Intercept", position, { 0, 0, 0 }, { 1, 1, 1 });
 
-	OnTerminate(); // 撃ち落としたら消す
+	// ドレイン量がが攻撃力以上なら撃つ落とす
+	if (drain >= damage)
+	{
+		OnTerminate();
+		return true;
+	}
+
+	float ratio = (damage - drain) / damage; // ドレイン量ダメージを引く
+	damage *= ratio;
+	guardDamage *= ratio;
+
 	return true;
 }
 

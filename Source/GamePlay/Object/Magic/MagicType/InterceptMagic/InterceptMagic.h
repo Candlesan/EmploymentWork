@@ -13,6 +13,11 @@ public:
 		float interceptRadius = 50.0f; // Œ}Œ‚‚Ì”ÍˆÍ
 		bool useShake = false;
 
+		float maxDrain = 3.0f;		// Å‘å‚Ì‹zû—Ê
+		float minDrain = 0.0f;		// Å¬‚Ì‹zû—Ê
+		float drainDecay = 0.3f;	// 1”­Œ‚‚Â‚²‚Æ‚ÉŒ¸‚é‹zû—Ê
+		float drainRegene = 1.0f;	// —£‚µ‚½‚Æ‚«‚É1•b“–‚½‚è–ß‚é—Ê
+
 		DirectX::XMFLOAT3 spawnOffsets[6] = {
 			{ -1.0f,  1.0f,   0.0f }, // ¶ã
 			{ -2.0f,  0.5f,   0.0f }, // ¶’†
@@ -32,6 +37,10 @@ public:
 			SaveBase(j); // e(‹¤’Ê•”•ª)‚ğ•Û‘¶
 
 			j["interceptRadius"] = interceptRadius;
+			j["maxDrain"] = maxDrain;
+			j["minDrain"] = minDrain;
+			j["drainDecay"] = drainDecay;
+			j["drainRegene"] = drainRegene;
 			j["offsetPosition"] = { offsetPosition.x, offsetPosition.y, offsetPosition.z };
 			j["offsetAngle"] = { offsetAngle.x, offsetAngle.y, offsetAngle.z };
 			j["offsetScale"] = { offsetScale.x, offsetScale.y, offsetScale.z };
@@ -59,6 +68,10 @@ public:
 
 				LoadBase(j); // e‚ğ“Ç‚İ‚Ş
 				if (j.find("interceptRadius") != j.end()) interceptRadius = j["interceptRadius"];
+				if (j.find("maxDrain") != j.end()) maxDrain = j["maxDrain"];
+				if (j.find("minDrain") != j.end()) minDrain = j["minDrain"];
+				if (j.find("drainDecay") != j.end()) drainDecay = j["drainDecay"];
+				if (j.find("drainRegene") != j.end()) drainRegene = j["drainRegene"];
 				if (j.find("offsetPosition") != j.end()) offsetPosition = { j["offsetPosition"][0], j["offsetPosition"][1], j["offsetPosition"][2] };
 				if (j.find("offsetAngle") != j.end()) offsetAngle = { j["offsetAngle"][0], j["offsetAngle"][1], j["offsetAngle"][2] };
 				if (j.find("offsetScale") != j.end()) offsetScale = { j["offsetScale"][0], j["offsetScale"][1], j["offsetScale"][2] };
@@ -80,10 +93,13 @@ public:
 	void Initialize();
 
 	// ”­ËŠÖ”
-	void Emit(MagicManager* manager, const MagicSpawnInfo& info, const InterceptMagicConfig& config, MagicBase* target);
+	void Emit(MagicManager* manager, const MagicSpawnInfo& info, const InterceptMagicConfig& config, MagicBase* target, float drain);
 
 	// XVˆ—
-	void Update(float elapsedTime, MagicManager* manager, const MagicSpawnInfo& info, const InterceptMagicConfig& config, bool isTriggered, MagicBase* target);
+	bool Update(
+		float elapsedTime,
+		MagicManager* manager, const MagicSpawnInfo& info, const InterceptMagicConfig& config,
+		bool isTriggered, MagicBase* target, float drain);
 
 	// GUI•`‰æ
 	void DrawGUI(InterceptMagicConfig& config);

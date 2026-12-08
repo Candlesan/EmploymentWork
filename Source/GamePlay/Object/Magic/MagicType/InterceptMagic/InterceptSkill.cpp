@@ -16,6 +16,7 @@ InterceptSkill::InterceptSkill()
 	config.Load(); // Json‚ğ“Ç‚İ‚İ
 
 	config.useShake = true;
+	currentDrain = config.maxDrain;
 }
 
 // ’·‰Ÿ‚µ
@@ -57,7 +58,21 @@ void InterceptSkill::OnHold(const MagicContext& ctx, float elapsedTime)
 	spawnInfo.direction = interceptDir;
 	spawnInfo.targetPos = targetMagic->GetPosition();
 
-	interceptMagic.Update(elapsedTime, ctx.magicManager, spawnInfo, config, true, targetMagic);
+	// Œ‚‚Á‚½‚ç‹zû—Ê‚ğŒ¸‚ç‚·
+	if (interceptMagic.Update(elapsedTime, ctx.magicManager, spawnInfo, config, true, targetMagic, currentDrain))
+	{
+		currentDrain -= targetMagic->GetDamage() * config.drainDecay;
+		currentDrain = (std::max)(currentDrain, config.minDrain);
+	}
+}
+
+// XVˆ—
+void InterceptSkill::Update(const MagicContext& ctx, float elapsedTime)
+{
+	if (isHolding) return; // ‰Ÿ‚µ‚Ä‚È‚¢‚Æ‚«‚Í”ò‚Î‚·
+
+	// —£‚µ‚Ä‚¢‚éŠÔ‚¾‚¯ƒhƒŒƒCƒ“—Ê‚ğ–ß‚·
+	currentDrain = (std::min)(currentDrain + config.drainRegene * elapsedTime, config.maxDrain);
 }
 
 // GUI•`‰æ
@@ -66,6 +81,7 @@ void InterceptSkill::DrawGUI()
 	if (ImGui::CollapsingHeader(u8"Œ}Œ‚"))
 	{
 		interceptMagic.DrawGUI(config);
+		ImGui::DragFloat(u8"Œ»İ‚Ì‹zû—Ê", &currentDrain, 0.01f);
 	}
 }
 

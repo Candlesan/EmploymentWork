@@ -625,9 +625,6 @@ void Player::DrawGUI()
 
 		magicLoadout.DrawGUI();
 
-		//　防御魔法
-		defenseMagic.DrawGUI();
-
 		// 当たり判定情報
 		if (ImGui::CollapsingHeader(u8"キャラクター当たり判定 (カプセル)"))
 		{

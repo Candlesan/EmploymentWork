@@ -83,7 +83,7 @@ public:
 	// Œ}Œ‚¬Œ÷‚Ì–‚—Í‰ñ•œ‚ÌƒQƒbƒ^[
 	float GetMagicmagicRefund() const { return interceptProfile.magicRefund; }
 	void SetMagicmagicRefund(float regein) { interceptProfile.magicRefund = regein; }
-	virtual bool TryIntercept(Character* interceptor); // Œ‚‚¿—‚Æ‚¹‚é‚È‚ç
+	virtual bool TryIntercept(Character* interceptor, float drain); // Œ‚‚¿—‚Æ‚¹‚é‚È‚ç
 	void SetCanBeIntercepted(bool flag) { canBeIntercepted = flag; }
 	bool GetCanBeIntercepted() { return canBeIntercepted; }
 

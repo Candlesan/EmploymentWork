@@ -198,6 +198,8 @@ public:
 		phase = Phase::Start;
 		hasFired = false;
 		fireTimer = 0.0f;
+		currentDrain = 0.0f;
+		isHold = false;
 	}
 
 private:
@@ -212,4 +214,6 @@ private:
 	InterceptMagic::InterceptMagicConfig interceptConfig;
 	bool hasFired = false; // 既に魔法を発射したかのフラグ
 	float fireTimer = 0.0f;     // 撃ち続ける残り時間
+	float currentDrain = 0.0f;
+	bool  isHold = false;
 };
