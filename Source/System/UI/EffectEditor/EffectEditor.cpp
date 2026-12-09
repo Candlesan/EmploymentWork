@@ -201,6 +201,7 @@ void EffectEditor::DrawNodeTreeItem(int index, int depth)
     if (node.type == RenderType::Mesh)  label = u8"[モデル] ";
     else if (node.type == RenderType::Trail) label = u8"[軌跡] ";
     else if (node.type == RenderType::Ring)  label = u8"[リング] ";
+    else if (node.type == RenderType::Spiral)  label = u8"[螺旋] ";
     else if (node.type == RenderType::Light)  label = u8"[ライト] ";
     else if (node.type == RenderType::None)  label = u8"[無し] ";
     label += node.name;
@@ -515,6 +516,7 @@ void EffectEditor::DrawNodeInspector(NodeConfig& node)
                 RenderType::Mesh,
                 RenderType::Trail,
                 RenderType::Ring,
+                RenderType::Spiral,
                 RenderType::Light,
             };
             const char* renderTypeItems[] = {
@@ -523,6 +525,7 @@ void EffectEditor::DrawNodeInspector(NodeConfig& node)
                 u8"モデル",
                 u8"軌跡",
                 u8"リング",
+                u8"らせん",
                 u8"ライト",
             };
 
@@ -663,6 +666,43 @@ void EffectEditor::DrawNodeInspector(NodeConfig& node)
             }
             else if (node.type == RenderType::Ring)
             {
+                // テクスチャ ＆ ノイズテクスチャ
+                if (ImGui::Button(u8"ノイズテクスチャ読込##Mesh"))
+                {
+                    char filePath[MAX_PATH] = { 0 };
+                    HWND hwnd = Graphics::Instance().GetWindowHandle();
+                    if (Dialog::OpenFileName(filePath, MAX_PATH,
+                        "PNG File\0*.png\0DDS File\0*.dds\0TGA File\0*.tga\0All Files\0*.*\0\0",
+                        "テクスチャ選択",
+                        hwnd) == DialogResult::OK)
+                    {
+                        std::string pathStr = filePath;
+                        size_t pos = pathStr.find("Data");
+                        if (pos != std::string::npos) pathStr = pathStr.substr(pos);
+
+                        node.noisePath = pathStr;
+                    }
+                }
+                ImGui::Separator();
+
+                ImGui::Text(u8": %s", node.noisePath.c_str());
+                ImGui::Separator();
+
+                if (!node.noisePath.empty())
+                {
+                    if (ImGui::Button(u8"ノイズテクスチャ解除##NoiseClear"))
+                    {
+                        node.noisePath = "";        // パスをクリア
+                        node.distortionPower = 0.0f; // 歪みの強さも0に戻しておく
+                    }
+                }
+                ImGui::Separator();
+
+                ImGui::DragFloat(u8"ノイズの強さ", &node.distortionPower, 0.05f, 0.0f, 10.0f);
+                ImGui::DragFloat2(u8"ノイズUVスクロール", &node.noiseUvOffset.x, 0.01f, -10.0f, 10.0f);
+                ImGui::Separator();
+
+
                 ImGui::SliderInt(u8"頂点数##Ring", &node.ringDivision, 3, 128);
                 ImGui::Separator();
 
@@ -687,6 +727,54 @@ void EffectEditor::DrawNodeInspector(NodeConfig& node)
                 ImGui::ColorEdit4(u8"外輪色", &node.ringOuterColor.x);
                 ImGui::ColorEdit4(u8"中心色", &node.ringCenterColor.x);
                 ImGui::ColorEdit4(u8"内輪色", &node.ringInnerColor.x);
+            }
+            else if (node.type == RenderType::Spiral)
+            {
+                // テクスチャ ＆ ノイズテクスチャ
+                if (ImGui::Button(u8"ノイズテクスチャ読込##Mesh"))
+                {
+                    char filePath[MAX_PATH] = { 0 };
+                    HWND hwnd = Graphics::Instance().GetWindowHandle();
+                    if (Dialog::OpenFileName(filePath, MAX_PATH,
+                        "PNG File\0*.png\0DDS File\0*.dds\0TGA File\0*.tga\0All Files\0*.*\0\0",
+                        "テクスチャ選択",
+                        hwnd) == DialogResult::OK)
+                    {
+                        std::string pathStr = filePath;
+                        size_t pos = pathStr.find("Data");
+                        if (pos != std::string::npos) pathStr = pathStr.substr(pos);
+
+                        node.noisePath = pathStr;
+                    }
+                }
+                ImGui::Separator();
+
+                ImGui::Text(u8": %s", node.noisePath.c_str());
+                ImGui::Separator();
+
+                if (!node.noisePath.empty())
+                {
+                    if (ImGui::Button(u8"ノイズテクスチャ解除##NoiseClear"))
+                    {
+                        node.noisePath = "";        // パスをクリア
+                        node.distortionPower = 0.0f; // 歪みの強さも0に戻しておく
+                    }
+                }
+                ImGui::Separator();
+
+                ImGui::DragFloat(u8"ノイズの強さ", &node.distortionPower, 0.05f, 0.0f, 10.0f);
+                ImGui::DragFloat2(u8"ノイズUVスクロール", &node.noiseUvOffset.x, 0.01f, -10.0f, 10.0f);
+                ImGui::Separator();
+
+                ImGui::DragInt(u8"分割数", &node.spiralDivision, 1, 3, 128);
+                ImGui::DragFloat(u8"巻き数", &node.spiralTurns, 0.01f);
+                ImGui::DragFloat(u8"高さ", &node.spiralHeight, 0.01f);
+                ImGui::DragFloat(u8"下部の半径", &node.spiralLowerRadius, 0.01f);
+                ImGui::DragFloat(u8"上部の半径", &node.spiralUpperRadius, 0.01f);
+                ImGui::DragFloat(u8"下部の幅", &node.spiralLowerWidth, 0.01f);
+                ImGui::DragFloat(u8"上部の幅", &node.spiralUpperWidth, 0.01f);
+                ImGui::DragFloat(u8"倒れ具合", &node.spiralTilt, 0.01f, -1.0, 1.0f);
+                ImGui::DragFloat(u8"両端の絞り具合", &node.spiralAperture, 0.01f , 0.0f, 1.0f);
             }
             else if (node.type == RenderType::Light)
             {
@@ -805,6 +893,17 @@ void EffectEditor::DrawNodeList()
         }
     }
     ImGui::Separator();
+
+    if (ImGui::Button(u8"ノード複製"))
+    {
+        NodeConfig copy = currentConfig.nodes[selectedNodeIndex];  // 先に値でコピー
+        copy.id = currentConfig.GenerateNodeId();                  // 新しい id
+        copy.name = copy.name + " (copy)";                         // 名前で見分けられるように
+
+        // parentId はそのまま → 元と同じ親の下に並ぶ
+        currentConfig.nodes.push_back(copy);
+        selectedNodeIndex = static_cast<int>(currentConfig.nodes.size() - 1); // 複製した方を選択
+    }
 
     // ノード一覧（親なしのノードから順に、子をツリーで描く）
     for (int i = 0; i < static_cast<int>(currentConfig.nodes.size()); ++i)

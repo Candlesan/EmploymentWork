@@ -11,6 +11,7 @@ enum class EffectNodeType
 	Mesh,
 	Trail,
 	Light,
+	Spiral,
 };
 
 // ブレンドモードの定義
@@ -23,12 +24,13 @@ enum class BlendMode
 // 描画方式
 enum class RenderType
 {
+	None = 3,		// 無し
 	Particle = 0,	// 2Dビルボード
 	Mesh = 1,		// 3DメッシュVFX
 	Trail = 2,		// 軌跡
 	Ring = 4,		// リング
+	Spiral = 6,		// 螺旋
 	Light = 5,		// ライト
-	None = 3,		// 無し
 };
 
 // Lerpの速度
@@ -184,6 +186,17 @@ struct NodeConfig
 	float widthMiddle = 1.0f;											// 中央
 	float widthEnd = 0.0f;												// 末端
 	float trailLength = 0.3f;											// 帯の長さ(秒)
+
+	// [Spiral用]
+	int   spiralDivision = 64;											// 分割数（長さ方向）
+	float spiralTurns = 1.5f;											// 巻き数
+	float spiralHeight = 2.0f;											// 高さ
+	float spiralLowerRadius = 0.5f;										// 下部の半径
+	float spiralUpperRadius = 1.2f;										// 上部の半径
+	float spiralLowerWidth = 0.2f;										// 下部の幅
+	float spiralUpperWidth = 0.6f;										// 上部の幅
+	float spiralTilt = 0.35f;											// 倒れ具合（0 = 縦向きの壁、1 = 外へ水平）
+	float spiralAperture = 0.4f;										// 両端の絞り具合（0 = 絞らない）
 
 	// [Ring用]
 	int ringDivision = 32;												// 分割数(何角形で円をつくるか)

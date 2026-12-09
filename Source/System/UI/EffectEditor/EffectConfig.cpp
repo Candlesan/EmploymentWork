@@ -145,6 +145,7 @@ void EffectConfig::Save(const std::string& filePath)
         n["billboardType"] = node.billboardType;
         n["stretchScale"] = node.stretchScale;
 
+        //[ParticleTrail]
         n["trailEnable"] = node.trailEnable;
         n["trailAlign"] = node.trailAlign;
         n["trailPoints"] = node.trailPoints;
@@ -177,6 +178,17 @@ void EffectConfig::Save(const std::string& filePath)
         n["ringInnerColor"] = { node.ringInnerColor.x, node.ringInnerColor.y, node.ringInnerColor.z, node.ringInnerColor.w };
         n["ringCenterColor"] = { node.ringCenterColor.x, node.ringCenterColor.y, node.ringCenterColor.z, node.ringCenterColor.w };
         n["ringOuterColor"] = { node.ringOuterColor.x, node.ringOuterColor.y, node.ringOuterColor.z, node.ringOuterColor.w };
+
+        // [Spiral用]
+        n["spiralDivision"] = node.spiralDivision;
+        n["spiralTurns"] = node.spiralTurns;
+        n["spiralHeight"] = node.spiralHeight;
+        n["spiralLowerRadius"] = node.spiralLowerRadius;
+        n["spiralUpperRadius"] = node.spiralUpperRadius;
+        n["spiralLowerWidth"] = node.spiralLowerWidth;
+        n["spiralUpperWidth"] = node.spiralUpperWidth;
+        n["spiralTilt"] = node.spiralTilt;
+        n["spiralAperture"] = node.spiralAperture;
 
         // ディゾルブ
         n["dissolveMode"] = node.dissolveMode;
@@ -359,6 +371,17 @@ void EffectConfig::Load(const std::string& filePath)
                 if (nodeJson.find("ringOuterColor") != nodeJson.end()) node.ringOuterColor = { nodeJson["ringOuterColor"][0], nodeJson["ringOuterColor"][1], nodeJson["ringOuterColor"][2], nodeJson["ringOuterColor"][3] };
                 if (nodeJson.find("ringCenterColor") != nodeJson.end()) node.ringCenterColor = { nodeJson["ringCenterColor"][0], nodeJson["ringCenterColor"][1], nodeJson["ringCenterColor"][2], nodeJson["ringCenterColor"][3] };
                 if (nodeJson.find("ringInnerColor") != nodeJson.end()) node.ringInnerColor = { nodeJson["ringInnerColor"][0], nodeJson["ringInnerColor"][1], nodeJson["ringInnerColor"][2], nodeJson["ringInnerColor"][3] };
+
+                // [Spiral用]
+                node.spiralDivision = nodeJson.value("spiralDivision", 64);
+                node.spiralTurns = nodeJson.value("spiralTurns", 1.5f);
+                node.spiralHeight = nodeJson.value("spiralHeight", 2.0f);
+                node.spiralLowerRadius = nodeJson.value("spiralLowerRadius", 0.5f);
+                node.spiralUpperRadius = nodeJson.value("spiralUpperRadius", 1.2f);
+                node.spiralLowerWidth = nodeJson.value("spiralLowerWidth", 0.2f);
+                node.spiralUpperWidth = nodeJson.value("spiralUpperWidth", 0.6f);
+                node.spiralTilt = nodeJson.value("spiralTilt", 0.35f);
+                node.spiralAperture = nodeJson.value("spiralAperture", 0.4f);
 
                 // [ディゾルブ用]
                 node.dissolveMode = nodeJson.value("dissolveMode", 0);

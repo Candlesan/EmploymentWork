@@ -77,6 +77,14 @@ void CustomEffect::Initialize(ID3D11Device* device, const EffectConfig& config)
             if (!nodeConfig.noisePath.empty())
                 rNode.noiseShaderResourceView = TextureResourceManager::Instance().GetOrLoad(device, nodeConfig.noisePath);
         }
+        else if (nodeConfig.type == RenderType::Spiral)
+        {
+            rNode.spiralMesh = CreateSpiralMesh(device, nodeConfig);
+            if (!nodeConfig.texturePath.empty())
+                rNode.shaderResourceView = TextureResourceManager::Instance().GetOrLoad(device, nodeConfig.texturePath);
+            if (!nodeConfig.noisePath.empty())
+                rNode.noiseShaderResourceView = TextureResourceManager::Instance().GetOrLoad(device, nodeConfig.noisePath);
+        }
     }
 
     // 親のidを配列の番号に変換しておく
@@ -134,6 +142,7 @@ bool CustomEffect::ApplyConfig(const EffectConfig& newConfig)
             newNode.texturePath != oldNode.texturePath ||
             newNode.noisePath != oldNode.noisePath ||
             newNode.parentId != oldNode.parentId ||
+
             newNode.ringDivision != oldNode.ringDivision ||
             newNode.ringInner.x != oldNode.ringInner.x ||
             newNode.ringInner.y != oldNode.ringInner.y ||
@@ -153,7 +162,17 @@ bool CustomEffect::ApplyConfig(const EffectConfig& newConfig)
             newNode.ringOuterColor.x != oldNode.ringOuterColor.x ||
             newNode.ringOuterColor.y != oldNode.ringOuterColor.y ||
             newNode.ringOuterColor.z != oldNode.ringOuterColor.z ||
-            newNode.ringOuterColor.w != oldNode.ringOuterColor.w 
+            newNode.ringOuterColor.w != oldNode.ringOuterColor.w ||
+
+            newNode.spiralDivision != oldNode.spiralDivision||
+            newNode.spiralTurns != oldNode.spiralTurns ||
+            newNode.spiralHeight != oldNode.spiralHeight ||
+            newNode.spiralLowerRadius != oldNode.spiralLowerRadius ||
+            newNode.spiralUpperRadius != oldNode.spiralUpperRadius ||
+            newNode.spiralLowerWidth != oldNode.spiralLowerWidth ||
+            newNode.spiralUpperWidth != oldNode.spiralUpperWidth ||
+            newNode.spiralTilt != oldNode.spiralTilt ||
+            newNode.spiralAperture != oldNode.spiralAperture
             )
         {
             return false;
@@ -452,7 +471,8 @@ void CustomEffect::RenderMeshVFX(meshVFX* shader, RenderContext& rc)
         // メッシュとリング以外はここでは描かない
         const bool isMesh = (rNode.config.type == RenderType::Mesh && rNode.meshModel);
         const bool isRing = (rNode.config.type == RenderType::Ring && rNode.ringMesh);
-        if (!isMesh && !isRing) continue;
+        const bool isSpiral = (rNode.config.type == RenderType::Spiral && rNode.spiralMesh);
+        if (!isMesh && !isRing && !isSpiral) continue;
 
         if (!rNode.config.visible || rNode.finished || !rNode.started) continue;
 
@@ -469,7 +489,7 @@ void CustomEffect::RenderMeshVFX(meshVFX* shader, RenderContext& rc)
         shader->SetDistortionPower(rNode.config.distortionPower);
         shader->SetColor(ComputeNodeColor(rNode));  // ← このノードの色を渡す
         shader->SetUvOffset(rNode.currentUvOffset); // ← UV スクロールを渡す
-        shader->SetUseVertexColor(isRing);          // リングのときだけ頂点カラーを使う
+        shader->SetUseVertexColor(isRing || isSpiral);          // リングのときだけ頂点カラーを使う
 
         if (isMesh)
         {
@@ -478,9 +498,13 @@ void CustomEffect::RenderMeshVFX(meshVFX* shader, RenderContext& rc)
                 DrawVFXMesh(dc, shader, rc, rNode, mesh);
             }
         }
-        else
+        else if(isRing)
         {
             DrawVFXMesh(dc, shader, rc, rNode, *rNode.ringMesh);
+        }
+        else if (isSpiral)
+        {
+            DrawVFXMesh(dc, shader, rc, rNode, *rNode.spiralMesh);
         }
     }
 }
@@ -597,7 +621,8 @@ void CustomEffect::BeginNodeCycle(RuntimeNode& node, bool isFirstCycle)
 
     const bool usesColor = (node.config.type == RenderType::Mesh ||
         node.config.type == RenderType::Trail ||
-        node.config.type == RenderType::Ring);
+        node.config.type == RenderType::Ring ||
+        node.config.type == RenderType::Spiral);
 
     if (usesColor && node.config.colorMode == ColorMode::Random)
     {
@@ -642,7 +667,7 @@ DirectX::XMMATRIX CustomEffect::ComputeLocalMatrix(const RuntimeNode& node) cons
 
     // 大きさ
     DirectX::XMFLOAT3 s = { 1, 1, 1 };
-    if (c.type == RenderType::Mesh || c.type == RenderType::Ring)
+    if (c.type == RenderType::Mesh || c.type == RenderType::Ring || c.type == RenderType::Spiral)
     {
         switch (node.config.scaleMode)
         {
@@ -749,6 +774,104 @@ std::shared_ptr<Model::Mesh> CustomEffect::CreateRingMesh(ID3D11Device* device, 
 
         Model::Vertex inner;
         inner.position = { cs * c.ringInner.x, c.ringInner.y, sn * c.ringInner.x };
+        inner.texcoord = { u, 1.0f };
+        inner.tangent = c.ringInnerColor;
+        mesh->vertices.push_back(inner);
+    }
+
+    // インデックス：1区画を三角形2枚で埋める（裏からも見えるように両面つくる）
+    for (int i = 0; i < division; ++i)
+    {
+        uint32_t a = i * 3, b = (i + 1) * 3;   // 各角度の先頭（外輪）の番号
+        for (int band = 0; band < 2; ++band)
+        {
+            uint32_t p0 = a + band, p1 = b + band;        // 外側の辺
+            uint32_t q0 = a + band + 1, q1 = b + band + 1; // 内側の辺
+            mesh->indices.insert(mesh->indices.end(), { p0, p1, q0,  q0, p1, q1 }); // 表
+            mesh->indices.insert(mesh->indices.end(), { p0, q0, p1,  q0, q1, p1 }); // 裏
+        }
+    }
+
+    // 頂点バッファ
+    D3D11_BUFFER_DESC vbDesc = {};
+    vbDesc.ByteWidth = static_cast<UINT>(sizeof(Model::Vertex) * mesh->vertices.size());
+    vbDesc.Usage = D3D11_USAGE_IMMUTABLE;
+    vbDesc.BindFlags = D3D11_BIND_VERTEX_BUFFER;
+    D3D11_SUBRESOURCE_DATA vbData = { mesh->vertices.data() };
+    device->CreateBuffer(&vbDesc, &vbData, mesh->vertexBuffer.GetAddressOf());
+
+    // インデックスバッファ
+    D3D11_BUFFER_DESC ibDesc = {};
+    ibDesc.ByteWidth = static_cast<UINT>(sizeof(uint32_t) * mesh->indices.size());
+    ibDesc.Usage = D3D11_USAGE_IMMUTABLE;
+    ibDesc.BindFlags = D3D11_BIND_INDEX_BUFFER;
+    D3D11_SUBRESOURCE_DATA ibData = { mesh->indices.data() };
+    device->CreateBuffer(&ibDesc, &ibData, mesh->indexBuffer.GetAddressOf());
+
+    return mesh;
+}
+
+// 螺旋の形をメッシュとして作る
+std::shared_ptr<Model::Mesh> CustomEffect::CreateSpiralMesh(ID3D11Device* device, const NodeConfig& c)
+{
+    auto mesh = std::make_shared<Model::Mesh>();
+
+    int division = (std::max)(3, c.spiralDivision);
+
+    for (int i = 0; i <= division; ++i)
+    {
+        float u = (static_cast<float>(i) / division);     
+        float angle = c.spiralTurns * DirectX::XM_2PI * u; 
+        float cs = cosf(angle);
+        float sn = sinf(angle);
+
+        float y = c.spiralHeight * u; // 点を撃つごとに高さを上げる
+        float radius = c.spiralLowerRadius + (c.spiralUpperRadius - c.spiralLowerRadius) * u;
+        float width = c.spiralLowerWidth + (c.spiralUpperWidth - c.spiralLowerWidth) * u;
+
+        // 倒れ具合を計算する
+        DirectX::XMVECTOR Up = DirectX::XMVectorSet(0, 1, 0, 0);
+        DirectX::XMVECTOR Out = DirectX::XMVectorSet(cs, 0, sn, 0);
+        DirectX::XMVECTOR Side = DirectX::XMVector3Normalize(DirectX::XMVectorLerp(Up, Out, c.spiralTilt)); // 長さを１に戻す
+
+        DirectX::XMFLOAT3 side;
+        DirectX::XMStoreFloat3(&side, Side);
+
+        DirectX::XMFLOAT3 center = { cs * radius, y, sn * radius };
+
+        // 両端を絞る
+        float shrink = sinf(DirectX::XM_PI * u);
+        width *= 1.0f + (shrink - 1.0f) * c.spiralAperture;
+
+        // 内側と外側を作る
+        DirectX::XMFLOAT3 spiralOuter = {
+            center.x + side.x * width / 2,
+            center.y + side.y * width / 2,
+            center.z + side.z * width / 2,
+        };
+        DirectX::XMFLOAT3 spiralInner = {
+            center.x - side.x * width / 2,
+            center.y - side.y * width / 2,
+            center.z - side.z * width / 2,
+        };
+
+        // 上端
+        Model::Vertex outer;
+        outer.position = spiralOuter;
+        outer.texcoord = { u, 0.0f };
+        outer.tangent = c.ringOuterColor;
+        mesh->vertices.push_back(outer);
+
+        // 中心
+        Model::Vertex mid;
+        mid.position = center;
+        mid.texcoord = { u, 0.5f };
+        mid.tangent = c.ringCenterColor;
+        mesh->vertices.push_back(mid);
+
+        // 下端
+        Model::Vertex inner;
+        inner.position = spiralInner;
         inner.texcoord = { u, 1.0f };
         inner.tangent = c.ringInnerColor;
         mesh->vertices.push_back(inner);

@@ -50,6 +50,7 @@ private:
 		bool finished = false;	// このノードはもう終わったか
 		bool trailNeedsReset = false;
 		std::shared_ptr<Model::Mesh> ringMesh;
+		std::shared_ptr<Model::Mesh> spiralMesh;
 	};
 
 public:
@@ -104,6 +105,9 @@ private:
 
 	// リングの形をメッシュとして作る
 	static std::shared_ptr<Model::Mesh> CreateRingMesh(ID3D11Device* device, const NodeConfig& c);
+
+	// 螺旋の形をメッシュとして作る
+	static std::shared_ptr<Model::Mesh> CreateSpiralMesh(ID3D11Device* device, const NodeConfig& c);
 
 	// メッシュ1つ分を描く（モデルの各メッシュ・リングで共通）
 	void DrawVFXMesh(ID3D11DeviceContext* dc, meshVFX* shader, RenderContext& rc,
