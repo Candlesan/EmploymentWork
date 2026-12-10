@@ -6,6 +6,7 @@ struct VS_OUT
     float4 position : SV_POSITION;
     float4 color    : COLOR;
     float2 texcoord : TEXCOORD;
+    float facing : TEXCOORD1;
 };
 
 // 定数バッファ
@@ -19,4 +20,6 @@ cbuffer MeshVfxBuffer : register(b0)
     float useVertexColor;                   // 1 = tangent を頂点カラーとして使う（リング用）
     float screenDistortionPower;
     float padding;  
+    float3 localCameraPosition;
+    float padding2;
 }

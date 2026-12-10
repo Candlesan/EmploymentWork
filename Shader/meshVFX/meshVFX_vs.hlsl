@@ -12,6 +12,10 @@ VS_OUT main(
     vout.color = vfxColor;
     vout.texcoord = texcoord;
     
+    float len = length(normal);
+    float3 viewDir = localCameraPosition - position.xyz; // ローカル座標同士を引く
+    vout.facing = (len > 0.00001f) ? abs(dot(normalize(normal), normalize(viewDir))) : 1.0f; // 法線が無いときは１を返す
+    
     // リングのときだけ tangent を頂点カラーとして掛ける（モデルは 1,1,1,1 のまま）
     float4 vertexColor = lerp(float4(1, 1, 1, 1), tangent, useVertexColor);
     vout.color = vfxColor * vertexColor;

@@ -94,6 +94,9 @@ void meshVFX::Update(const RenderContext& rc, const Model::Mesh& mesh)
 	DirectX::XMMATRIX P = DirectX::XMLoadFloat4x4(&rc.camera->GetProjection());
 	DirectX::XMMATRIX WVP = W * V * P;
 
+	DirectX::XMMATRIX invW = DirectX::XMMatrixInverse(nullptr, W);
+	DirectX::XMVECTOR camWolrd = DirectX::XMLoadFloat3(&rc.camera->GetEye());
+
 	meshVFXCB meshVFX{};
 	DirectX::XMStoreFloat4x4(&meshVFX.worldViewProjection, WVP);
 	meshVFX.vfxColor = vfxColor;
@@ -102,6 +105,7 @@ void meshVFX::Update(const RenderContext& rc, const Model::Mesh& mesh)
 	meshVFX.noiseUvOffset = noiseUvOffset;
 	meshVFX.distortionPower = distortionPower;
 	meshVFX.screenDistortionPower = screenDistortionPower;
+	DirectX::XMStoreFloat3(&meshVFX.cameraPosition, DirectX::XMVector3TransformCoord(camWolrd, invW));
 	dc->UpdateSubresource(meshVFXConstantBuffer.Get(), 0, nullptr, &meshVFX, 0, 0);
 
 	ID3D11ShaderResourceView* srvs[] = {

@@ -11,6 +11,10 @@ float4 main(VS_OUT pin) : SV_TARGET
     
     float mask = spriteTexture.Sample(spriteSampler, pin.texcoord + uvOffset).a;
     mask *= pin.color.a;
+    
+    float edge = sin(pin.texcoord.y * 3.14159); // VÇÃí[Ç≈ 0 ê^ÇÒíÜÇ≈1
+    float fade = pin.facing * edge;
+    mask *= fade;
 	
     return float4(dir * screenDistortionPower, 0, mask);
 }

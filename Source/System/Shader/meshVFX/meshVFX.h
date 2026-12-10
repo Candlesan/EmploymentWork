@@ -59,6 +59,8 @@ private:
 		float				useVertexColor;  
 		float				screenDistortionPower;
 		float				padding;      
+		DirectX::XMFLOAT3   cameraPosition;		 // ƒJƒƒ‰‚ÌˆÊ’u
+		float				padding2;
 	};
 
 	Microsoft::WRL::ComPtr<ID3D11VertexShader>		vertexShader;
