@@ -79,6 +79,7 @@ public:
 	// エフェクト描画
 	void Render(RenderContext& rc);
 	void RenderMeshVFX(meshVFX* shader, RenderContext& rc);
+	void RenderDistortion(meshVFX* shader, RenderContext& rc);
 
 	// エフェクト終了関数
 	bool IsFinished();

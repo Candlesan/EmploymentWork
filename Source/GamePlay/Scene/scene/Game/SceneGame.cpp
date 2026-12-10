@@ -538,6 +538,11 @@ void SceneGame::Render()
 		CustomEffectManager::Instance().Render(rc);
 		CustomEffectManager::Instance().RenderMeshVFX(modelRenderer);
 
+		// 歪み
+		sceneRender.RenderDistortion(rc, [&]() {
+			effectEditor->RenderDistortion(modelRenderer);
+			CustomEffectManager::Instance().RenderDistortion(modelRenderer);
+		});
 
 		// シェイプ描画
 		if (showDebugPrimitive)

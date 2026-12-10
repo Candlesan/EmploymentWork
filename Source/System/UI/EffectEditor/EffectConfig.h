@@ -24,13 +24,13 @@ enum class BlendMode
 // 描画方式
 enum class RenderType
 {
-	None = 3,		// 無し
 	Particle = 0,	// 2Dビルボード
 	Mesh = 1,		// 3DメッシュVFX
 	Trail = 2,		// 軌跡
+	None = 3,		// 無し
 	Ring = 4,		// リング
-	Spiral = 6,		// 螺旋
 	Light = 5,		// ライト
+	Spiral = 6,		// 螺旋
 };
 
 // Lerpの速度
@@ -153,41 +153,41 @@ struct NodeConfig
 	float burstSpeedMax = 1.0f;											// 最大初速度
 
 	// --- 描画タイプごとの固有パラメータ ---
-	// [Particle用]
+	// [Particle]
 	std::string texturePath = "";										// 使うpng画像
 	int splitCount[2] = { 1, 1 };										// 画像の分割数（X, Y。デフォルトは4x4）
 	int spriteType = 0;													// コマ番号
 	int billboardType = 1;												// 0:なし 1:ビルボード 2:速度方向に伸ばす
 	float stretchScale = 0.1f;											// 速度方向に伸ばす量
 
-	// [Particle用]軌跡
+	// [ParticleTrail]
 	bool trailEnable = false;											// トレイルを使うか
 	int trailAlign = 0;													// 0:カメラを向く 1:床に寝かせる
 	int trailPoints = 24;												// 軌跡の点の数（2〜64）。長さ ≒ 点の数 × 記録間隔
 	float trailWidth = 0.3f;											// トレイルの幅
 	float trailInterval = 0.02f;										// 点の配置間隔
 
-	// [Particle用]
+	// [Forcefield]
 	DirectX::XMFLOAT3 vortexAxis = { 0.0f, 1.0f, 0.0f };				// 渦の軸
 	float vortexStrength = 0.0f;										// 渦の強さ（負で逆回り）
 	float attractStrength = 0.0f;										// 引力（負で反発）
 	float noiseStrength = 0.0f;											// ノイズの強さ
 	float noiseFrequency = 1.0f;
 
-	// [Mesh用]
+	// [Mesh]
 	std::string meshPath = "";											// モデルパス
 	std::string noisePath = "";											// ノイズテクスチャパス
 	float distortionPower = 0.0f;										// 歪みの強さ
 	int particleFollowMode = 0;											// 0:生成時のみ（その場に出現）1:常に親に追従
 
-	// [Trail用]
+	// [Trail]
 	float width = 1.0f;													
 	float widthStart = 1.0f;											// 先端
 	float widthMiddle = 1.0f;											// 中央
 	float widthEnd = 0.0f;												// 末端
 	float trailLength = 0.3f;											// 帯の長さ(秒)
 
-	// [Spiral用]
+	// [Spiral]
 	int   spiralDivision = 64;											// 分割数（長さ方向）
 	float spiralTurns = 1.5f;											// 巻き数
 	float spiralHeight = 2.0f;											// 高さ
@@ -198,7 +198,7 @@ struct NodeConfig
 	float spiralTilt = 0.35f;											// 倒れ具合（0 = 縦向きの壁、1 = 外へ水平）
 	float spiralAperture = 0.4f;										// 両端の絞り具合（0 = 絞らない）
 
-	// [Ring用]
+	// [Ring]
 	int ringDivision = 32;												// 分割数(何角形で円をつくるか)
 	DirectX::XMFLOAT2 ringOuter = { 1.0f, 0.0f };						// 外輪 (X = 半径, Y = 高さ)
 	DirectX::XMFLOAT2 ringInner = { 0.5f, 0.0f };						// 内輪 (X = 半径, Y = 高さ)
@@ -209,13 +209,17 @@ struct NodeConfig
 	DirectX::XMFLOAT4 ringCenterColor = { 1, 1, 1, 1 };
 	DirectX::XMFLOAT4 ringInnerColor = { 1, 1, 1, 1 };
 
-	// [Light用]
+	// [Light]
 	float lightIntensity = 1.0f;										// 光の強さ
 	float lightRange = 1.0f;											// 光の影響範囲
 
-	// ディゾルブ
-	int dissolveMode = 0; // 0:無し 1:ディゾルブ 2:トゥーン調ディゾルブ
-	float dissolveSoftness = 0.05f; // 輪郭の暈し幅（０でパきっとした感じ、おおきい程リアル）
+	// [Dissolve]
+	int dissolveMode = 0;												// 0:無し 1:ディゾルブ 2:トゥーン調ディゾルブ
+	float dissolveSoftness = 0.05f;										// 輪郭の暈し幅（０でパきっとした感じ、おおきい程リアル）
+
+	// [Distortion]
+	bool isDistortion = false;											// 歪みを使うか
+	float screenDistortionPower = 0.0f;									// 歪みの強さ
 };
 
 // 1つのVFXアセット

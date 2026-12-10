@@ -23,6 +23,9 @@ public:
 	void RenderStageShadow(const DirectX::XMFLOAT3& volumeMin,
 						   const DirectX::XMFLOAT3& volumeMax,
 		                   const std::function<void(const RenderContext&)>& drawCasters);
+
+	void RenderDistortion(const RenderContext& rc, const std::function<void()>& drawFunc);
+
 	void DrawGUI();
 
 	void OnResize(float w, float h);

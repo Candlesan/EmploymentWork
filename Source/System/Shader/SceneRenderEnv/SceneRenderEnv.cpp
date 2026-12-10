@@ -48,6 +48,9 @@ void SceneRenderEnv::Initialize()
 	framebuffers[0] = std::make_unique<framebuffer>(device, screenWidth, screenHeight, true);
 	bit_block_transfer = std::make_unique<fullscreen_quad>(device);
 
+	// 歪み用
+	framebuffers[1] = std::make_unique<framebuffer>(device, screenWidth, screenHeight, false); // シーンの深度で比較するため自身の深度はいらない
+
 	// ブルーム関連
 	bloomer = std::make_unique<bloom>(device, screenWidth, screenHeight);
 	GpuResourceUtils::LoadPixelShader(device, "Data/Shader/final_pass_ps.cso", pixel_shaders[0].ReleaseAndGetAddressOf());
@@ -72,7 +75,7 @@ void SceneRenderEnv::Initialize()
 		"Star", { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { 1.0f, 1.0f, 1.0f });
 }
 
-// 描画
+// 空を描画
 void SceneRenderEnv::SkyRender(const RenderContext& rc)
 {
 	skyMap->Draw(rc); // スカイマップ描画
@@ -161,6 +164,32 @@ void SceneRenderEnv::RenderStageShadow(
 
 	//変更したカメラの情報を元に戻す
 	camera.ResetCamera();
+}
+
+// 歪み処理
+void SceneRenderEnv::RenderDistortion(const RenderContext& rc, const std::function<void()>& drawFunc)
+{
+	ID3D11DeviceContext* dc = rc.deviceContext;
+
+	float zero[4] = { 0, 0, 0, 0 }; // 黒色で塗りつぶす
+	dc->ClearRenderTargetView(framebuffers[1]->render_target_view.Get(), zero); // 前回の内容を消す
+
+	// レンダーターゲットをセットする
+	dc->OMSetRenderTargets(1,
+		framebuffers[1]->render_target_view.GetAddressOf(),
+		framebuffers[0]->depth_stencil_view.Get()); // シーンの深度を使う
+
+	// 深度情報をセットする
+	dc->OMSetDepthStencilState(
+		rc.renderState->GetDepthStencilState(DepthState::TestOnly), 0); // 歪みが重なった時に後が消えないようにテストだけ
+	
+	// 歪み描画
+	drawFunc();
+
+	// シーンのレンダーターゲットに戻す
+	dc->OMSetRenderTargets(1,
+		framebuffers[0]->render_target_view.GetAddressOf(),
+		framebuffers[0]->depth_stencil_view.Get()); // シーンの深度を使う
 }
 
 // GUI描画
@@ -314,6 +343,7 @@ void SceneRenderEnv::OnResize(float w, float h)
 	ID3D11Device* device = Graphics::Instance().GetDevice();
 
 	framebuffers[0] = std::make_unique<framebuffer>(device, w, h, true);
+	framebuffers[1] = std::make_unique<framebuffer>(device, w, h, false);
 
 	// ブルームを新しいサイズで丸ごと生成し直す
 	bloomer = std::make_unique<bloom>(device, w, h);
@@ -340,7 +370,7 @@ void SceneRenderEnv::EndScene(const RenderContext& rc)
 	bloomer->make(dc, framebuffers[0]->shader_resource_views[0].Get(), rc.renderState);
 }
 
-// 2枚のテクスチャを送る
+// テクスチャを送る
 void SceneRenderEnv::Present(const RenderContext& rc)
 {
 	ID3D11DeviceContext* dc = rc.deviceContext;
@@ -348,8 +378,9 @@ void SceneRenderEnv::Present(const RenderContext& rc)
 	// ブルーム設定
 	ID3D11ShaderResourceView* shader_resource_views[] =
 	{
-		framebuffers[0]->shader_resource_views[0].Get(),
-		bloomer->shader_resource_view(),
+		framebuffers[0]->shader_resource_views[0].Get(), // シーン
+		bloomer->shader_resource_view(),				 // ブルーム
+		framebuffers[1]->shader_resource_views[0].Get(), // 歪み
 	};
 
 	Graphics::Instance().SetRenderTargets();
@@ -358,7 +389,10 @@ void SceneRenderEnv::Present(const RenderContext& rc)
 	dc->OMSetDepthStencilState(rc.renderState->GetDepthStencilState(DepthState::TestAndWrite), 0);
 
 	bloomer->set_constant_buffer(dc);
-	bit_block_transfer->blit(dc, shader_resource_views, 0, 2, pixel_shaders[0].Get());
+	bit_block_transfer->blit(dc, shader_resource_views, 0, 3, pixel_shaders[0].Get());
+
+	ID3D11ShaderResourceView* nullSRVs[] = { nullptr, nullptr, nullptr };
+	dc->PSSetShaderResources(0, 3, nullSRVs);
 }
 
 // 描画情報を設定

@@ -468,6 +468,8 @@ void CustomEffect::RenderMeshVFX(meshVFX* shader, RenderContext& rc)
 
     for (auto& rNode : runTimeNodes)
     {
+        if (rNode.config.isDistortion) continue;
+
         // メッシュとリング以外はここでは描かない
         const bool isMesh = (rNode.config.type == RenderType::Mesh && rNode.meshModel);
         const bool isRing = (rNode.config.type == RenderType::Ring && rNode.ringMesh);
@@ -499,6 +501,58 @@ void CustomEffect::RenderMeshVFX(meshVFX* shader, RenderContext& rc)
             }
         }
         else if(isRing)
+        {
+            DrawVFXMesh(dc, shader, rc, rNode, *rNode.ringMesh);
+        }
+        else if (isSpiral)
+        {
+            DrawVFXMesh(dc, shader, rc, rNode, *rNode.spiralMesh);
+        }
+    }
+}
+
+// 歪み描画
+void CustomEffect::RenderDistortion(meshVFX* shader, RenderContext& rc)
+{
+    if (!isPlaying) return;
+    if (!shader) return;
+
+    ID3D11DeviceContext* dc = rc.deviceContext;
+
+    for (auto& rNode : runTimeNodes)
+    {
+        // メッシュとリング以外はここでは描かない
+        const bool isMesh = (rNode.config.type == RenderType::Mesh && rNode.meshModel);
+        const bool isRing = (rNode.config.type == RenderType::Ring && rNode.ringMesh);
+        const bool isSpiral = (rNode.config.type == RenderType::Spiral && rNode.spiralMesh);
+        if (!isMesh && !isRing && !isSpiral) continue;
+
+        if (!rNode.config.visible || rNode.finished || !rNode.started) continue;
+
+        if (!rNode.config.isDistortion) continue;
+
+        float activeTime = rNode.localTime;
+
+        DirectX::XMFLOAT2 noiseUvOffset = {
+            rNode.config.noiseUvOffset.x * activeTime,
+            rNode.config.noiseUvOffset.y * activeTime
+        };
+
+        shader->SetNoiseUvOffset(noiseUvOffset);
+        shader->SetCurrentTextures(rNode.shaderResourceView.Get(), rNode.noiseShaderResourceView.Get());
+        shader->SetColor(ComputeNodeColor(rNode));  // ← このノードの色を渡す
+        shader->SetUvOffset(rNode.currentUvOffset); // ← UV スクロールを渡す
+        shader->SetUseVertexColor(isRing || isSpiral);          // リングのときだけ頂点カラーを使う
+        shader->SetScreenDistortionPower(rNode.config.screenDistortionPower);
+
+        if (isMesh)
+        {
+            for (const auto& mesh : rNode.meshModel->GetMeshes())
+            {
+                DrawVFXMesh(dc, shader, rc, rNode, mesh);
+            }
+        }
+        else if (isRing)
         {
             DrawVFXMesh(dc, shader, rc, rNode, *rNode.ringMesh);
         }

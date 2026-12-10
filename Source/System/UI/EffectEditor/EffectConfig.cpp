@@ -137,7 +137,8 @@ void EffectConfig::Save(const std::string& filePath)
         n["drag"] = node.drag;
 
         // 固有パラメータ郡
-        // [Particle用]
+      
+        // [Particle]
         n["texturePath"] = node.texturePath;
         n["splitCount"] = { node.splitCount[0], node.splitCount[1] };
         n["spriteType"] = node.spriteType;
@@ -157,19 +158,19 @@ void EffectConfig::Save(const std::string& filePath)
         n["noiseStrength"] = node.noiseStrength;
         n["noiseFrequency"] = node.noiseFrequency;
 
-        // [Mesh用]
+        // [Mesh]
         n["meshPath"] = node.meshPath;
         n["noisePath"] = node.noisePath;
         n["distortionPower"] = node.distortionPower;
 
-        // [Trail用]
+        // [Trail]
         n["width"] = node.width;
         n["widthStart"] = node.widthStart;
         n["widthMiddle"] = node.widthMiddle;
         n["widthEnd"] = node.widthEnd;
         n["trailLength"] = node.trailLength;
 
-        // [Ring用]
+        // [Ring]
         n["ringDivision"] = node.ringDivision;
         n["ringOuter"] = { node.ringOuter.x, node.ringOuter.x };
         n["ringInner"] = { node.ringInner.x, node.ringInner.y };
@@ -179,7 +180,7 @@ void EffectConfig::Save(const std::string& filePath)
         n["ringCenterColor"] = { node.ringCenterColor.x, node.ringCenterColor.y, node.ringCenterColor.z, node.ringCenterColor.w };
         n["ringOuterColor"] = { node.ringOuterColor.x, node.ringOuterColor.y, node.ringOuterColor.z, node.ringOuterColor.w };
 
-        // [Spiral用]
+        // [Spiral]
         n["spiralDivision"] = node.spiralDivision;
         n["spiralTurns"] = node.spiralTurns;
         n["spiralHeight"] = node.spiralHeight;
@@ -190,13 +191,17 @@ void EffectConfig::Save(const std::string& filePath)
         n["spiralTilt"] = node.spiralTilt;
         n["spiralAperture"] = node.spiralAperture;
 
-        // ディゾルブ
+        // [Dissolve]
         n["dissolveMode"] = node.dissolveMode;
         n["dissolveSoftness"] = node.dissolveSoftness;
 
-        // ライト
+        // [Light]
         n["lightIntensity"] = node.lightIntensity;
         n["lightRange"] = node.lightRange;
+
+        // [Distortion]
+        n["isDistortion"] = node.isDistortion;
+        n["screenDistortionPower"] = node.screenDistortionPower;
 
         j["nodes"].push_back(n);
     }
@@ -222,7 +227,7 @@ void EffectConfig::Load(const std::string& filePath)
         file >> j;
         effectName = j.value("effectName", "NewEffect");
 
-        // 既存のノードを一度全部消してリセット！
+        // 既存のノードを一度全部消してリセット
         nodes.clear();
 
         // nodes 配列が存在する場合、全ノードを読み込む
@@ -233,7 +238,6 @@ void EffectConfig::Load(const std::string& filePath)
                 NodeConfig node;
 
                 // ノード基本情報
-
                 node.id = nodeJson.value("id", 0);
                 node.parentId = nodeJson.value("parentId", -1);
 
@@ -332,7 +336,7 @@ void EffectConfig::Load(const std::string& filePath)
                 node.drag = nodeJson.value("drag", 0.0f);
 
 
-                // [Particle用]
+                // [Particle]
                 node.particleFollowMode = nodeJson.value("particleFollowMode", 0);
                 if (nodeJson.find("billboardType") != nodeJson.end())
                     node.billboardType = nodeJson["billboardType"];
@@ -340,30 +344,33 @@ void EffectConfig::Load(const std::string& filePath)
                     node.billboardType = nodeJson.value("isBillboard", true) ? 1 : 0;
                 node.stretchScale = nodeJson.value("stretchScale", 0.1f);
 
+                // [ParticleTrail]
                 node.trailEnable = nodeJson.value("trailEnable", false);
                 node.trailAlign = nodeJson.value("trailAlign", 0);
                 node.trailPoints = nodeJson.value("trailPoints", 24);
                 node.trailWidth = nodeJson.value("trailWidth", 0.3f);
                 node.trailInterval = nodeJson.value("trailInterval", 0.02f);
+
+                // [Forcefield]
                 if (nodeJson.find("vortexAxis") != nodeJson.end()) node.vortexAxis = { nodeJson["vortexAxis"][0], nodeJson["vortexAxis"][1], nodeJson["vortexAxis"][2] };
                 node.vortexStrength = nodeJson.value("vortexStrength", 0.0f);
                 node.attractStrength = nodeJson.value("attractStrength", 0.0f);
                 node.noiseStrength = nodeJson.value("noiseStrength", 0.0f);
                 node.noiseFrequency = nodeJson.value("noiseFrequency", 0.0f);
 
-                // [Mesh用]
+                // [Mesh]
                 node.meshPath = nodeJson.value("meshPath", "");
                 node.distortionPower = nodeJson.value("distortionPower", 0.0f);
 
-                // [Trail用]
+                // [Trail]
                 node.width = nodeJson.value("width", 1.0f);
                 node.widthStart = nodeJson.value("widthStart", 1.0f);
                 node.widthMiddle = nodeJson.value("widthMiddle", 1.0f);
                 node.widthEnd = nodeJson.value("widthEnd", 0.0f);
                 node.trailLength = nodeJson.value("trailLength", 0.3f);
 
-                // [Ring用]
-                node.ringDivision = nodeJson.value("ringDivision", 32); // 最低で3個にしておく多分3角形になるはず
+                // [Ring]
+                node.ringDivision = nodeJson.value("ringDivision", 32);
                 if (nodeJson.find("ringInner") != nodeJson.end()) node.ringInner = { nodeJson["ringInner"][0], nodeJson["ringInner"][1] };
                 if (nodeJson.find("ringOuter") != nodeJson.end()) node.ringOuter = { nodeJson["ringOuter"][0], nodeJson["ringOuter"][1] };
                 node.ringStartAngle = nodeJson.value("ringStartAngle  ", 0.0f);
@@ -372,7 +379,7 @@ void EffectConfig::Load(const std::string& filePath)
                 if (nodeJson.find("ringCenterColor") != nodeJson.end()) node.ringCenterColor = { nodeJson["ringCenterColor"][0], nodeJson["ringCenterColor"][1], nodeJson["ringCenterColor"][2], nodeJson["ringCenterColor"][3] };
                 if (nodeJson.find("ringInnerColor") != nodeJson.end()) node.ringInnerColor = { nodeJson["ringInnerColor"][0], nodeJson["ringInnerColor"][1], nodeJson["ringInnerColor"][2], nodeJson["ringInnerColor"][3] };
 
-                // [Spiral用]
+                // [Spiral]
                 node.spiralDivision = nodeJson.value("spiralDivision", 64);
                 node.spiralTurns = nodeJson.value("spiralTurns", 1.5f);
                 node.spiralHeight = nodeJson.value("spiralHeight", 2.0f);
@@ -383,13 +390,17 @@ void EffectConfig::Load(const std::string& filePath)
                 node.spiralTilt = nodeJson.value("spiralTilt", 0.35f);
                 node.spiralAperture = nodeJson.value("spiralAperture", 0.4f);
 
-                // [ディゾルブ用]
+                // [Dissolve]
                 node.dissolveMode = nodeJson.value("dissolveMode", 0);
                 node.dissolveSoftness = nodeJson.value("dissolveSoftness", 0.05f);
 
-                // [ライト]
+                // [Light]
                 node.lightIntensity = nodeJson.value("lightIntensity", 1.0f);
                 node.lightRange = nodeJson.value("lightRange", 1.0f);
+
+                // [Distortion]
+                node.isDistortion = nodeJson.value("isDistortion", false);
+                node.screenDistortionPower = nodeJson.value("screenDistortionPower", 0.0f);
 
                 // 読み込んだノードを追加
                 nodes.push_back(node);

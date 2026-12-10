@@ -46,6 +46,7 @@ public:
 	// •`‰æˆ—
 	void Render(RenderContext& rc);
 	void RenderMeshVFX(ModelRenderer* modelRenderer);
+	void RenderDistortion(ModelRenderer* modelRenderer);
 
 	// ‘S•”ƒNƒŠƒA
 	void Clear();

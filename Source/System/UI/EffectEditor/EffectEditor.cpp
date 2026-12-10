@@ -150,6 +150,26 @@ void EffectEditor::RenderMeshVFX(ModelRenderer* modelRenderer)
     shader->End(rc);
 }
 
+void EffectEditor::RenderDistortion(ModelRenderer* modelRenderer)
+{
+    if (!preview) return;
+
+    // シェーダーの開始処理（パイプライン設定）
+    auto* shader = dynamic_cast<meshVFX*>(modelRenderer->GetShader(ShaderId::MeshVFX));
+    if (!shader) return;
+
+    RenderContext rc;
+    rc.deviceContext = Graphics::Instance().GetDeviceContext();
+    rc.renderState = Graphics::Instance().GetRenderState();
+    rc.camera = &CameraManager::Instance().GetMainCamera(); // カメラ参照
+
+    shader->SetDistortionPass(true);
+    shader->Begin(rc);
+    preview->RenderDistortion(shader, rc);
+    shader->End(rc);
+    shader->SetDistortionPass(false);
+}
+
 // 今の設定でプレビュー用のエフェクトを作り直す
 void EffectEditor::RebuildPreview()
 {
@@ -201,7 +221,7 @@ void EffectEditor::DrawNodeTreeItem(int index, int depth)
     if (node.type == RenderType::Mesh)  label = u8"[モデル] ";
     else if (node.type == RenderType::Trail) label = u8"[軌跡] ";
     else if (node.type == RenderType::Ring)  label = u8"[リング] ";
-    else if (node.type == RenderType::Spiral)  label = u8"[螺旋] ";
+    else if (node.type == RenderType::Spiral)  label = u8"[らせん] ";
     else if (node.type == RenderType::Light)  label = u8"[ライト] ";
     else if (node.type == RenderType::None)  label = u8"[無し] ";
     label += node.name;
@@ -452,9 +472,9 @@ void EffectEditor::DrawNodeInspector(NodeConfig& node)
                     node.texturePath = "";
                 }
             }
-
             ImGui::Separator();
 
+            // 配置方法
             const char* billboardItems[] = { u8"なし", u8"ビルボード", u8"速度方向に伸ばす" };
             ImGui::Combo(u8"ビルボード##Particle", &node.billboardType, billboardItems, IM_ARRAYSIZE(billboardItems));
             if (node.billboardType == 2)
@@ -463,10 +483,19 @@ void EffectEditor::DrawNodeInspector(NodeConfig& node)
             }
             ImGui::Separator();
 
+            // ブレンド
             const char* blendItems[] = { u8"通常半透明 (Alpha)", u8"加算 (Additive)" };
             ImGui::Combo(u8"ブレンドモード##Mesh", &node.blendMode, blendItems, IM_ARRAYSIZE(blendItems));
             ImGui::Separator();
 
+            // 歪み
+            ImGui::Checkbox(u8"ゆがみ", &node.isDistortion);
+            if (node.isDistortion)
+            {
+                ImGui::DragFloat(u8"歪みの強さ", &node.screenDistortionPower, 0.01f, 0.0f, 1.0f);
+            }
+
+            // トレイル
             ImGui::Checkbox(u8"軌跡を出す##Trail", &node.trailEnable);
             if (node.trailEnable)
             {

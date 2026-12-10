@@ -155,6 +155,37 @@ void CustomEffectManager::RenderMeshVFX(ModelRenderer* modelRenderer)
 	shader->End(rc);
 }
 
+void CustomEffectManager::RenderDistortion(ModelRenderer* modelRenderer)
+{
+	auto* shader = dynamic_cast<meshVFX*>(modelRenderer->GetShader(ShaderId::MeshVFX));
+
+	if (!shader) return;
+
+	ID3D11DeviceContext* dc = Graphics::Instance().GetDeviceContext();
+
+	// モデル内の各メッシュを即時描画
+	RenderContext rc;
+	rc.deviceContext = dc;
+	rc.renderState = Graphics::Instance().GetRenderState();
+	rc.camera = &CameraManager::Instance().GetMainCamera(); // カメラ参照
+
+	shader->SetDistortionPass(true);
+	shader->Begin(rc);
+
+	// 全再生中のメッシュVFXを描画する
+	for (auto& [handle, effect] : activeEffects)
+	{
+		effect->RenderDistortion(shader, rc);
+	}
+	for (auto& [name, effect] : residentEffects)
+	{
+		effect->RenderDistortion(shader, rc);
+	}
+
+	shader->End(rc);
+	shader->SetDistortionPass(false);
+}
+
 // 全クリア
 // 再生中のエフェクトだけ全部消す（読み込んだ設定は残す）
 void CustomEffectManager::StopAll()

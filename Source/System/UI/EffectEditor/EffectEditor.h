@@ -35,6 +35,7 @@ public:
 	// •`‰æˆ—
 	void Render(const RenderContext& rc, ModelRenderer* modelRenderer);
 	void RenderMeshVFX(ModelRenderer* modelRenderer);
+	void RenderDistortion(ModelRenderer* modelRenderer);
 
 	void CollectLights(LightManager& lightManager) const;
 private:

@@ -23,6 +23,11 @@ meshVFX::meshVFX(ID3D11Device* device)
 		"Data/Shader/meshVFX_ps.cso",
 		pixelShader.GetAddressOf());
 
+	GpuResourceUtils::LoadPixelShader(
+		device,
+		"Data/Shader/meshVFX_distortion_ps.cso",
+		distortionPixelShader.GetAddressOf());
+
 	// メッシュVFX用定数バッファ
 	GpuResourceUtils::CreateConstantBuffer(
 		device,
@@ -44,7 +49,7 @@ void meshVFX::Begin(const RenderContext& rc)
 
 	dc->IASetInputLayout(inputLayout.Get());
 	dc->VSSetShader(vertexShader.Get(), nullptr, 0);
-	dc->PSSetShader(pixelShader.Get(), nullptr, 0);
+	dc->PSSetShader(isDistortionPass ? distortionPixelShader.Get() : pixelShader.Get(), nullptr, 0);
 
 	dc->OMSetDepthStencilState(rc.renderState->GetDepthStencilState(DepthState::TestOnly), 0);
 	dc->RSSetState(rc.renderState->GetRasterizerState(RasterizerState::SolidCullNone));
@@ -68,13 +73,20 @@ void meshVFX::Update(const RenderContext& rc, const Model::Mesh& mesh)
 
 	// ブレンドモードの設定
 	// 半透明ブレンド
-	if (blendMode == 1) // 加算合成 (Additive)
+	if(isDistortionPass)
 	{
-		dc->OMSetBlendState(rc.renderState->GetBlendState(BlendState::Additive), nullptr, 0xFFFFFFFF);
+		dc->OMSetBlendState(rc.renderState->GetBlendState(BlendState::Additive), nullptr, 0xFFFFFFFF); // 歪みの時は加算
 	}
-	else // 通常半透明 (Transparency)
+	else
 	{
-		dc->OMSetBlendState(rc.renderState->GetBlendState(BlendState::Transparency), nullptr, 0xFFFFFFFF);
+		if (blendMode == 1) // 加算合成 (Additive)
+		{
+			dc->OMSetBlendState(rc.renderState->GetBlendState(BlendState::Additive), nullptr, 0xFFFFFFFF);
+		}
+		else // 通常半透明 (Transparency)
+		{
+			dc->OMSetBlendState(rc.renderState->GetBlendState(BlendState::Transparency), nullptr, 0xFFFFFFFF);
+		}
 	}
 
 	DirectX::XMMATRIX W = DirectX::XMLoadFloat4x4(&worldTransform); // 自身のワールド座標を使う
@@ -89,6 +101,7 @@ void meshVFX::Update(const RenderContext& rc, const Model::Mesh& mesh)
 	meshVFX.uvOffset = uvOffset;
 	meshVFX.noiseUvOffset = noiseUvOffset;
 	meshVFX.distortionPower = distortionPower;
+	meshVFX.screenDistortionPower = screenDistortionPower;
 	dc->UpdateSubresource(meshVFXConstantBuffer.Get(), 0, nullptr, &meshVFX, 0, 0);
 
 	ID3D11ShaderResourceView* srvs[] = {

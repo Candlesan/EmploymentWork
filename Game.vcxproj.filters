@@ -1216,9 +1216,6 @@
     <FxCompile Include="Shader\Particle\compute_particle_update_cs.hlsl">
       <Filter>Shader\Particle</Filter>
     </FxCompile>
-    <FxCompile Include="Shader\Bloom\final_pass_ps.hlsl">
-      <Filter>Shader\Bloom</Filter>
-    </FxCompile>
     <FxCompile Include="Shader\Bloom\gaussian_blur_downsampling_ps.hlsl">
       <Filter>Shader\Bloom</Filter>
     </FxCompile>
@@ -1257,6 +1254,12 @@
     </FxCompile>
     <FxCompile Include="Shader\Particle\compute_particle_trail_ps.hlsl">
       <Filter>Shader\Particle</Filter>
+    </FxCompile>
+    <FxCompile Include="Shader\Common\final_pass_ps.hlsl">
+      <Filter>Shader\Common</Filter>
+    </FxCompile>
+    <FxCompile Include="Shader\meshVFX\meshVFX_distortion_ps.hlsl">
+      <Filter>Shader\meshVFX</Filter>
     </FxCompile>
   </ItemGroup>
 </Project>
