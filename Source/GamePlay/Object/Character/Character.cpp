@@ -106,8 +106,10 @@ bool Character::GetBoneWorldPosition(const char* boneName, DirectX::XMFLOAT3& ou
 	int index = model->GetNodeIndex(boneName);
 	if (index < 0) return false;   // Œ©‚Â‚©‚ç‚ñ‚©‚Á‚½ê‡
 
+	// ƒ{[ƒ“‚Ìs—ñ‚ðŽæ“¾‚·‚é
 	const DirectX::XMFLOAT4X4& m = model->GetNodes()[index].worldTransform;
 	outPos = { m._41, m._42, m._43 };
+
 	return true;
 }
 

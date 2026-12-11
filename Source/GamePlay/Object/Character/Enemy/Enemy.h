@@ -244,6 +244,4 @@ private:
 	bool showbtEditor = true;
 	bool showEnemyParameter = true;
 	bool showEnemy = true;
-
-	EffectHandle followEffect = InvalidEffect;   // 追従エフェクトのハンドル
 };

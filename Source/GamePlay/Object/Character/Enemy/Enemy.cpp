@@ -116,10 +116,6 @@ void Enemy::Initialize()
 	rapidMagicConfig.Load(); // 連射魔法の設定の読み込み
 	defenseMagic.Initialize(this); // 防御魔法の設定の読み込み
 
-	//CustomEffectManager::Instance().LoadEffectConfig("Aura", "Data/Json/Effect/EnemyAura.json");
-	//followEffect = CustomEffectManager::Instance().PlayEffect(
-	//	"Aura", { position.x, position.y, position.z }, { 0.0f, 0.0f, 0.0f }, { 1.0f, 1.0f, 1.0f });
-
 	lockOn.Initialize(this, &Player::Instance());
 	CustomEffectManager::Instance().LoadEffectConfig("Death", "Data/Json/Effect/DeathSpark.json");
 
@@ -292,17 +288,6 @@ void Enemy::Update(float elapsedTime)
 	// モデル更新処理
 	UpdateTransform();
 	enemy->UpdateTransform(transform);
-
-	auto& effectManager = CustomEffectManager::Instance();
-	if (!effectManager.Exists(followEffect))
-	{
-		// 何かの理由で消えていたら出し直す
-		followEffect = effectManager.PlayEffect("enemyStar", position, { 0, 0, 0 }, { 1, 1, 1 });
-	}
-	else
-	{
-		effectManager.SetPosition(followEffect, position);
-	}
 }
 
 // 描画処理

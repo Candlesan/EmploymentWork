@@ -70,7 +70,7 @@ void Player::LoadResources()
 
 	InitializeHeadDirection(); // 頭の向きを初期化（初期姿勢で計算する必要がある）
 
-	CustomEffectManager::Instance().LoadEffectConfig("Death", "Data/Json/Effect/DeathSpark.json");
+	CustomEffectManager::Instance().LoadEffectConfig("Death", "Data/Json/Effect/DeathSpark.json"); // 死亡時の粒子エフェクト
 }
 
 // ゲームが始まるたびに状態を戻す
