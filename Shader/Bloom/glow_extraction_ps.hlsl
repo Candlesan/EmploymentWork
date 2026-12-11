@@ -1,4 +1,3 @@
-// BLOOM
 #include "bloom.hlsli"
 
 #define POINT 0

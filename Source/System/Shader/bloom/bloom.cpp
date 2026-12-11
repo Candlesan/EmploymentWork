@@ -2,6 +2,8 @@
 
 #include<vector>
 #include <string>
+#include <utility>
+#include <algorithm>
 
 #include "System/Graphic/GpuResourceUtils.h"
 #include "System/Core/Misc.h"
@@ -17,9 +19,13 @@ bloom::bloom(ID3D11Device* device, uint32_t width, uint32_t height)
 	// 6段階（1/1, 1/2, 1/4, 1/8, 1/16, 1/32）のぼかし用フレームバッファを2枚ずつ生成
 	for (size_t downsampled_index = 0; downsampled_index < downsampled_count; ++downsampled_index)
 	{
+		// 1/2から始める
+		const uint32_t w = (std::max)(1u, width >> downsampled_index + 1);
+		const uint32_t h = (std::max)(1u, height >> downsampled_index + 1);
+
 		// ビットシフト (>> downsampled_index) で縦横解像度を半分ずつ落としていく
-		gaussian_blur[downsampled_index][0] = std::make_unique<framebuffer>(device, width >> downsampled_index, height >> downsampled_index, false);
-		gaussian_blur[downsampled_index][1] = std::make_unique<framebuffer>(device, width >> downsampled_index, height >> downsampled_index, false);
+		kawase_blur[downsampled_index][0] = std::make_unique<framebuffer>(device, w, h, false);
+		kawase_blur[downsampled_index][1] = std::make_unique<framebuffer>(device, w, h, false);
 	}
 
 	// コンパイル済みピクセルシェーダー(.cso)の読み込み
@@ -28,6 +34,7 @@ bloom::bloom(ID3D11Device* device, uint32_t width, uint32_t height)
 	GpuResourceUtils::LoadPixelShader(device, "Data/Shader/gaussian_blur_horizontal_ps.cso", gaussian_blur_horizontal_ps.GetAddressOf());
 	GpuResourceUtils::LoadPixelShader(device, "Data/Shader/gaussian_blur_vertical_ps.cso", gaussian_blur_vertical_ps.GetAddressOf());
 	GpuResourceUtils::LoadPixelShader(device, "Data/Shader/gaussian_blur_upsampling_ps.cso", gaussian_blur_upsampling_ps.GetAddressOf());
+	GpuResourceUtils::LoadPixelShader(device, "Data/Shader/kawase_blur_ps.cso", kawase_blur_ps.GetAddressOf());
 
 	HRESULT hr{ S_OK };
 
@@ -79,6 +86,12 @@ bloom::bloom(ID3D11Device* device, uint32_t width, uint32_t height)
 	buffer_desc.StructureByteStride = 0;
 	hr = device->CreateBuffer(&buffer_desc, nullptr, constant_buffer.GetAddressOf());
 	_ASSERT_EXPR(SUCCEEDED(hr), HRTrace(hr));
+
+	// 川瀬ブルーム用の定数バッファ
+	buffer_desc.ByteWidth = sizeof(kawase_constants);
+	hr = device->CreateBuffer(&buffer_desc, nullptr,
+		kawase_constant_buffer.GetAddressOf());
+	_ASSERT_EXPR(SUCCEEDED(hr), HRTrace(hr));
 }
 
 void bloom::make(ID3D11DeviceContext* immediate_context, ID3D11ShaderResourceView* color_map, const RenderState* render_state)
@@ -102,6 +115,9 @@ void bloom::make(ID3D11DeviceContext* immediate_context, ID3D11ShaderResourceVie
 	Microsoft::WRL::ComPtr<ID3D11Buffer>  cached_constant_buffer;
 	immediate_context->PSGetConstantBuffers(8, 1, cached_constant_buffer.GetAddressOf());
 
+	Microsoft::WRL::ComPtr<ID3D11Buffer> cached_kawase_constant_buffer;
+	immediate_context->PSGetConstantBuffers(9, 1, cached_kawase_constant_buffer.GetAddressOf());
+
 	ID3D11SamplerState* cached_samplers[5]{};
 	immediate_context->PSGetSamplers(0, 5, cached_samplers);
 
@@ -116,9 +132,9 @@ void bloom::make(ID3D11DeviceContext* immediate_context, ID3D11ShaderResourceVie
 	{
 		render_state->GetSamplerState(SamplerState::PointWrap),      // [0] POINT
 		render_state->GetSamplerState(SamplerState::LinearWrap),     // [1] LINEAR
-		render_state->GetSamplerState(SamplerState::LinearWrap),     // [2] ANISOTROPIC
-		render_state->GetSamplerState(SamplerState::LinearClamp),    // [3] LINEAR_BORDER_BLACK（端の滲み防止用クランプ）
-		render_state->GetSamplerState(SamplerState::LinearClamp),    // [4] LINEAR_BORDER_WHITE
+		render_state->GetSamplerState(SamplerState::AnisotropicWrap),     // [2] ANISOTROPIC
+		render_state->GetSamplerState(SamplerState::LinearBorderBlack),    // [3] LINEAR_BORDER_BLACK
+		render_state->GetSamplerState(SamplerState::LinearBorderWhite),    // [4] LINEAR_BORDER_WHITE
 	};
 	immediate_context->PSSetSamplers(0, _countof(samplers), samplers);
 
@@ -131,68 +147,52 @@ void bloom::make(ID3D11DeviceContext* immediate_context, ID3D11ShaderResourceVie
 	immediate_context->PSSetConstantBuffers(8, 1, constant_buffer.GetAddressOf());
 
 	// -------------------------------------------------------------------------
-	// 3. パス1：元画像(color_map)からしきい値以上の高輝度部分だけを抽出
+	// 3. 縮小処理
 	// -------------------------------------------------------------------------
+
+	// 輝度抽出：color_map → glow_extraction
 	glow_extraction->clear(immediate_context, 0, 0, 0, 1);
 	glow_extraction->activate(immediate_context);
 	bit_block_transfer->blit(immediate_context, &color_map, 0, 1, glow_extraction_ps.Get());
 	glow_extraction->deactivate(immediate_context);
-	immediate_context->PSSetShaderResources(0, 1, &null_shader_resource_view); // 次の入力で使うためSRVをアンバインド
-
-	// -------------------------------------------------------------------------
-	// 4. パス2（0段目）：高輝度画像のダウンサンプリング ＋ 縦横ガウスぼかし
-	// -------------------------------------------------------------------------
-	// [0][0]へダウンサンプリング描画（0段目は元サイズと同じなので実質コピー＆フィルタリング）
-	gaussian_blur[0][0]->clear(immediate_context, 0, 0, 0, 1);
-	gaussian_blur[0][0]->activate(immediate_context);
-	bit_block_transfer->blit(immediate_context, glow_extraction->shader_resource_views[0].GetAddressOf(), 0, 1, gaussian_blur_downsampling_ps.Get());
-	gaussian_blur[0][0]->deactivate(immediate_context);
 	immediate_context->PSSetShaderResources(0, 1, &null_shader_resource_view);
 
-	// [0][0]を入力に、横方向ガウスぼかしを適用して[0][1]へ出力
-	gaussian_blur[0][1]->clear(immediate_context, 0, 0, 0, 1);
-	gaussian_blur[0][1]->activate(immediate_context);
-	bit_block_transfer->blit(immediate_context, gaussian_blur[0][0]->shader_resource_views[0].GetAddressOf(), 0, 1, gaussian_blur_horizontal_ps.Get());
-	gaussian_blur[0][1]->deactivate(immediate_context);
-	immediate_context->PSSetShaderResources(0, 1, &null_shader_resource_view);
+	// 次の段の縮小元を保存
+	framebuffer* prev = glow_extraction.get(); // 次に縮小する画像
+	framebuffer* result[downsampled_count]{}; // 結果を保存
 
-	// [0][1]を入力に、縦方向ガウスぼかしを適用して[0][0]へ書き戻す（ピンポン処理）
-	gaussian_blur[0][0]->clear(immediate_context, 0, 0, 0, 1);
-	gaussian_blur[0][0]->activate(immediate_context);
-	bit_block_transfer->blit(immediate_context, gaussian_blur[0][1]->shader_resource_views[0].GetAddressOf(), 0, 1, gaussian_blur_vertical_ps.Get());
-	gaussian_blur[0][0]->deactivate(immediate_context);
-	immediate_context->PSSetShaderResources(0, 1, &null_shader_resource_view);
-
-	// -------------------------------------------------------------------------
-	// 5. パス3（1～5段目）：1つ前の段を半分に縮小しながら縦横ガウスぼかしを連鎖
-	// -------------------------------------------------------------------------
-	for (size_t downsampled_index = 1; downsampled_index < downsampled_count; ++downsampled_index)
+	for (size_t level = 0; level < downsampled_count; ++level)
 	{
 		// 1段上のぼかし済み画像([index - 1][0])を、1/2サイズの[index][0]へダウンサンプリング
-		gaussian_blur[downsampled_index][0]->clear(immediate_context, 0, 0, 0, 1);
-		gaussian_blur[downsampled_index][0]->activate(immediate_context);
-		bit_block_transfer->blit(immediate_context, gaussian_blur[downsampled_index - 1][0]->shader_resource_views[0].GetAddressOf(), 0, 1, gaussian_blur_downsampling_ps.Get());
-		gaussian_blur[downsampled_index][0]->deactivate(immediate_context);
+		kawase_blur[level][0]->clear(immediate_context, 0, 0, 0, 1);
+		kawase_blur[level][0]->activate(immediate_context);
+		bit_block_transfer->blit(immediate_context, prev->shader_resource_views[0].GetAddressOf(), 0, 1, gaussian_blur_downsampling_ps.Get());
+		kawase_blur[level][0]->deactivate(immediate_context);
 		immediate_context->PSSetShaderResources(0, 1, &null_shader_resource_view);
 
-		// 横方向ガウスぼかし → [index][1]へ出力
-		gaussian_blur[downsampled_index][1]->clear(immediate_context, 0, 0, 0, 1);
-		gaussian_blur[downsampled_index][1]->activate(immediate_context);
-		bit_block_transfer->blit(immediate_context, gaussian_blur[downsampled_index][0]->shader_resource_views[0].GetAddressOf(), 0, 1, gaussian_blur_horizontal_ps.Get());
-		gaussian_blur[downsampled_index][1]->deactivate(immediate_context);
-		immediate_context->PSSetShaderResources(0, 1, &null_shader_resource_view);
+		// 川瀬ブラー: [0]と[1]を交互にoffsetで1,2,3
+		size_t src = 0, dst = 1;
+		for (size_t i = 0; i < kawase_iterations; ++i)
+		{
+			kawase_constants kc{};
+			kc.kawase_offset = static_cast<float>(i + 1);
+			immediate_context->UpdateSubresource(kawase_constant_buffer.Get(), 0, 0, &kc, 0, 0);
+			immediate_context->PSSetConstantBuffers(9, 1, kawase_constant_buffer.GetAddressOf());
 
-		// 縦方向ガウスぼかし → [index][0]へ書き戻す
-		gaussian_blur[downsampled_index][0]->clear(immediate_context, 0, 0, 0, 1);
-		gaussian_blur[downsampled_index][0]->activate(immediate_context);
-		bit_block_transfer->blit(immediate_context, gaussian_blur[downsampled_index][1]->shader_resource_views[0].GetAddressOf(), 0, 1, gaussian_blur_vertical_ps.Get());
-		gaussian_blur[downsampled_index][0]->deactivate(immediate_context);
-		immediate_context->PSSetShaderResources(0, 1, &null_shader_resource_view);
+			kawase_blur[level][dst]->clear(immediate_context, 0, 0, 0, 1);
+			kawase_blur[level][dst]->activate(immediate_context);
+			bit_block_transfer->blit(immediate_context, kawase_blur[level][src]->shader_resource_views[0].GetAddressOf(), 0, 1, kawase_blur_ps.Get());
+			kawase_blur[level][dst]->deactivate(immediate_context);
+			immediate_context->PSSetShaderResources(0, 1, &null_shader_resource_view);
+
+			std::swap(src, dst);
+		}
+
+		// 結果を記録して次の縮小元にする
+		result[level] = kawase_blur[level][src].get();
+		prev = result[level];
 	}
 
-	// -------------------------------------------------------------------------
-	// 6. パス4：6段階すべてのぼかし画像を合成（アップサンプリング）
-	// -------------------------------------------------------------------------
 	// 最初に高輝度抽出で使った glow_extraction バッファを再利用して最終結果を書き込む
 	glow_extraction->clear(immediate_context, 0, 0, 0, 1);
 	glow_extraction->activate(immediate_context);
@@ -201,7 +201,7 @@ void bloom::make(ID3D11DeviceContext* immediate_context, ID3D11ShaderResourceVie
 	std::vector<ID3D11ShaderResourceView*> shader_resource_views;
 	for (size_t downsampled_index = 0; downsampled_index < downsampled_count; ++downsampled_index)
 	{
-		shader_resource_views.push_back(gaussian_blur[downsampled_index][0]->shader_resource_views[0].Get());
+		shader_resource_views.push_back(result[downsampled_index]->shader_resource_views[0].Get());
 	}
 
 	// テクスチャを合成する
@@ -213,9 +213,11 @@ void bloom::make(ID3D11DeviceContext* immediate_context, ID3D11ShaderResourceVie
 	immediate_context->PSSetShaderResources(0, downsampled_count, null_srvs);
 
 	// -------------------------------------------------------------------------
-	// 7. 退避していたパイプラインステート・リソースの復元
+	// 4. 退避していたパイプラインステート・リソースの復元
 	// -------------------------------------------------------------------------
 	immediate_context->PSSetConstantBuffers(8, 1, cached_constant_buffer.GetAddressOf());
+
+	immediate_context->PSSetConstantBuffers(9, 1, cached_kawase_constant_buffer.GetAddressOf());
 
 	immediate_context->OMSetDepthStencilState(cached_depth_stencil_state.Get(), 0);
 	immediate_context->RSSetState(cached_rasterizer_state.Get());

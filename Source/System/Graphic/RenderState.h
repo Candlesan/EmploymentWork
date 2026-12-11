@@ -12,6 +12,8 @@ enum class SamplerState
 	LinearClamp,
 	AnisotropicWrap,
 	AnisotropicClamp,
+	LinearBorderBlack,  
+	LinearBorderWhite,  
 
 	EnumCount
 };

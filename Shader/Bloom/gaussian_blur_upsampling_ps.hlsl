@@ -7,16 +7,27 @@
 #define LINEAR_BORDER_WHITE 4
 SamplerState sampler_states[5] : register(s0);
 
-static const uint downsampled_count = 3;
+static const uint downsampled_count = 5;
 Texture2D downsampled_textures[downsampled_count] : register(t0);
 
 float4 main(float4 position : SV_POSITION, float2 texcoord : TEXCOORD) : SV_TARGET
 {
     float3 sampled_color = 0;
 	[unroll]
-    for (uint downsampled_index = 0; downsampled_index < downsampled_count; ++downsampled_index)
+    for (uint i = 0; i < downsampled_count; ++i)
     {
-        sampled_color += downsampled_textures[downsampled_index].Sample(sampler_states[LINEAR], texcoord).xyz;
+        float w, h;
+        downsampled_textures[i].GetDimensions(w, h);
+        float2 d = 1.0 / float2(w, h); 
+
+        // kawase_blur_ps.hlsli‚Å‚â‚Á‚½ò‚·ˆ—‚ð‚±‚±‚Å‚à‚¤ˆê“x‚â‚é
+        float3 c = 0;
+        c += downsampled_textures[i].Sample(sampler_states[LINEAR_BORDER_BLACK], texcoord + float2(-d.x, -d.y)).rgb;
+        c += downsampled_textures[i].Sample(sampler_states[LINEAR_BORDER_BLACK], texcoord + float2(d.x, -d.y)).rgb;
+        c += downsampled_textures[i].Sample(sampler_states[LINEAR_BORDER_BLACK], texcoord + float2(-d.x, d.y)).rgb;
+        c += downsampled_textures[i].Sample(sampler_states[LINEAR_BORDER_BLACK], texcoord + float2(d.x, d.y)).rgb;
+        sampled_color += c * 0.25;
     }
+    
     return float4(sampled_color * bloom_intensity, 1);
 }
