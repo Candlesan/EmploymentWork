@@ -224,6 +224,7 @@ void CustomEffectManager::CollectLights(LightManager& lightManager) const
 	for (const PointLight& l : lights) lightManager.AddFramePointLight(l);
 }
 
+// 指定したハンドルのエフェクトが今も生きているかを調べる関数
 bool CustomEffectManager::Exists(EffectHandle handle) const
 {
 	return activeEffects.find(handle) != activeEffects.end();

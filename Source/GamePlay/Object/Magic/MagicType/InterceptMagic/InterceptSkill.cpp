@@ -81,24 +81,25 @@ void InterceptSkill::Update(const MagicContext& ctx, float elapsedTime)
 {
 	CustomEffectManager& manager = CustomEffectManager::Instance();
 	DirectX::XMFLOAT3 followPos;
-	ctx.base.owner->GetBoneWorldPosition("spine_01", followPos);
+	ctx.base.owner->GetBoneWorldPosition("root", followPos);
 
 	if (isHolding)
 	{
 		// まだ生きているかを確認する
-		if (!manager.Exists(followEffect))
+		if (!manager.Exists(ManaDrain_foot))
 		{
-			followEffect = manager.PlayEffect("ManaDrain", followPos, { 0, 0, 0 }, { 1, 1, 1 });
+			ManaDrain_foot = manager.PlayEffect("ManaDrain_foot", followPos, { 0, 0, 0 }, { 1, 1, 1 });
 		}
 		else
 		{
 			// 出してる間はプレイヤーに追従させる
-			manager.SetPosition(followEffect, followPos);
+			manager.SetPosition(ManaDrain_foot, followPos);
 		}
 	}
 	else
 	{
-		manager.Stop(followEffect);
+		//manager.Stop(ManaDrain);
+		manager.Stop(ManaDrain_foot);
 
 		// 離している間だけドレイン量を戻す
 		currentDrain = (std::min)(currentDrain + config.drainRegene * elapsedTime, config.maxDrain);

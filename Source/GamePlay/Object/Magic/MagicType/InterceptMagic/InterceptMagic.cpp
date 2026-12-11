@@ -21,7 +21,8 @@ void InterceptMagic::Initialize()
 	effectManager.LoadEffectConfig("InterceptShot", "Data/Json/Effect/InterceptShot.json");
 	effectManager.LoadEffectConfig("Intercept", "Data/Json/Effect/Intercept.json");
 	effectManager.LoadEffectConfig("ManaOrb", "Data/Json/Effect/ManaOrb.json");
-	effectManager.LoadEffectConfig("ManaDrain", "Data/Json/Effect/ManaDrain.json");
+	effectManager.LoadEffectConfig("ManaDrain_foot", "Data/Json/Effect/ManaDrain_foot.json");
+	effectManager.LoadEffectConfig("HealMP", "Data/Json/Effect/DrainHealHit.json");
 	effectManager.GetOrCreateResident("Intercept");
 }
 

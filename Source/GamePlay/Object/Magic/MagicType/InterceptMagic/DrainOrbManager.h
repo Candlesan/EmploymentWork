@@ -46,4 +46,8 @@ private:
 	float accelRate = 120.0f;	// 加速度
 	float dumping = 3.0f;		// 減衰力
 	float arriveRadius = 1.0f;	// 取得範囲
+
+	EffectHandle HealMP = InvalidEffect;
+	DirectX::XMFLOAT3 HealMPPos = { 0, 0, 0 };
+	Character* healReceiver = nullptr; // 回復エフェクトの追従先
 };

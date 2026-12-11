@@ -56,12 +56,20 @@ public:
 	// 設定済みにのエフェクトをインスタンス化してポインタを返す関数
 	std::unique_ptr<CustomEffect> CreateEffect(const std::string& effectName);
 
+	// ライトを集める関数
 	void CollectLights(LightManager& lightManager) const;
 
 	// 便利機能
-	void Prewarm(const std::string& effectName, int count); // 事前にエフェクトを読み込んでおく
-	bool Exists(EffectHandle handle) const; // まだ生きているか
-	void Stop(EffectHandle handle);	// 停止関数
+
+	 // 事前にエフェクトを読み込んでおく
+	void Prewarm(const std::string& effectName, int count);
+
+	// 指定したハンドルのエフェクトが今も生きているかを調べる関数
+	bool Exists(EffectHandle handle) const;
+
+	// 停止関数
+	void Stop(EffectHandle handle);
+
 	void SetPosition(EffectHandle handle, const DirectX::XMFLOAT3& position);
 	void SetAngle(EffectHandle handle, const DirectX::XMFLOAT3& angle);
 	void SetScale(EffectHandle handle, const DirectX::XMFLOAT3& scale);

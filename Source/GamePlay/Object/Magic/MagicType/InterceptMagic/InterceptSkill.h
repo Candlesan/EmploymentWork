@@ -28,5 +28,5 @@ private:
 	bool isHolding = false; // 押し続けているか
 	float currentDrain = 0.0f; // 現在の吸収量
 
-	EffectHandle followEffect = InvalidEffect;   // 追従エフェクトのハンドル
+	EffectHandle ManaDrain_foot = InvalidEffect;   // 追従エフェクトのハンドル
 };
