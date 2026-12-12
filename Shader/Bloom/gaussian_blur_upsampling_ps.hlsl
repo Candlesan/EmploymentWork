@@ -17,8 +17,8 @@ float4 main(float4 position : SV_POSITION, float2 texcoord : TEXCOORD) : SV_TARG
     for (uint i = 0; i < downsampled_count; ++i)
     {
         float w, h;
-        downsampled_textures[i].GetDimensions(w, h);
-        float2 d = 1.0 / float2(w, h); 
+        downsampled_textures[i].GetDimensions(w, h); // 合成元のサイズ
+        float2 d = 1.0 / float2(w, h); // 合成元の１テクセル
 
         // kawase_blur_ps.hlsliでやった暈す処理をここでもう一度やる
         float3 c = 0;

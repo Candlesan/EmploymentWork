@@ -9,5 +9,17 @@ Texture2D hdr_color_buffer_texture : register(t0);
 
 float4 main(float4 position : SV_POSITION, float2 texcoord : TEXCOORD) : SV_TARGET
 {
-    return hdr_color_buffer_texture.Sample(sampler_states[LINEAR], texcoord, 0.0);
+    float w, h; 
+    hdr_color_buffer_texture.GetDimensions(w, h); // 縮小元のサイズ
+    float2 d = 1.0f / float2(w, h); // 縮小元の１テクセル
+    
+    // 縮小後のピクセル中心 = 縮小元の角。
+    // そこから1テクセル離れた4点も角なのでLINEARで1点につき2×2、4点で4×4テクセルの平均になる
+    float3 c = 0;
+    c += hdr_color_buffer_texture.Sample(sampler_states[LINEAR_BORDER_BLACK], texcoord + float2(-d.x, -d.y)).rgb;
+    c += hdr_color_buffer_texture.Sample(sampler_states[LINEAR_BORDER_BLACK], texcoord + float2(d.x, -d.y)).rgb;
+    c += hdr_color_buffer_texture.Sample(sampler_states[LINEAR_BORDER_BLACK], texcoord + float2(-d.x, d.y)).rgb;
+    c += hdr_color_buffer_texture.Sample(sampler_states[LINEAR_BORDER_BLACK], texcoord + float2(d.x, d.y)).rgb;
+
+    return float4(c * 0.25, 1);
 }
