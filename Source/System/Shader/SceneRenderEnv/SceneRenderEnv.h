@@ -69,7 +69,7 @@ private:
 
 	// ブルーム
 	std::unique_ptr<bloom> bloomer;
-	float bloom_extraction = 1.87f;
-	float bloom_intensity = 1.79f;
-	float bloom_exposure = 0.8f;
+	float bloom_extraction = 2.2f;
+	float bloom_intensity  = 1.0f;
+	float bloom_exposure   = 1.0f;
 };

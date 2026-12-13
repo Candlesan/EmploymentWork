@@ -1,4 +1,5 @@
 #include "meshVFX.hlsli"
+#include "../Common/shading_functions.hlsli" 
 
 Texture2D spriteTexture : register(t0);
 Texture2D noiseTexture : register(t1);
@@ -18,6 +19,7 @@ float4 main(VS_OUT pin) : SV_TARGET
     
 	// テクスチャ空画像の色を取得
     float4 texColor = spriteTexture.Sample(spriteSampler, finalUV);
-	
+    texColor.rgb = pow(texColor.rgb, GammaFactor);
+    
     return texColor * pin.color;
 }

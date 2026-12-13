@@ -18,6 +18,9 @@ float4 main(float4 position : SV_POSITION, float2 texcoord : TEXCOORD) : SV_TARG
 #if 0
 	return float4(step(bloom_extraction_threshold, dot(sampled_color.rgb, float3(0.299, 0.587, 0.114))) * sampled_color.rgb * effect_data.bloom_intensity, sampled_color.a);
 #else	
-    return float4(step(bloom_extraction_threshold, max(sampled_color.r, max(sampled_color.g, sampled_color.b))) * sampled_color.rgb, sampled_color.a);
+    float brightness = max(sampled_color.r, max(sampled_color.g, sampled_color.b));
+    float knee = 0.5f; // è‡’l‚ÌŽè‘O‚Ì‚Ç‚±‚©‚çŒø‚©‚¹‚é‚©
+    float t = smoothstep(bloom_extraction_threshold - knee, bloom_extraction_threshold, brightness);
+    return float4(sampled_color.rgb * t, sampled_color.a);
 #endif	
 }

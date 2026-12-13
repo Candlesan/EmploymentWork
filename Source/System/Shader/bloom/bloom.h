@@ -44,9 +44,9 @@ public:
 	}
 
 public:
-	float bloom_extraction_threshold = 0.57f; // 発光として抽出する輝度のしきい値
-	float bloom_intensity = 1.0f;             // ブルームの強度（光の広がりの強さ）
-	float exposure = 0.45f;                   // 露出補正値（トーンマッピング・輝度調整用）
+	float bloom_extraction_threshold = 2.2f; // 発光として抽出する輝度のしきい値
+	float bloom_intensity            = 1.0f; // ブルームの強度（光の広がりの強さ）
+	float exposure                   = 1.0f; // 露出補正値（トーンマッピング・輝度調整用）
 	static const size_t downsampled_count = 5; // ぼかし処理を行う縮小段階数（1/1 ～ 1/32 の6段階）
 	static const size_t kawase_iterations = 3; // 各段のブラー回数
 
