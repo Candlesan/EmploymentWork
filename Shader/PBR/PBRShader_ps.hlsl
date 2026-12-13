@@ -228,7 +228,6 @@ float4 main(VS_OUT pin, bool is_front_face : SV_IsFrontFace) : SV_TARGET
     float3 color = total_diffuse + total_specular + emisive_color;
     
     // sRGB‹óŠÔ‚Ö
-    color.rgb = pow(color.rgb, 1.0f / GammaFactor);
     
     if (dissolve > 0.0f)
     {

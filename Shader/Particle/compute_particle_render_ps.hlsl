@@ -29,7 +29,6 @@ float4 main(PS_IN pin) : SV_TARGET0
         float core = smoothstep(t + 0.25f, t + 0.25 + s, tex.r); // ì‡ë§
     
         float3 shadow = pin.color.rgb * float3(0.7f, 0.85f, 1.0f); // ê¬Ç›Ç™Ç©Ç¡ÇΩêF
-        //return float4(lerp(shadow, pin.color.rgb, core), shape);
         return float4(lerp(pin.color.rgb, shadow, core), shape); // âeîΩì]
     }
     

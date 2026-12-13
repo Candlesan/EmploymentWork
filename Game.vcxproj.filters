@@ -1264,5 +1264,8 @@
     <FxCompile Include="Shader\Bloom\kawase_blur_ps.hlsl">
       <Filter>Shader\Bloom</Filter>
     </FxCompile>
+    <FxCompile Include="Shader\Bloom\kawase_upsample_ps.hlsl">
+      <Filter>Shader\Bloom</Filter>
+    </FxCompile>
   </ItemGroup>
 </Project>

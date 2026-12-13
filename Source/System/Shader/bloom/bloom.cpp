@@ -1,6 +1,5 @@
 #include "bloom.h"
 
-#include<vector>
 #include <string>
 #include <utility>
 #include <algorithm>
@@ -35,6 +34,7 @@ bloom::bloom(ID3D11Device* device, uint32_t width, uint32_t height)
 	GpuResourceUtils::LoadPixelShader(device, "Data/Shader/gaussian_blur_vertical_ps.cso", gaussian_blur_vertical_ps.GetAddressOf());
 	GpuResourceUtils::LoadPixelShader(device, "Data/Shader/gaussian_blur_upsampling_ps.cso", gaussian_blur_upsampling_ps.GetAddressOf());
 	GpuResourceUtils::LoadPixelShader(device, "Data/Shader/kawase_blur_ps.cso", kawase_blur_ps.GetAddressOf());
+	GpuResourceUtils::LoadPixelShader(device, "Data/Shader/kawase_upsample_ps.cso", kawase_upsample_ps.GetAddressOf());
 
 	HRESULT hr{ S_OK };
 
@@ -130,11 +130,11 @@ void bloom::make(ID3D11DeviceContext* immediate_context, ID3D11ShaderResourceVie
 
 	ID3D11SamplerState* samplers[5] =
 	{
-		render_state->GetSamplerState(SamplerState::PointWrap),      // [0] POINT
-		render_state->GetSamplerState(SamplerState::LinearWrap),     // [1] LINEAR
-		render_state->GetSamplerState(SamplerState::AnisotropicWrap),     // [2] ANISOTROPIC
-		render_state->GetSamplerState(SamplerState::LinearBorderBlack),    // [3] LINEAR_BORDER_BLACK
-		render_state->GetSamplerState(SamplerState::LinearBorderWhite),    // [4] LINEAR_BORDER_WHITE
+		render_state->GetSamplerState(SamplerState::PointWrap),				// [0] POINT
+		render_state->GetSamplerState(SamplerState::LinearWrap),			// [1] LINEAR
+		render_state->GetSamplerState(SamplerState::AnisotropicWrap),		// [2] ANISOTROPIC
+		render_state->GetSamplerState(SamplerState::LinearBorderBlack),		// [3] LINEAR_BORDER_BLACK
+		render_state->GetSamplerState(SamplerState::LinearBorderWhite),		// [4] LINEAR_BORDER_WHITE
 	};
 	immediate_context->PSSetSamplers(0, _countof(samplers), samplers);
 
@@ -193,27 +193,42 @@ void bloom::make(ID3D11DeviceContext* immediate_context, ID3D11ShaderResourceVie
 		prev = result[level];
 	}
 
-	// 最初に高輝度抽出で使った glow_extraction バッファを再利用して最終結果を書き込む
-	glow_extraction->clear(immediate_context, 0, 0, 0, 1);
-	glow_extraction->activate(immediate_context);
-
-	// 6段階分のぼかし済みSRV([0][0] ～ [5][0])を配列にまとめてシェーダースロット0～5へ同時入力
-	std::vector<ID3D11ShaderResourceView*> shader_resource_views;
-	for (size_t downsampled_index = 0; downsampled_index < downsampled_count; ++downsampled_index)
+	// -------------------------------------------------------------------------
+	// 4. 拡大・合成処理
+	// -------------------------------------------------------------------------
+	// ※小さい段から１段ずつ２倍に拡大して、上の段に足していく
+	framebuffer* acc = result[downsampled_count - 1]; // 一番小さい段から開始
+	for (int level = static_cast<int>(downsampled_count) - 2; level >= 0; --level)
 	{
-		shader_resource_views.push_back(result[downsampled_index]->shader_resource_views[0].Get());
+		// result[level]出ない方（空いているピンポンバッファ）に書く
+		framebuffer* out = (result[level] == kawase_blur[level][0].get()) // 読むようと書くようで切り替えている
+			? kawase_blur[level][1].get()  // 完成品なら[0]なら[1]を使う
+			: kawase_blur[level][0].get(); // 完成品なら[1]なら[0]を使う
+
+		ID3D11ShaderResourceView* srvs[2] = {
+			acc->shader_resource_views[0].Get(), // t0:小さい段（ここまでの合計）-> 2倍に拡大する（blitが画面いっぱいに書き込む処理だから自動的に2倍に引き伸ばされる）
+			result[level]->shader_resource_views[0].Get() // t1:今のループで処理している段
+		};
+		out->clear(immediate_context, 0, 0, 0, 1);
+		out->activate(immediate_context);
+		bit_block_transfer->blit(immediate_context, srvs, 0, 2, kawase_upsample_ps.Get());
+		out->deactivate(immediate_context);
+		ID3D11ShaderResourceView* null2[2]{};
+		immediate_context->PSSetShaderResources(0, 2, null2);
+
+		acc = out;
 	}
 
-	// テクスチャを合成する
-	bit_block_transfer->blit(immediate_context, shader_resource_views.data(), 0, downsampled_count, gaussian_blur_upsampling_ps.Get());
+	// 1/2の合計をフル解像度のglow_extractionに拡大(ここで強度を掛ける)
+	glow_extraction->clear(immediate_context, 0, 0, 0, 1);
+	glow_extraction->activate(immediate_context);
+	bit_block_transfer->blit(immediate_context,
+		acc->shader_resource_views[0].GetAddressOf(), 0, 1, gaussian_blur_upsampling_ps.Get());
 	glow_extraction->deactivate(immediate_context);
-
-	// downsampled_count分解放する
-	ID3D11ShaderResourceView* null_srvs[downsampled_count]{};
-	immediate_context->PSSetShaderResources(0, downsampled_count, null_srvs);
+	immediate_context->PSSetShaderResources(0, 1, &null_shader_resource_view);
 
 	// -------------------------------------------------------------------------
-	// 4. 退避していたパイプラインステート・リソースの復元
+	// 5. 退避していたパイプラインステート・リソースの復元
 	// -------------------------------------------------------------------------
 	immediate_context->PSSetConstantBuffers(8, 1, cached_constant_buffer.GetAddressOf());
 

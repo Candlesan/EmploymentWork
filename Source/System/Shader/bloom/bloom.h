@@ -35,7 +35,7 @@ public:
 	// デバッグ用：高輝度抽出直後（または最終合成後）のテクスチャを取得
 	ID3D11ShaderResourceView* get_glkow_extraction() const
 	{
-		return glow_extraction->shader_resource_views[1].Get();
+		return glow_extraction->shader_resource_views[0].Get();
 	}
 	// デバッグ用：指定した解像度段(index)と縦横パス(pass: 0=縮小/縦後, 1=横後)のテクスチャを取得
 	ID3D11ShaderResourceView* get_gaussian_blur(size_t index, size_t pass) const
@@ -78,6 +78,7 @@ private:
 		float pad[3];
 	};
 	Microsoft::WRL::ComPtr<ID3D11Buffer> kawase_constant_buffer; // b9
+	Microsoft::WRL::ComPtr<ID3D11PixelShader> kawase_upsample_ps;
 
 	// GPU（ピクセルシェーダー）へ送る定数バッファ構造体（16バイトアライメント）
 	struct bloom_constants
