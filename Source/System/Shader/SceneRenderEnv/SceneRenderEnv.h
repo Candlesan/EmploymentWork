@@ -13,6 +13,23 @@ class bloom;
 
 class SceneRenderEnv
 {
+private:
+	struct ColorFilter
+	{
+		float	hueShift;	// 色相調整
+		float	saturation;	// 彩度調整
+		float	brightness;	// 明度調整
+		float	splitStrength; // スプリットトーンの強さ
+		DirectX::XMFLOAT4 shadowColor; // 暗部の色
+		DirectX::XMFLOAT4 highlightColor; // 明部の色
+	};
+	Microsoft::WRL::ComPtr<ID3D11Buffer> color_filter_constant_buffer;
+	DirectX::XMFLOAT4 color_filter_parameter{ 0.0f, 1.0f, 1.0f, 0.0f };
+
+	float	splitStrength = 0.0f; // スプリットトーンの強さ
+	DirectX::XMFLOAT4 shadowColor{ 0.5f, 0.5f, 0.5f, 1.0f };
+	DirectX::XMFLOAT4 highlightColor{ 0.5f, 0.5f, 0.5f, 1.0f };
+
 public:
 	SceneRenderEnv();
 	~SceneRenderEnv();

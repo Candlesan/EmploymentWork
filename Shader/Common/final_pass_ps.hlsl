@@ -10,6 +10,17 @@
 SamplerState sampler_states[5] : register(s0);
 Texture2D texture_maps[3] : register(t0); // t0:シーン t1:ブルーム t2:歪み
 
+// カラーフィルター
+cbuffer ColorFilter : register(b10)
+{
+    float hueShift;
+    float saturation;
+    float brightness;
+    float split_strength; // スプリットトーンの強さ（0で効果なし）
+    float4 shadow_color; // 暗部の色
+    float4 highlight_color; // 明部の色
+}
+
 // ACES用の色空間に変換する
 static const float3x3 ACESInputMat = {
     0.59719, 0.35458, 0.04823,
@@ -67,6 +78,33 @@ float3 aces_tone_mapping(float3 color)
     return saturate((color * (a * color + b)) / (color * (c * color + d) + e));
 }
 
+float3 colorFilter(float3 color)
+{
+    // 色温度(マイナス：暖色　プラス：感触)
+    // 赤と青の強さを逆転して画面全体を青っぽくする
+    // 写真に使うホワイトバランスの考え
+    // 夕日や電球はオレンジ寄りに
+    // 月明りや曇り空は青寄りに
+    color *= float3(1.0 - hueShift * 0.1f, 1.0f, 1.0f + hueShift * 0.1f);
+    
+    // コントラスト(0.5を中心に差を広げる)
+    // 明暗の差を広げる処理
+    // 暗いところをもっと暗く
+    // 明るいところをもっと明るく
+    color = (color - 0.18f) * brightness + 0.18f;
+    
+    // 彩度と混ぜる
+    float luma = dot(color, float3(0.2126f, 0.7152f, 0.0722f)); // 同じ成分を掛けて足す(色の明るさを1つの数字にしたいときのテクニック)
+    color = lerp(luma.xxx, color, saturation);
+    
+    // スプリットトーン（暗いところに shadow_color、明るいところにhighlight_colorをのせる）
+    luma = saturate(luma);
+    float3 tone = lerp(shadow_color.rgb, highlight_color.rgb, luma);
+    color = lerp(color, color * tone * 2.0f, split_strength); // toneが灰色だったら変化なし
+    
+    return saturate(color);
+}
+
 float4 main(VS_OUT pin) : SV_TARGET
 {
     float2 offset = texture_maps[2].Sample(sampler_states[POINT], pin.texcoord).rg; // 元画像
@@ -81,6 +119,9 @@ float4 main(VS_OUT pin) : SV_TARGET
 
 	// トーンマップ
     fragment_color = aces_fitted(fragment_color);
+    
+	// カラーフィルター
+    fragment_color = colorFilter(fragment_color);
     
     // sRGB空間へ
     fragment_color = pow(fragment_color, 1.0f / GammaFactor);

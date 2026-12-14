@@ -73,6 +73,12 @@ void SceneRenderEnv::Initialize()
 		"MoonStone_Light", { -1.1, 1.0f, -0.9f }, { 0.0f, 0.0f, 0.0f }, { 1.0f, 1.0f, 1.0f });
 	CustomEffectManager::Instance().PlayEffect(
 		"Star", { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { 1.0f, 1.0f, 1.0f });
+
+	// カラーフィルター定数バッファ
+	GpuResourceUtils::CreateConstantBuffer(
+		device,
+		sizeof(ColorFilter),
+		color_filter_constant_buffer.GetAddressOf());
 }
 
 // 空を描画
@@ -296,6 +302,16 @@ void SceneRenderEnv::DrawGUI()
 		ImGui::DragFloat(u8"環境光の強さ", &ambientIntensity, 0.1f, 0.0f, 10.0f);
 	}
 
+	if (ImGui::CollapsingHeader(u8"カラーフィルター", ImGuiTreeNodeFlags_DefaultOpen))
+	{
+		ImGui::DragFloat(u8"色彩", &color_filter_parameter.x, 0.01f, 0.0f, 360.0f);
+		ImGui::DragFloat(u8"彩度", &color_filter_parameter.y, 0.01f, 0.0f, 2.0f);
+		ImGui::DragFloat(u8"明度", &color_filter_parameter.z, 0.01f, 0.0f, 2.0f);
+		ImGui::DragFloat(u8"スプリットトーンの強さ", &splitStrength, 0.01f);
+		ImGui::ColorEdit4(u8"暗部の色", &shadowColor.x);
+		ImGui::ColorEdit4(u8"明部の色", &highlightColor.x);
+	}
+
 	if (ImGui::CollapsingHeader(u8"スカイマップ", ImGuiTreeNodeFlags_DefaultOpen))
 	{
 		ImGui::DragFloat(u8"空の明るさ", &skyMap->sky_intensity, 0.001f, 0.0f, 1.0f);
@@ -374,6 +390,7 @@ void SceneRenderEnv::EndScene(const RenderContext& rc)
 void SceneRenderEnv::Present(const RenderContext& rc)
 {
 	ID3D11DeviceContext* dc = rc.deviceContext;
+	ID3D11Device* device = Graphics::Instance().GetDevice();
 
 	// ブルーム設定
 	ID3D11ShaderResourceView* shader_resource_views[] =
@@ -388,6 +405,18 @@ void SceneRenderEnv::Present(const RenderContext& rc)
 	dc->OMSetBlendState(rc.renderState->GetBlendState(BlendState::Opaque), nullptr, 0xFFFFFFFF);
 	dc->OMSetDepthStencilState(rc.renderState->GetDepthStencilState(DepthState::TestAndWrite), 0);
 
+	// カラーフィルターをセットする
+	ColorFilter filter{};
+	filter.hueShift   = color_filter_parameter.x;
+	filter.saturation = color_filter_parameter.y;
+	filter.brightness = color_filter_parameter.z;
+	filter.splitStrength = splitStrength;
+	filter.shadowColor = shadowColor;
+	filter.highlightColor = highlightColor;
+	dc->UpdateSubresource(color_filter_constant_buffer.Get(), 0, nullptr, &filter, 0, 0);
+	dc->PSSetConstantBuffers(10, 1, color_filter_constant_buffer.GetAddressOf());
+
+	// 画面に描く
 	bloomer->set_constant_buffer(dc);
 	bit_block_transfer->blit(dc, shader_resource_views, 0, 3, pixel_shaders[0].Get());
 
