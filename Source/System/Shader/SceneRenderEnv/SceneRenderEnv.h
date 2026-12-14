@@ -46,8 +46,8 @@ private:
 
 	// PBR調整用
 	float pbrMetalness = 0.0f;
-	float pbrRoughness = 0.0f;
-	float ambientIntensity = 0.01f;
+	float pbrRoughness = 0.03f;
+	float ambientIntensity = 0.1f;
 
 	// ライト
 	LightManager lightManager;
@@ -69,7 +69,7 @@ private:
 
 	// ブルーム
 	std::unique_ptr<bloom> bloomer;
-	float bloom_extraction = 2.2f;
-	float bloom_intensity  = 1.0f;
-	float bloom_exposure   = 1.0f;
+	float bloom_extraction = 4.16f;
+	float bloom_intensity  = 1.32f;
+	float bloom_exposure   = 2.0f;
 };

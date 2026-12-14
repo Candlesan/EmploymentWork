@@ -133,7 +133,8 @@ struct NodeConfig
 	int scaleUniformEndSpeed = static_cast<int>(SpeedType::Linear);		// 生存時間が終わるにつれての速度
 
 	// --- カラー --- 
-	ColorMode colorMode = ColorMode::Fixed;
+	ColorMode colorMode = ColorMode::Fixed;								// 色の出し方
+	float emissive = 1.0f;												// エミッシブ倍率
 	DirectX::XMFLOAT4 color = { 1.0f, 1.0f, 1.0f, 1.0f };				// 基本色
 	DirectX::XMFLOAT4 colorMin = { 1.0f, 1.0f, 1.0f, 1.0f };			// カラーの最小値（ランダム用）
 	DirectX::XMFLOAT4 colorMax = { 1.0f, 1.0f, 1.0f, 1.0f };			// カラーの最大値（ランダム用）

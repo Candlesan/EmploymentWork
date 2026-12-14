@@ -119,6 +119,7 @@ void EffectConfig::Save(const std::string& filePath)
         // êF
         n["color"] = { node.color.x, node.color.y, node.color.z, node.color.w };
         n["colorMode"] = static_cast<int>(node.colorMode);
+        n["emissive"] = node.emissive;
         n["colorMin"] = { node.colorMin.x, node.colorMin.y, node.colorMin.z, node.colorMin.w };
         n["colorMax"] = { node.colorMax.x, node.colorMax.y, node.colorMax.z, node.colorMax.w };
         n["colorStartMin"] = { node.colorStartMin.x, node.colorStartMin.y, node.colorStartMin.z, node.colorStartMin.w };
@@ -326,6 +327,7 @@ void EffectConfig::Load(const std::string& filePath)
                 if (nodeJson.find("colorEndMax") != nodeJson.end()) node.colorEndMax = { nodeJson["colorEndMax"][0], nodeJson["colorEndMax"][1], nodeJson["colorEndMax"][2], nodeJson["colorEndMax"][3] };
                 node.colorStartSpeed = nodeJson.value("colorStartSpeed", 0.0f);
                 node.colorEndSpeed = nodeJson.value("colorEndSpeed", 0.0f);
+                node.emissive = nodeJson.value("emissive", 1.0f);
 
                 // ê∂ê¨ï˚ñ@
                 node.emitShape = nodeJson.value("emitShape", 0);

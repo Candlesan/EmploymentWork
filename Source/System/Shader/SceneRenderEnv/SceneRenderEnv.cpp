@@ -32,7 +32,7 @@ void SceneRenderEnv::Initialize()
 
 	light.direction = CalcLightDirection(); // 斜め上から
 	light.color = { 0.25f, 0.8f, 0.9f }; // 青白い色
-	light.intensity = 3.3f;
+	light.intensity = 4.7f;
 
 	lightManager.SetDirectionalLight(light);
 	lightManager.Load(LightManager::LightsFilePath);
@@ -314,7 +314,7 @@ void SceneRenderEnv::DrawGUI()
 	{
 		ImGui::DragFloat(u8"ブローム抽出閾値", &bloom_extraction, 0.01f, +0.0f, +5.0f);
 		ImGui::DragFloat(u8"ブローム強度", &bloom_intensity, 0.01f, +0.0f, +5.0f);
-		ImGui::DragFloat(u8"露出", &bloom_exposure, 0.01f, 0.0f, 1.0f);
+		ImGui::DragFloat(u8"露出", &bloom_exposure, 0.01f, 0.0f, 5.0f);
 
 		bloomer->bloom_extraction_threshold = bloom_extraction;
 		bloomer->bloom_intensity = bloom_intensity;

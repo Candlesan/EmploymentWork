@@ -474,6 +474,9 @@ void EffectEditor::DrawNodeInspector(NodeConfig& node)
             }
             ImGui::Separator();
 
+            // エミッシブ倍率
+            ImGui::DragFloat(u8"エミッシブ倍率", &node.emissive, 0.1f);
+
             // 配置方法
             const char* billboardItems[] = { u8"なし", u8"ビルボード", u8"速度方向に伸ばす" };
             ImGui::Combo(u8"ビルボード##Particle", &node.billboardType, billboardItems, IM_ARRAYSIZE(billboardItems));

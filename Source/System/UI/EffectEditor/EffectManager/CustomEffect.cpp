@@ -1037,6 +1037,11 @@ DirectX::XMFLOAT4 CustomEffect::ComputeNodeColor(const RuntimeNode& node) const
     }
 
     finalColor.w *= alpha; // ← フェードを透明度に掛ける
+
+    finalColor.x *= node.config.emissive;
+    finalColor.y *= node.config.emissive;
+    finalColor.z *= node.config.emissive;
+
     return finalColor;
 }
 
@@ -1209,6 +1214,13 @@ void CustomEffect::EmitNode(RuntimeNode& node, float lifeOffset)
             | (node.config.colorEndSpeed << 4);
 
         // 色
+        auto applyEmissive = [&](DirectX::XMFLOAT4& c)
+        {
+            c.x *= node.config.emissive;
+            c.y *= node.config.emissive;
+            c.z *= node.config.emissive;
+        };
+
         switch (node.config.colorMode)
         {
         case ColorMode::Fixed: // 固定
@@ -1232,7 +1244,6 @@ void CustomEffect::EmitNode(RuntimeNode& node, float lifeOffset)
             data.color_param.x = -1.0f;
             data.color_param.y = life;
 
-
             break;
 
         case ColorMode::Easing: // イージング
@@ -1251,10 +1262,12 @@ void CustomEffect::EmitNode(RuntimeNode& node, float lifeOffset)
 
             data.color_param.x = colorEasingSpeed;
             data.color_param.y = life;
-
             break;
         }
         }
+
+        applyEmissive(data.start_color);
+        applyEmissive(data.end_color);
 
         node.particleManager->Emit(data);
     }

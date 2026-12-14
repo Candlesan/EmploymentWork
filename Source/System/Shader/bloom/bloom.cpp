@@ -175,7 +175,7 @@ void bloom::make(ID3D11DeviceContext* immediate_context, ID3D11ShaderResourceVie
 		for (size_t i = 0; i < kawase_iterations; ++i)
 		{
 			kawase_constants kc{};
-			kc.kawase_offset = static_cast<float>(i + 1);
+			kc.kawase_offset = static_cast<float>(i);
 			immediate_context->UpdateSubresource(kawase_constant_buffer.Get(), 0, 0, &kc, 0, 0);
 			immediate_context->PSSetConstantBuffers(9, 1, kawase_constant_buffer.GetAddressOf());
 

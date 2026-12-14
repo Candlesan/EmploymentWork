@@ -48,7 +48,7 @@ public:
 	float bloom_intensity            = 1.0f; // ブルームの強度（光の広がりの強さ）
 	float exposure                   = 1.0f; // 露出補正値（トーンマッピング・輝度調整用）
 	static const size_t downsampled_count = 5; // ぼかし処理を行う縮小段階数（1/1 ～ 1/32 の6段階）
-	static const size_t kawase_iterations = 3; // 各段のブラー回数
+	static const size_t kawase_iterations = 1; // 各段のブラー回数
 
 private:
 	std::unique_ptr<fullscreen_quad> bit_block_transfer; // 画面全体へのポストプロセス描画用クワッド

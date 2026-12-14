@@ -27,5 +27,5 @@ float4 main(float4 position : SV_POSITION, float2 texcoord : TEXCOORD) : SV_TARG
     
     float3 large = large_tex.Sample(sampler_states[LINEAR_BORDER_BLACK], texcoord).rgb;
     
-	return float4(large + c, 1.0f);
+	return float4(large * 0.5f + c, 1.0f);
 }
