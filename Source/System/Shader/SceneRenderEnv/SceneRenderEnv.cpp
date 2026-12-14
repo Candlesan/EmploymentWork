@@ -32,7 +32,7 @@ void SceneRenderEnv::Initialize()
 
 	light.direction = CalcLightDirection(); // 斜め上から
 	light.color = { 0.25f, 0.8f, 0.9f }; // 青白い色
-	light.intensity = 4.7f;
+	light.intensity = 1.0f;
 
 	lightManager.SetDirectionalLight(light);
 	lightManager.Load(LightManager::LightsFilePath);
@@ -60,7 +60,8 @@ void SceneRenderEnv::Initialize()
 
 	// 自作エフェクトマネージャー初期化
 	CustomEffectManager::Instance().Initialize(device);
-	// シングルトンなので、リトライ前のゲームで出ていたエフェクト（防御魔法など）が残らないように消す
+
+	// シングルトンなので、リトライ前のゲームで出ていたエフェクトが残らないように消す
 	CustomEffectManager::Instance().StopAll();
 
 	// ステージの常時エフェクト（StopAllの後で再生する）
@@ -68,7 +69,7 @@ void SceneRenderEnv::Initialize()
 	CustomEffectManager::Instance().LoadEffectConfig("MoonStone_Light", "Data/Json/Effect/MoonStone_Light.json");
 	CustomEffectManager::Instance().LoadEffectConfig("Star", "Data/Json/Effect/Star.json");
 	CustomEffectManager::Instance().PlayEffect(
-		"StageMana", { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { 1.0f, 1.0f, 1.0f });
+		"StageMana", { 0.0f, 30.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { 1.0f, 1.0f, 1.0f });
 	CustomEffectManager::Instance().PlayEffect(
 		"MoonStone_Light", { -1.1, 1.0f, -0.9f }, { 0.0f, 0.0f, 0.0f }, { 1.0f, 1.0f, 1.0f });
 	CustomEffectManager::Instance().PlayEffect(

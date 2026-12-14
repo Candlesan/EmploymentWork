@@ -266,9 +266,9 @@
             "burstSpeedMax": 1.0,
             "burstSpeedMin": 0.0,
             "color": [
-                9.921568870544434,
-                10.0,
-                8.0,
+                1.0,
+                1.0,
+                0.7098039388656616,
                 1.0
             ],
             "colorEndMax": [
@@ -317,7 +317,7 @@
             "distortionPower": 0.0,
             "drag": 0.0,
             "duration": 1.0,
-            "emissive": 10.800000190734863,
+            "emissive": 2.0,
             "emitCount": 1,
             "emitShape": 0,
             "fadeInEndSpeed": 3,
@@ -489,7 +489,7 @@
             ],
             "spriteType": 0,
             "stretchScale": 0.10000000149011612,
-            "texturePath": "Data\\Sprite\\Particle\\texture\\star_03.png",
+            "texturePath": "Data\\Sprite\\Particle\\texture\\circle3.png",
             "trailAlign": 0,
             "trailEnable": false,
             "trailInterval": 0.019999999552965164,

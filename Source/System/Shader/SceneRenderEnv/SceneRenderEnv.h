@@ -24,11 +24,11 @@ private:
 		DirectX::XMFLOAT4 highlightColor; // 明部の色
 	};
 	Microsoft::WRL::ComPtr<ID3D11Buffer> color_filter_constant_buffer;
-	DirectX::XMFLOAT4 color_filter_parameter{ 0.0f, 1.0f, 1.0f, 0.0f };
+	DirectX::XMFLOAT4 color_filter_parameter{ 0.0f, 1.1f, 1.0f, 0.0f };
 
-	float	splitStrength = 0.0f; // スプリットトーンの強さ
-	DirectX::XMFLOAT4 shadowColor{ 0.5f, 0.5f, 0.5f, 1.0f };
-	DirectX::XMFLOAT4 highlightColor{ 0.5f, 0.5f, 0.5f, 1.0f };
+	float	splitStrength = 0.15; // スプリットトーンの強さ
+	DirectX::XMFLOAT4 shadowColor{ 0.82, 0.83f, 0.55f, 1.0f };
+	DirectX::XMFLOAT4 highlightColor{ 0.79f, 0.65f, 0.13f, 1.0f };
 
 public:
 	SceneRenderEnv();
@@ -63,13 +63,13 @@ private:
 
 	// PBR調整用
 	float pbrMetalness = 0.0f;
-	float pbrRoughness = 0.03f;
-	float ambientIntensity = 0.1f;
+	float pbrRoughness = -0.2f;
+	float ambientIntensity = 0.01f;
 
 	// ライト
 	LightManager lightManager;
-	float lightYaw = 36.0f;   // 方位角（度）  0〜360
-	float lightPitch = 40.0;  // 仰角（度）   0=地平線, 90=真上
+	float lightYaw = 35.769f;   // 方位角（度）  0〜360
+	float lightPitch = 60.731;  // 仰角（度）   0=地平線, 90=真上
 
 	// シャドウマップ
 	ShadowMapData stageShadowData;

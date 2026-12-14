@@ -84,12 +84,12 @@ void SceneGame::Initialize()
 
 	// ライト設定
 	playerLight.color = { 1, 1, 1 };   // 白色
-	playerLight.intensity = 5.0f;
-	playerLight.range = 6.65f;
+	playerLight.intensity = 1.0f;
+	playerLight.range = 20.0f;
 
 	enemyLight.color = { 1, 1, 1 }; // 黄色
 	enemyLight.intensity = 5.0f;
-	enemyLight.range = 6.65f;
+	enemyLight.range = 20.0f;
 
 	// キャラクターの影の設定
 	characterShadowAttenuation = 0;

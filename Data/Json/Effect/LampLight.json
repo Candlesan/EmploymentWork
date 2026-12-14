@@ -2,18 +2,18 @@
     "effectName": "NewEffect",
     "nodes": [
         {
-            "IsFadeIn": false,
-            "IsFadeOut": false,
+            "IsFadeIn": true,
+            "IsFadeOut": true,
             "attractStrength": 0.0,
             "billboardType": 1,
             "blendMode": 1,
             "burstSpeedMax": 1.0,
             "burstSpeedMin": 0.0,
             "color": [
-                0.4864864945411682,
+                0.48627451062202454,
                 1.0,
-                0.9938867688179016,
-                0.42352941632270813
+                0.9921568632125854,
+                0.19607843458652496
             ],
             "colorEndMax": [
                 1.0,
@@ -66,14 +66,14 @@
             "emitShape": 0,
             "fadeInEndSpeed": 3,
             "fadeInStartSpeed": 3,
-            "fadeInTime": 0.0,
+            "fadeInTime": 0.30000001192092896,
             "fadeOutEndSpeed": 3,
             "fadeOutStartSpeed": 3,
-            "fadeOutTime": 0.0,
+            "fadeOutTime": 0.30000001192092896,
             "id": 1,
             "isDistortion": false,
             "isLoop": true,
-            "lifeTime": 1.0,
+            "lifeTime": 3.0,
             "lifeTimeRandom": 0.0,
             "lightIntensity": 1.0,
             "lightRange": 1.0,
@@ -216,7 +216,7 @@
                 0.0
             ],
             "screenDistortionPower": 0.0,
-            "spawnInterval": 1.0,
+            "spawnInterval": 3.0,
             "spawnIntervalRandom": 0.0,
             "spiralAperture": 0.4000000059604645,
             "spiralDivision": 64,
