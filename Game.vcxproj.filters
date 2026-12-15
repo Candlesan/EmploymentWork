@@ -1089,7 +1089,7 @@
       <Filter>Source\GamepPlay\Object\Magic\MagicType\InterceptMagic</Filter>
     </ClCompile>
     <ClCompile Include="Source\System\Shader\Fog\Fog.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\System\Shader\Fog</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -1153,6 +1153,9 @@
     </None>
     <None Include="Shader\Fog\Fog.hlsli">
       <Filter>Shader\Fog</Filter>
+    </None>
+    <None Include="Shader\Particle\soft_particle.hlsli">
+      <Filter>Shader\Particle</Filter>
     </None>
   </ItemGroup>
   <ItemGroup>

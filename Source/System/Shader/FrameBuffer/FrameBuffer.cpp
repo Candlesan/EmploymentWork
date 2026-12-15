@@ -1,4 +1,3 @@
-// UNIT.32
 #include "framebuffer.h"
 #include "System/Core/Misc.h"
 
@@ -50,6 +49,11 @@ framebuffer::framebuffer(ID3D11Device* device, uint32_t width, uint32_t height, 
 		hr = device->CreateDepthStencilView(depth_stencil_buffer.Get(), &depth_stencil_view_desc, depth_stencil_view.GetAddressOf());
 		_ASSERT_EXPR(SUCCEEDED(hr), HRTrace(hr));
 
+		// ソフトパーティクル用深度バッファ
+		depth_stencil_view_desc.Flags = D3D11_DSV_READ_ONLY_DEPTH | D3D11_DSV_READ_ONLY_STENCIL;
+		hr = device->CreateDepthStencilView(depth_stencil_buffer.Get(), &depth_stencil_view_desc, read_only_depth_stencil_view.GetAddressOf());
+		_ASSERT_EXPR(SUCCEEDED(hr), HRTrace(hr));
+
 		shader_resource_view_desc.Format = DXGI_FORMAT_R24_UNORM_X8_TYPELESS;
 		shader_resource_view_desc.ViewDimension = D3D11_SRV_DIMENSION_TEXTURE2D;
 		hr = device->CreateShaderResourceView(depth_stencil_buffer.Get(), &shader_resource_view_desc, shader_resource_views[1].GetAddressOf());
@@ -63,6 +67,7 @@ framebuffer::framebuffer(ID3D11Device* device, uint32_t width, uint32_t height, 
 	viewport.TopLeftX = 0.0f;
 	viewport.TopLeftY = 0.0f;
 }
+
 void framebuffer::clear(ID3D11DeviceContext* immediate_context, float r, float g, float b, float a, float depth)
 {
 	float color[4]{ r, g, b, a };
@@ -72,6 +77,7 @@ void framebuffer::clear(ID3D11DeviceContext* immediate_context, float r, float g
 		immediate_context->ClearDepthStencilView(depth_stencil_view.Get(), D3D11_CLEAR_DEPTH, depth, 0);
 	}
 }
+
 void framebuffer::activate(ID3D11DeviceContext* immediate_context)
 {
 	viewport_count = D3D11_VIEWPORT_AND_SCISSORRECT_OBJECT_COUNT_PER_PIPELINE;
@@ -81,6 +87,7 @@ void framebuffer::activate(ID3D11DeviceContext* immediate_context)
 	immediate_context->RSSetViewports(1, &viewport);
 	immediate_context->OMSetRenderTargets(1, render_target_view.GetAddressOf(), depth_stencil_view.Get());
 }
+
 void framebuffer::deactivate(ID3D11DeviceContext* immediate_context)
 {
 	immediate_context->RSSetViewports(viewport_count, cached_viewports);

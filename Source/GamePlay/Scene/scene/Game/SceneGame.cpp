@@ -532,13 +532,16 @@ void SceneGame::Render()
 		// エフェクト描画 (Effekseer)
 		EffectManager::Instance().Render(camera.GetView(), camera.GetProjection());
 
-		// エフェクト描画 (自作エフェクトエディター)
-		effectEditor->Render(rc, modelRenderer);
-		effectEditor->RenderMeshVFX(modelRenderer);
+		sceneRender.RenderEffect(rc, [&]() {
+			// エフェクト描画 (自作エフェクトエディター)
+			effectEditor->Render(rc, modelRenderer);
+			effectEditor->RenderMeshVFX(modelRenderer);
 
-		// エフェクト描画 (ゲーム実行時)
-		CustomEffectManager::Instance().Render(rc);
-		CustomEffectManager::Instance().RenderMeshVFX(modelRenderer);
+			// エフェクト描画 (ゲーム実行時)
+			CustomEffectManager::Instance().Render(rc);
+			CustomEffectManager::Instance().RenderMeshVFX(modelRenderer);
+		});
+
 
 		// 歪み
 		sceneRender.RenderDistortion(rc, [&]() {

@@ -170,8 +170,11 @@ void SceneTitle::Render()
 		stage->Render(rc, modelRenderer);
 		modelRenderer->Render(rc);
 		sceneRender.SkyRender(rc);                         // ‹ó
-		CustomEffectManager::Instance().Render(rc);
-		CustomEffectManager::Instance().RenderMeshVFX(modelRenderer);
+
+		sceneRender.RenderEffect(rc, [&]() {
+			CustomEffectManager::Instance().Render(rc);
+			CustomEffectManager::Instance().RenderMeshVFX(modelRenderer);
+		});
 	}
 	sceneRender.EndScene(rc);
 	sceneRender.Present(rc);

@@ -13,6 +13,7 @@ public:
 
 	Microsoft::WRL::ComPtr<ID3D11RenderTargetView> render_target_view;
 	Microsoft::WRL::ComPtr<ID3D11DepthStencilView> depth_stencil_view;
+	Microsoft::WRL::ComPtr<ID3D11DepthStencilView> read_only_depth_stencil_view;
 	Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> shader_resource_views[2];
 	D3D11_VIEWPORT viewport;
 

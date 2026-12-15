@@ -23,8 +23,12 @@ float fog_density_distribution(float3 d, float3 o, float b, float c )
     // CrytekiƒQ[ƒ€‰ïŽÐj‚Ì˜_•¶‚ÌŒöŽ®
     // ‹——£‚Æ‚‚³‚ð“ü‚ê‚é‚Æ–¶‚Ì”Z‚³(0`1)‚Å•Ô‚Á‚Ä‚­‚é
     float f = 0;
-    f = b * exp(-c * o.y) * length(d) * (1.0 - exp(-c * d.y)) / (c * d.y);
-    return max(0.0, 1.0 - exp(-f));
+    
+    // 0œŽZ
+    float k = c * d.y;
+    float h = (abs(k) > 0.0001f) ? (1.0f - exp(-k)) / k : 1.0f;
+    f = b * exp(-c * o.y) * length(d) * h;
+    return saturate(1.0 - exp(-f));
 }
 
 float3 CulcFog(float3 color, float2 uv, float depth)
@@ -49,10 +53,6 @@ float3 CulcFog(float3 color, float2 uv, float depth)
     const float c = fog_height_falloff;    
     float f = fog_density_distribution(d, o, b, c); // –¶‚Ì”Z‚³
     
-    float k = c * d.y;
-    float h = (abs(k) > 0.0001f) ? (1.0f - exp(-k)) / k : 1.0f;
-    f = b * exp(-c * o.y) * length(d) * h;
-
 #if 1
     const float distance = length(d);
 

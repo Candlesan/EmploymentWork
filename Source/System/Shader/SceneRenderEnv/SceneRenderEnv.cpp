@@ -79,11 +79,17 @@ void SceneRenderEnv::Initialize()
 	CustomEffectManager::Instance().PlayEffect(
 		"Star", { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { 1.0f, 1.0f, 1.0f });
 
-	// カラーフィルター定数バッファ
+	// カラーフィルター用定数バッファ
 	GpuResourceUtils::CreateConstantBuffer(
 		device,
 		sizeof(ColorFilter),
 		color_filter_constant_buffer.GetAddressOf());
+
+	// ソフトパーティクル用定数バッファ
+	GpuResourceUtils::CreateConstantBuffer(
+		device,
+		sizeof(SoftParticle),
+		softParticleConstantBuffer.GetAddressOf());
 }
 
 void SceneRenderEnv::Update(float elapsedTime)
@@ -182,6 +188,42 @@ void SceneRenderEnv::RenderStageShadow(
 	//変更したカメラの情報を元に戻す
 	camera.ResetCamera();
 }
+
+// エフェクト描画
+void SceneRenderEnv::RenderEffect(const RenderContext& rc, const std::function<void()>& drawFunc)
+{
+	ID3D11DeviceContext* dc = rc.deviceContext;
+
+	// 「読むだけ」の深度に変える
+	dc->OMSetRenderTargets(1,
+		framebuffers[0]->render_target_view.GetAddressOf(),
+		framebuffers[0]->read_only_depth_stencil_view.Get());
+
+	// 深度をシェーダーに渡す
+	dc->PSSetShaderResources(10, 1, framebuffers[0]->shader_resource_views[1].GetAddressOf());
+
+	// ソフトパーティクル
+	SoftParticle soft{};
+	const DirectX::XMFLOAT4X4& P = rc.camera->GetProjection();
+	soft.projA = P._33;
+	soft.projB = P._43;
+	soft.SoftDistance = softDistance;
+	dc->UpdateSubresource(softParticleConstantBuffer.Get(), 0, nullptr, &soft, 0, 0);
+	dc->PSSetConstantBuffers(3, 1, softParticleConstantBuffer.GetAddressOf());
+
+	// エフェクト描画
+	drawFunc();
+
+	// 読む用を外す
+	ID3D11ShaderResourceView* nullSRV = nullptr;
+	dc->PSSetShaderResources(10, 1, &nullSRV);
+
+	// 深度SRVを外す
+	dc->OMSetRenderTargets(1,
+		framebuffers[0]->render_target_view.GetAddressOf(),
+		framebuffers[0]->depth_stencil_view.Get()); // シーンの深度を使う
+}
+
 
 // 歪み処理
 void SceneRenderEnv::RenderDistortion(const RenderContext& rc, const std::function<void()>& drawFunc)
@@ -306,14 +348,14 @@ void SceneRenderEnv::DrawGUI()
 		}
 	}
 
-	if (ImGui::CollapsingHeader(u8"PBR（物理ベース）", ImGuiTreeNodeFlags_DefaultOpen))
+	if (ImGui::CollapsingHeader(u8"PBR（物理ベース）"))
 	{
 		ImGui::DragFloat(u8"金属度", &pbrMetalness, 0.01f, -1.0f, 1.0f);
 		ImGui::DragFloat(u8"粗さ", &pbrRoughness, 0.01f, -1.0f, 1.0f);
 		ImGui::DragFloat(u8"環境光の強さ", &ambientIntensity, 0.1f, 0.0f, 10.0f);
 	}
 
-	if (ImGui::CollapsingHeader(u8"カラーフィルター", ImGuiTreeNodeFlags_DefaultOpen))
+	if (ImGui::CollapsingHeader(u8"カラーフィルター"))
 	{
 		ImGui::DragFloat(u8"色彩", &color_filter_parameter.x, 0.01f, 0.0f, 360.0f);
 		ImGui::DragFloat(u8"彩度", &color_filter_parameter.y, 0.01f, 0.0f, 2.0f);
@@ -323,14 +365,19 @@ void SceneRenderEnv::DrawGUI()
 		ImGui::ColorEdit4(u8"明部の色", &highlightColor.x);
 	}
 
-	if (ImGui::CollapsingHeader(u8"スカイマップ", ImGuiTreeNodeFlags_DefaultOpen))
+	if (ImGui::CollapsingHeader(u8"スカイマップ"))
 	{
 		ImGui::DragFloat(u8"空の明るさ", &skyMap->sky_intensity, 0.001f, 0.0f, 1.0f);
 	}
 
 	fog->DrawGUI();
 
-	if (ImGui::CollapsingHeader(u8"ステージの影", ImGuiTreeNodeFlags_DefaultOpen))
+	if (ImGui::CollapsingHeader(u8"ソフトパーティクル"))
+	{
+		ImGui::DragFloat(u8"消え始める距離", &softDistance, 0.01f);
+	}
+
+	if (ImGui::CollapsingHeader(u8"ステージの影"))
 	{
 		ImGui::DragFloat(u8"影の減衰##stage", &stageShadowAttenuation, 0.001f, 0.0f, 1.0f);
 		ImGui::DragFloat(u8"シャドウバイアス##stage", &stageShadowBias, 0.001f, 0.0f, 1.0f);
@@ -339,7 +386,7 @@ void SceneRenderEnv::DrawGUI()
 		ImGui::Image(stageShadowMap->GetShaderResourceView(), { 256, 256 }, { 0, 0 }, { 1, 1 }, { 1, 1, 1, 1 });
 	}
 
-	if (ImGui::CollapsingHeader(u8"ブルーム", ImGuiTreeNodeFlags_DefaultOpen))
+	if (ImGui::CollapsingHeader(u8"ブルーム"))
 	{
 		ImGui::DragFloat(u8"ブローム抽出閾値", &bloom_extraction, 0.01f, +0.0f, +5.0f);
 		ImGui::DragFloat(u8"ブローム強度", &bloom_intensity, 0.01f, +0.0f, +5.0f);

@@ -15,6 +15,7 @@ class Fog;
 class SceneRenderEnv
 {
 private:
+	// カラーフィルター
 	struct ColorFilter
 	{
 		float	hueShift;	// 色相調整
@@ -31,6 +32,17 @@ private:
 	DirectX::XMFLOAT4 shadowColor{ 0.82, 0.83f, 0.55f, 1.0f };
 	DirectX::XMFLOAT4 highlightColor{ 0.79f, 0.65f, 0.13f, 1.0f };
 
+	// ソフトパーティクル
+	struct SoftParticle
+	{
+		float projA; // 深度を距離に戻す用
+		float projB; 
+		float SoftDistance; // 何メートル掛けて薄くするか
+		float pad;
+	};
+	Microsoft::WRL::ComPtr<ID3D11Buffer> softParticleConstantBuffer;
+	float softDistance = 1.0f;
+
 public:
 	SceneRenderEnv();
 	~SceneRenderEnv();
@@ -40,24 +52,32 @@ public:
 
 	void Update(float elapsedTime);
 
+	// 影描画
 	void RenderStageShadow(const DirectX::XMFLOAT3& volumeMin,
 						   const DirectX::XMFLOAT3& volumeMax,
 		                   const std::function<void(const RenderContext&)>& drawCasters);
 
+	// エフェクト描画
+	void RenderEffect(const RenderContext& rc, const std::function<void()>& drawFunc);
+
+	// 歪み描画
 	void RenderDistortion(const RenderContext& rc, const std::function<void()>& drawFunc);
 
 	void DrawGUI();
 
 	void OnResize(float w, float h);
-	void InvalidateShadow() { stageShadowRendered = false; }
 
-	void BeginScene(const RenderContext& rc);
-	void EndScene(const RenderContext& rc);
-	void Present(const RenderContext& rc);
+	// ポストエフェクト
+	void BeginScene(const RenderContext& rc); // 開始
+	void EndScene(const RenderContext& rc);   // 終了
+	void Present(const RenderContext& rc);    // 描画
 
+	// ゲッター・セッター
 	void SetupRenderContext(RenderContext& rc);
 	LightManager& GetLightManager() { return lightManager; }
 	float GetStageRadius() const { return stageRadius; }
+	void InvalidateShadow() { stageShadowRendered = false; }
+
 private:
 	DirectX::XMFLOAT3 CalcLightDirection() const;
 
