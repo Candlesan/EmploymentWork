@@ -35,7 +35,6 @@ framebuffer::framebuffer(ID3D11Device* device, uint32_t width, uint32_t height, 
 	hr = device->CreateShaderResourceView(render_target_buffer.Get(), &shader_resource_view_desc, shader_resource_views[0].GetAddressOf());
 	_ASSERT_EXPR(SUCCEEDED(hr), HRTrace(hr));
 
-	// BLOOM
 	if (has_depthstencil)
 	{
 		Microsoft::WRL::ComPtr<ID3D11Texture2D> depth_stencil_buffer;

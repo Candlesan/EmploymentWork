@@ -1,6 +1,7 @@
 #include "fullscreen_quad.hlsli"
-#include "../bloom/bloom.hlsli"
 #include "shading_functions.hlsli"
+#include "../bloom/bloom.hlsli"
+#include "../Fog/Fog.hlsli"
 
 #define POINT 0
 #define LINEAR 1
@@ -8,7 +9,7 @@
 #define LINEAR_BORDER_BLACK 3
 #define LINEAR_BORDER_WHITE 4
 SamplerState sampler_states[5] : register(s0);
-Texture2D texture_maps[3] : register(t0); // t0:シーン t1:ブルーム t2:歪み
+Texture2D texture_maps[4] : register(t0); // t0:シーン t1:ブルーム t2:歪み t3:霧
 
 // カラーフィルター
 cbuffer ColorFilter : register(b10)
@@ -113,8 +114,11 @@ float4 main(VS_OUT pin) : SV_TARGET
     // 値があったら歪ませる
     float4 color = texture_maps[0].Sample(sampler_states[LINEAR], uv); // LINEARにして滑らかにする
     float4 bloom = texture_maps[1].Sample(sampler_states[LINEAR], uv); // シーンだけずらすと光のにじみがガタつくからずらす
-
-    float3 fragment_color = color.rgb + max(0, bloom.rgb);
+    float depth = texture_maps[3].Sample(sampler_states[POINT], uv).r;
+    
+    float3 fragment_color = CulcFog(color.rgb, uv, depth);
+    fragment_color += max(0, bloom.rgb);
+    
     float alpha = color.a;
 
 	// トーンマップ

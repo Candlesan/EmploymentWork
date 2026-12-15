@@ -78,9 +78,12 @@ void SceneTitle::Update(float elapsedTime)
 	CustomEffectManager::Instance().Update(elapsedTime);
 	CustomEffectManager::Instance().CollectLights(lightManager);
 
+
 	// デバック用のカメラ更新
 	debugCamera->Update();
 	debugCamera->SyncControllerToCamera(camera);
+
+	sceneRender.Update(elapsedTime);
 
 	UIElement* fade = uiCanvas.Find("fade");
 

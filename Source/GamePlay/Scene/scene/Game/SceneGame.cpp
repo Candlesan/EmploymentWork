@@ -423,6 +423,8 @@ void SceneGame::Update(float elapsedTime)
 
 		// UIエディターの更新
 		uiEditor.Update(delta);
+
+		sceneRender.Update(elapsedTime);
 	}
 }
 

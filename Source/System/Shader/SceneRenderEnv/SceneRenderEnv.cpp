@@ -12,6 +12,7 @@
 #include "System/Shader/FrameBuffer/FrameBuffer.h"
 #include "System/Shader/SkyMap/SkyMap.h"
 #include "System/Shader/bloom/bloom.h"
+#include "System/Shader/Fog/Fog.h"
 
 
 #include <imgui.h>
@@ -58,6 +59,9 @@ void SceneRenderEnv::Initialize()
 	bloomer->bloom_extraction_threshold = bloom_extraction;
 	bloomer->exposure = bloom_exposure;
 
+	// 霧初期化
+	fog = std::make_unique<Fog>(device);
+
 	// 自作エフェクトマネージャー初期化
 	CustomEffectManager::Instance().Initialize(device);
 
@@ -80,6 +84,12 @@ void SceneRenderEnv::Initialize()
 		device,
 		sizeof(ColorFilter),
 		color_filter_constant_buffer.GetAddressOf());
+}
+
+void SceneRenderEnv::Update(float elapsedTime)
+{
+	Camera& camera = CameraManager::Instance().GetMainCamera();
+	fog->Update(elapsedTime, camera);
 }
 
 // 空を描画
@@ -318,6 +328,8 @@ void SceneRenderEnv::DrawGUI()
 		ImGui::DragFloat(u8"空の明るさ", &skyMap->sky_intensity, 0.001f, 0.0f, 1.0f);
 	}
 
+	fog->DrawGUI();
+
 	if (ImGui::CollapsingHeader(u8"ステージの影", ImGuiTreeNodeFlags_DefaultOpen))
 	{
 		ImGui::DragFloat(u8"影の減衰##stage", &stageShadowAttenuation, 0.001f, 0.0f, 1.0f);
@@ -396,9 +408,10 @@ void SceneRenderEnv::Present(const RenderContext& rc)
 	// ブルーム設定
 	ID3D11ShaderResourceView* shader_resource_views[] =
 	{
-		framebuffers[0]->shader_resource_views[0].Get(), // シーン
-		bloomer->shader_resource_view(),				 // ブルーム
-		framebuffers[1]->shader_resource_views[0].Get(), // 歪み
+		framebuffers[0]->shader_resource_views[0].Get(), // シーン(t0)
+		bloomer->shader_resource_view(),				 // ブルーム(t1)
+		framebuffers[1]->shader_resource_views[0].Get(), // 歪み(t2)
+		framebuffers[0]->shader_resource_views[1].Get(), // フォグ(t3):深度付き
 	};
 
 	Graphics::Instance().SetRenderTargets();
@@ -417,12 +430,14 @@ void SceneRenderEnv::Present(const RenderContext& rc)
 	dc->UpdateSubresource(color_filter_constant_buffer.Get(), 0, nullptr, &filter, 0, 0);
 	dc->PSSetConstantBuffers(10, 1, color_filter_constant_buffer.GetAddressOf());
 
+	fog->Bind(dc, 2);
+
 	// 画面に描く
 	bloomer->set_constant_buffer(dc);
-	bit_block_transfer->blit(dc, shader_resource_views, 0, 3, pixel_shaders[0].Get());
+	bit_block_transfer->blit(dc, shader_resource_views, 0, 4, pixel_shaders[0].Get());
 
-	ID3D11ShaderResourceView* nullSRVs[] = { nullptr, nullptr, nullptr };
-	dc->PSSetShaderResources(0, 3, nullSRVs);
+	ID3D11ShaderResourceView* nullSRVs[] = { nullptr, nullptr, nullptr, nullptr };
+	dc->PSSetShaderResources(0, 4, nullSRVs);
 }
 
 // 描画情報を設定

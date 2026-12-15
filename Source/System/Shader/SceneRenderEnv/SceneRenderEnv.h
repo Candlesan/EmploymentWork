@@ -10,6 +10,7 @@ class SkyMap;
 class fullscreen_quad;
 class framebuffer;
 class bloom;
+class Fog;
 
 class SceneRenderEnv
 {
@@ -36,6 +37,8 @@ public:
 
 	void Initialize();
 	void SkyRender(const RenderContext& rc);
+
+	void Update(float elapsedTime);
 
 	void RenderStageShadow(const DirectX::XMFLOAT3& volumeMin,
 						   const DirectX::XMFLOAT3& volumeMax,
@@ -89,4 +92,7 @@ private:
 	float bloom_extraction = 4.16f;
 	float bloom_intensity  = 1.32f;
 	float bloom_exposure   = 2.0f;
+
+	// 霧
+	std::unique_ptr<Fog> fog;
 };
