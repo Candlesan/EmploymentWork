@@ -228,6 +228,7 @@
     <ClInclude Include="Source\System\Resource\TextureResourceManager\TextureResourceManager.h" />
     <ClInclude Include="Source\System\Shader\Basic\BasicShader.h" />
     <ClInclude Include="Source\System\Shader\bloom\bloom.h" />
+    <ClInclude Include="Source\System\Shader\ColorFilter\ColorFilter.h" />
     <ClInclude Include="Source\System\Shader\Fog\Fog.h" />
     <ClInclude Include="Source\System\Shader\FrameBuffer\FrameBuffer.h" />
     <ClInclude Include="Source\System\Shader\fullscreen_quad\fullscreen_quad.h" />
@@ -354,6 +355,7 @@
     <ClCompile Include="Source\System\Resource\TextureResourceManager\TextureResourceManager.cpp" />
     <ClCompile Include="Source\System\Shader\Basic\BasicShader.cpp" />
     <ClCompile Include="Source\System\Shader\bloom\bloom.cpp" />
+    <ClCompile Include="Source\System\Shader\ColorFilter\ColorFilter.cpp" />
     <ClCompile Include="Source\System\Shader\Fog\Fog.cpp" />
     <ClCompile Include="Source\System\Shader\FrameBuffer\FrameBuffer.cpp" />
     <ClCompile Include="Source\System\Shader\fullscreen_quad\fullscreen_quad.cpp" />
@@ -381,6 +383,7 @@
     <None Include="packages.config" />
     <None Include="Shader\Basic\Basic.hlsli" />
     <None Include="Shader\Bloom\bloom.hlsli" />
+    <None Include="Shader\ColorFilter\ColorFilter.hlsli" />
     <None Include="Shader\Common\fullscreen_quad.hlsli" />
     <None Include="Shader\Common\physical_based_rendering_functions.hlsli" />
     <None Include="Shader\Common\Scene.hlsli" />

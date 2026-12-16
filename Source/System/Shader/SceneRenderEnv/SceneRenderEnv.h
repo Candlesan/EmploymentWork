@@ -11,27 +11,11 @@ class fullscreen_quad;
 class framebuffer;
 class bloom;
 class Fog;
+class ColorFilter;
 
 class SceneRenderEnv
 {
 private:
-	// カラーフィルター
-	struct ColorFilter
-	{
-		float	hueShift;	// 色相調整
-		float	saturation;	// 彩度調整
-		float	brightness;	// 明度調整
-		float	splitStrength; // スプリットトーンの強さ
-		DirectX::XMFLOAT4 shadowColor; // 暗部の色
-		DirectX::XMFLOAT4 highlightColor; // 明部の色
-	};
-	Microsoft::WRL::ComPtr<ID3D11Buffer> color_filter_constant_buffer;
-	DirectX::XMFLOAT4 color_filter_parameter{ 0.0f, 1.1f, 1.0f, 0.0f };
-
-	float	splitStrength = 0.15; // スプリットトーンの強さ
-	DirectX::XMFLOAT4 shadowColor{ 0.82, 0.83f, 0.55f, 1.0f };
-	DirectX::XMFLOAT4 highlightColor{ 0.79f, 0.65f, 0.13f, 1.0f };
-
 	// ソフトパーティクル
 	struct SoftParticle
 	{
@@ -110,6 +94,9 @@ private:
 	float bloom_extraction = 4.16f;
 	float bloom_intensity  = 1.32f;
 	float bloom_exposure   = 2.0f;
+
+	// カラーフィルター
+	std::unique_ptr<ColorFilter> colorFilter;
 
 	// 霧
 	std::unique_ptr<Fog> fog;

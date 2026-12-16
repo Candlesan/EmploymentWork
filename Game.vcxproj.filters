@@ -304,6 +304,12 @@
     <Filter Include="Shader\Fog">
       <UniqueIdentifier>{e6430036-ef5a-4b40-899b-40457842ea95}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Source\System\Shader\ColorFilter">
+      <UniqueIdentifier>{19c116dc-1d5d-477f-b52e-29294f3c8085}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Shader\ColorFilter">
+      <UniqueIdentifier>{a2141621-6500-4ed1-8e78-27593ebb0a53}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="External\imgui-docking\imconfig.h">
@@ -726,6 +732,9 @@
     <ClInclude Include="Source\System\Shader\Fog\Fog.h">
       <Filter>Source\System\Shader\Fog</Filter>
     </ClInclude>
+    <ClInclude Include="Source\System\Shader\ColorFilter\ColorFilter.h">
+      <Filter>Source\System\Shader\ColorFilter</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="External\imgui-docking\imgui.cpp">
@@ -1091,6 +1100,9 @@
     <ClCompile Include="Source\System\Shader\Fog\Fog.cpp">
       <Filter>Source\System\Shader\Fog</Filter>
     </ClCompile>
+    <ClCompile Include="Source\System\Shader\ColorFilter\ColorFilter.cpp">
+      <Filter>Source\System\Shader\ColorFilter</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />
@@ -1156,6 +1168,9 @@
     </None>
     <None Include="Shader\Particle\soft_particle.hlsli">
       <Filter>Shader\Particle</Filter>
+    </None>
+    <None Include="Shader\ColorFilter\ColorFilter.hlsli">
+      <Filter>Shader\ColorFilter</Filter>
     </None>
   </ItemGroup>
   <ItemGroup>

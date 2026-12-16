@@ -10,6 +10,7 @@
 // シェーダー
 #include "System/Shader/fullscreen_quad/fullscreen_quad.h"
 #include "System/Shader/FrameBuffer/FrameBuffer.h"
+#include "System/Shader/ColorFilter/ColorFilter.h"
 #include "System/Shader/SkyMap/SkyMap.h"
 #include "System/Shader/bloom/bloom.h"
 #include "System/Shader/Fog/Fog.h"
@@ -59,6 +60,9 @@ void SceneRenderEnv::Initialize()
 	bloomer->bloom_extraction_threshold = bloom_extraction;
 	bloomer->exposure = bloom_exposure;
 
+	// カラーフィルター初期化
+	colorFilter = std::make_unique<ColorFilter>(device);
+
 	// 霧初期化
 	fog = std::make_unique<Fog>(device);
 
@@ -81,12 +85,6 @@ void SceneRenderEnv::Initialize()
 		"Star", { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { 1.0f, 1.0f, 1.0f });
 	CustomEffectManager::Instance().PlayEffect(
 		"mist", { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { 1.0f, 1.0f, 1.0f });
-
-	// カラーフィルター用定数バッファ
-	GpuResourceUtils::CreateConstantBuffer(
-		device,
-		sizeof(ColorFilter),
-		color_filter_constant_buffer.GetAddressOf());
 
 	// ソフトパーティクル用定数バッファ
 	GpuResourceUtils::CreateConstantBuffer(
@@ -357,20 +355,12 @@ void SceneRenderEnv::DrawGUI()
 		ImGui::DragFloat(u8"環境光の強さ", &ambientIntensity, 0.1f, 0.0f, 10.0f);
 	}
 
-	if (ImGui::CollapsingHeader(u8"カラーフィルター"))
-	{
-		ImGui::DragFloat(u8"色彩", &color_filter_parameter.x, 0.01f, 0.0f, 360.0f);
-		ImGui::DragFloat(u8"彩度", &color_filter_parameter.y, 0.01f, 0.0f, 2.0f);
-		ImGui::DragFloat(u8"明度", &color_filter_parameter.z, 0.01f, 0.0f, 2.0f);
-		ImGui::DragFloat(u8"スプリットトーンの強さ", &splitStrength, 0.01f);
-		ImGui::ColorEdit4(u8"暗部の色", &shadowColor.x);
-		ImGui::ColorEdit4(u8"明部の色", &highlightColor.x);
-	}
-
 	if (ImGui::CollapsingHeader(u8"スカイマップ"))
 	{
 		ImGui::DragFloat(u8"空の明るさ", &skyMap->sky_intensity, 0.001f, 0.0f, 1.0f);
 	}
+
+	colorFilter->DrawGUI();
 
 	fog->DrawGUI();
 
@@ -464,16 +454,9 @@ void SceneRenderEnv::Present(const RenderContext& rc)
 	dc->OMSetDepthStencilState(rc.renderState->GetDepthStencilState(DepthState::TestAndWrite), 0);
 
 	// カラーフィルターをセットする
-	ColorFilter filter{};
-	filter.hueShift   = color_filter_parameter.x;
-	filter.saturation = color_filter_parameter.y;
-	filter.brightness = color_filter_parameter.z;
-	filter.splitStrength = splitStrength;
-	filter.shadowColor = shadowColor;
-	filter.highlightColor = highlightColor;
-	dc->UpdateSubresource(color_filter_constant_buffer.Get(), 0, nullptr, &filter, 0, 0);
-	dc->PSSetConstantBuffers(10, 1, color_filter_constant_buffer.GetAddressOf());
+	colorFilter->Bind(dc, 10);
 
+	// 霧をセットする
 	fog->Bind(dc, 2);
 
 	// 画面に描く
