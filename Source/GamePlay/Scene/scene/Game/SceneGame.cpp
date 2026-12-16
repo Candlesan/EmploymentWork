@@ -791,9 +791,23 @@ void SceneGame::DrawGUI()
 				ImGui::DragFloat3(u8"エネミーライトの位置", &enemyLightPos.x, 0.01f);
 			}
 
-			if (ImGui::CollapsingHeader(u8"シャドウマップ", ImGuiTreeNodeFlags_DefaultOpen))
+			if (ImGui::CollapsingHeader(u8"キャラクターのリムライト"))
 			{
-				if (ImGui::CollapsingHeader(u8"キャラクター用", ImGuiTreeNodeFlags_DefaultOpen))
+				ImGui::ColorEdit3(u8"プレイヤーのリムライトの色", &playerRimlightColor.x);
+				ImGui::DragFloat(u8"プレイヤーのライトの幅", &playerLightWidth, 0.01f);
+				DirectX::XMFLOAT4 playerRimlight = { playerRimlightColor.x, playerRimlightColor.y, playerRimlightColor.z, playerLightWidth };
+				player.SetRimlight(playerRimlight);
+				ImGui::Separator();
+
+				ImGui::ColorEdit3(u8"エネミーのリムライトの色", &enemyRimlightColor.x);
+				ImGui::DragFloat(u8"エネミーのライトの幅", &enemyLightWidth, 0.01f);
+				DirectX::XMFLOAT4 enemyRimlight = { enemyRimlightColor.x, enemyRimlightColor.y, enemyRimlightColor.z, enemyLightWidth };
+				enemy->SetRimlight(enemyRimlight);
+			}
+
+			if (ImGui::CollapsingHeader(u8"シャドウマップ"))
+			{
+				if (ImGui::CollapsingHeader(u8"キャラクター用"))
 				{
 					ImGui::DragFloat(u8"影の減衰##character", &characterShadowAttenuation, 0.001f, 0.0f, 1.0f);
 					ImGui::DragFloat(u8"シャドウバイアス##character", &characterShadowBias, 0.001f, 0.0f, 1.0f);

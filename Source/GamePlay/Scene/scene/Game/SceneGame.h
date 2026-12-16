@@ -159,6 +159,12 @@ private:
 	std::vector<CameraShot> winShots;
 	std::vector<CameraShot> loseShots;
 
+	// リムライト
+	DirectX::XMFLOAT3 playerRimlightColor = { 0.26f, 0.21f, 0.21f };
+	float playerLightWidth = 3.0f;
+	DirectX::XMFLOAT3 enemyRimlightColor = { 1, 0.98f, 0.49f };
+	float enemyLightWidth = 3.0f;
+
 	// ----- デバック機能 -----
 	bool isDebugPaused		= false;	// 一時停止中か
 	bool stepNextFrame		= false;	// 1フレームだけ進めるか

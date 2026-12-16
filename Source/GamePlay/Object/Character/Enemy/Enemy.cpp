@@ -295,7 +295,7 @@ void Enemy::Render(RenderContext& rc, ModelRenderer* renderer)
 {
 	if (showEnemy)
 	{
-		renderer->Draw(ShaderId::PBR, enemy, dissolve);
+		renderer->Draw(ShaderId::PBR, enemy, dissolve, rimLight);
 	}
 }
 

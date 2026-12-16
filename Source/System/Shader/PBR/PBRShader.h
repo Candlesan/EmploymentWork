@@ -40,6 +40,8 @@ private:
         int hasOcclusionTexture;         
         int hasNormalTexture;            
         float dissolve;
+
+        DirectX::XMFLOAT4 rimLight;
     };
     Microsoft::WRL::ComPtr<ID3D11VertexShader>        vertexShader;
     Microsoft::WRL::ComPtr<ID3D11PixelShader>        pixelShader;

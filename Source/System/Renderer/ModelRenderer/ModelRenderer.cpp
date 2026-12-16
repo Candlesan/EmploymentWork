@@ -36,12 +36,13 @@ ModelRenderer::ModelRenderer(ID3D11Device* device)
 }
 
 // 箱描画
-void ModelRenderer::Draw(ShaderId shaderId, std::shared_ptr<Model> model, float dissolve)
+void ModelRenderer::Draw(ShaderId shaderId, std::shared_ptr<Model> model, float dissolve, const DirectX::XMFLOAT4& rimLight)
 {
 	DrawInfo& drawInfo = drawInfos.emplace_back();
 	drawInfo.shaderId = shaderId;
 	drawInfo.model = model;
 	drawInfo.dissolve = dissolve;
+	drawInfo.rimLight = rimLight;
 }
 
 // 描画実行
@@ -199,6 +200,7 @@ void ModelRenderer::Render(const RenderContext& rc)
 
 		RenderContext localRc = rc;
 		localRc.dissolve = drawInfo.dissolve; // このモデルように差し替える
+		localRc.rimLight = drawInfo.rimLight; // リムライトの値を渡す
 
 		Shader* shader = shaders[static_cast<int>(drawInfo.shaderId)].get();
 		shader->Begin(localRc);

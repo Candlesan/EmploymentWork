@@ -61,6 +61,7 @@ public:
 	// =========================================================================
 	void SetEnemy(Enemy* e) { enemy = e; }
 	void StartDissolve() { isDissolveStart = true; }
+	void SetRimlight(DirectX::XMFLOAT4& light) { rimLight = light; }
 
 	// =========================================================================
 	//  ゲッター
@@ -244,6 +245,7 @@ private:
 	bool deathEffectStarted = false;
 	bool isDissolveStart = false;
 	static constexpr const char* DEATH_BONES[] = { "pelvis", "spine_02", "head", "hand_l", "hand_r" };
+	DirectX::XMFLOAT4 rimLight = { 0.26, 0.21, 0.21, 3.0f };
 
 	// ── デバック ──
 	bool showAnimarionTransitionEditor = true;

@@ -484,8 +484,8 @@ void Player::Render(RenderContext& rc, ModelRenderer* renderer)
 {
 	if (showPlayer)
 	{
-		renderer->Draw(ShaderId::PBR, player, dissolve);
-		renderer->Draw(ShaderId::PBR, weapon.model, dissolve);
+		renderer->Draw(ShaderId::PBR, player, dissolve, rimLight);
+		renderer->Draw(ShaderId::PBR, weapon.model, dissolve, rimLight);
 	}
 
 	// 魔法描画

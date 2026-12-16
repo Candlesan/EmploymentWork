@@ -74,6 +74,7 @@ public:
 	// ── 演出 ──
 	void SetDissolveDelay(float delay) { dissolveDelay = delay; }
 	void StartDissolve() { isDissolveStart = true; }
+	void SetRimlight(DirectX::XMFLOAT4& light) { rimLight = light; }
 
 	// =========================================================================
 	//  ゲッター
@@ -230,7 +231,7 @@ private:
 	bool deathEffectStarted = false;
 	static constexpr const char* DEATH_BONES[] = { "pelvis", "spine_02", "head", "hand_l", "hand_r" };
 	std::vector<EffectHandle> deathEffects;
-
+	DirectX::XMFLOAT4 rimLight = { 1, 0.98, 0.49, 3.0f };
 
 	// ── デバッグ発射用フラグ ──
 	bool onNormalMagic = false;

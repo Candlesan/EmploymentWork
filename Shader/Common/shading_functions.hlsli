@@ -56,11 +56,23 @@ float3 ClacHalfLambert(float3 N, float3 L, float3 C, float3 K)
 // E:視点方向ベクトル(正規化済み)
 // L:入射ベクトル(正規化済み)
 // C :ライト色
-// RimPower : リムライトの強さ(初期値はテキトーなので自分で設定するが吉)
+// RimPower : リムライトの強さ
 float3 CalcRimLight(float3 N, float3 E, float3 L, float3 C, float RimPower = 3.0f)
 {
 	float rim = 1.0f - saturate(dot(N, -E));
 	return  C * pow(rim, RimPower) * saturate(dot(L, -E));
+}
+
+// キャラ用のリムライト
+// N:法線(正規化済み)
+// E:視点方向ベクトル(正規化済み)
+// L:入射ベクトル(正規化済み)
+// C :ライト色
+// RimPower : リムライトの強さ(初期値はテキトーなので自分で設定するが吉
+float3 CharacterRimLight(float3 N, float3 E, float3 C, float RimPower = 3.0f)
+{
+	float rim = 1.0f - saturate(dot(N, -E));
+	return  C * pow(rim, RimPower);
 }
 
 //--------------------------------------------

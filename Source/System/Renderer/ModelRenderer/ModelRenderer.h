@@ -25,7 +25,7 @@ public:
 	~ModelRenderer() {}
 
 	// î†ï`âÊ
-	void Draw(ShaderId shaderId, std::shared_ptr<Model> model, float dissolve = 0.0f);
+	void Draw(ShaderId shaderId, std::shared_ptr<Model> model, float dissolve = 0.0f, const DirectX::XMFLOAT4& rimLight = {0.0f, 0.0f, 0.0f, 0.0f});
 
 	// ï`âÊé¿çs
 	void Render(const RenderContext& rc);
@@ -85,6 +85,7 @@ private:
 		std::shared_ptr<Model>	model;
 		float					distance;
 		float					dissolve = 0.0f;
+		DirectX::XMFLOAT4	    rimLight = {0, 0, 0, 0};
 	};
 
 	struct TransparencyDrawInfo

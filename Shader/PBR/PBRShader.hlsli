@@ -18,7 +18,7 @@ cbuffer MATERIAL_CONSTANT_BUFFER : register(b13)
     float4 materialColor;
     
     float3 emissiveColor;
-    float pad0; // C++‘¤‚Ìpad0‚Æˆê’v‚³‚¹‚é
+    float pad0; 
 
     float4 ambient_color;
 
@@ -36,6 +36,7 @@ cbuffer MATERIAL_CONSTANT_BUFFER : register(b13)
     int hasOcclusionTexture;
     int hasNormalTexture;
     float dissolve;
+    float4 rimLight;
 };
 
 cbuffer SHADOWMAP_CONSTANT_BUFFER : register(b5)

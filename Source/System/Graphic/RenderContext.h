@@ -30,6 +30,7 @@ struct RenderContext
 	float pbrMetalness = 0.0f;
 	float pbrRoughness = 0.0f;
 	float dissolve = 0.0f; // 死亡演出用
+	DirectX::XMFLOAT4 rimLight = { 0, 0, 0, 0 }; // xyz:色 w:細さ
 
 	// IBL用
 	float ambientIntensity = 1.0f; // 環境光の強さ

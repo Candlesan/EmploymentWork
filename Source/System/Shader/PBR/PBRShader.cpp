@@ -113,6 +113,7 @@ void PBRShader::Update(const RenderContext& rc, const Model::Mesh& mesh)
     cbMesh.oclusionStrength = mesh.material->occlusionStrength;
     cbMesh.alphaCutoff = mesh.material->alphaCutoff;
     cbMesh.dissolve = rc.dissolve;
+    cbMesh.rimLight = rc.rimLight;
 
     // テクスチャの有無をシェーダーに伝えるフラグ
     cbMesh.hasBaseColorTexture = mesh.material->baseMap ? 1 : 0;

@@ -235,5 +235,11 @@ float4 main(VS_OUT pin, bool is_front_face : SV_IsFrontFace) : SV_TARGET
         float edge = 1.0f - saturate((noise - dissolve) / 0.05f); // ‚Ó‚¿‚ðŒõ‚ç‚¹‚é
         color += float3(1.0f, 1.0f, 1.0f) * edge * 4.0f; // ‹­‚ß‚É‚·‚é‚Æƒuƒ‹[ƒ€‚ÅŒõ‚é
     }
+    
+    if (rimLight.w > 0.0f)
+    {
+        color += CharacterRimLight(N, V, rimLight.rgb, rimLight.w);
+    }
+    
     return float4(color, base_color.a);
 }
