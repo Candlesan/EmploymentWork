@@ -655,6 +655,7 @@ void Player::DrawGUI()
 			ImGui::Text(u8"X軸 : %f.0", flightBankX);
 			ImGui::Text(u8"Z軸 : %f.0", flightBankZ);
 			ImGui::DragFloat(u8"傾き速度", &bankSpeed, 0.1f);
+			ImGui::DragFloat(u8"目標角度", &bankTarget, 0.01f);
 		}
 		ImGui::End();
 	}
@@ -1988,7 +1989,7 @@ void Player::bank(float elapsedTime)
 	float inputRight = moveVec.x * rightX + moveVec.z * rightZ;
 
 	// 目標の傾き
-	const float maxBank = DirectX::XMConvertToRadians(20.0f);
+	const float maxBank = DirectX::XMConvertToRadians(bankTarget);
 	float targetX = inputForward * maxBank; // 前に倒す
 	float targetZ = -inputRight * maxBank; // 右に倒す
 

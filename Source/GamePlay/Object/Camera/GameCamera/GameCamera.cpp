@@ -169,7 +169,7 @@ void GameCamera::Update(float elapsedTime, const std::vector<Collision::Triangle
 
 	if (isWideFov)
 	{
-		targetFov = maxFov;
+		targetFov = AvoidFov;
 	}
 	else if (playerState.find("AS_Run_") != std::string::npos || playerState.find("AS_Jump_") != std::string::npos)
 	{

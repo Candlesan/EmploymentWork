@@ -53,6 +53,7 @@ private:
 	float maxFov = 65.0f; // Å‘åFOV
 	float targetFov = 0.0f; // –Ú•W‚ÌFOV
 	float fovVelocity = 0.0f; // FOV‚Ì‘¬“x
+	float AvoidFov = 40.0f;
 
 	
 	float radius = 0.2f; // ƒJƒƒ‰‚Ì“–‚½‚è”»’è

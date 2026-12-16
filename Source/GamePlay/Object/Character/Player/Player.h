@@ -194,15 +194,24 @@ private:
 	DirectX::XMFLOAT3 defultTarget = { 0, 0, 0 }; // 初期の狙ってる位置
 
 	// ── IK関係 ──
+
+	// 移動時の腰骨のの回転
 	DirectX::XMFLOAT3 headLocalForward = { 0.0f, 0.0f, 1.0f }; // 頭の向きを保存
 	float previousAngleY = 0.0f; // 前フレームの背骨の傾きを保存
 	float currentBankAngle = 0.0f; // 現在の背骨の傾き
 	float targetSpineAngle = -10.0f; // 目標の腰骨の角度
 	float spineAngleSpeed = 10.0f; // 腰骨の回転速度
+
+	// ルックアット
 	float lookAtWeight = 0.0f; // ルックアットの重み
+
+	// 飛行中の傾き
 	float flightBankX = 0.0f; // 飛行中のX軸の傾き
 	float flightBankZ = 0.0f; // 飛行中のZ軸の傾き
+	float bankTarget = 20.0f; // 目標角度
 	float bankSpeed = 5.0f; // 傾く速度
+
+	// 腕の傾き
 	float armAimWeight = 0.0f;           // 腕を向ける強さ（0～1）
 	float interceptAimHeight = 1.2f;     // 敵のどの高さを狙うか
 	float interceptArmMaxAngle = 90.0f;  // 腕を回せる最大角度

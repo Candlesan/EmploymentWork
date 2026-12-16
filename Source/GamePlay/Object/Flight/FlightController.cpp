@@ -88,7 +88,7 @@ void FlightController::Update(Character* character, float elapsedTime)
 	case FlightMode::Down:
 		character->SetGravity(-9.8f);
 
-		// 地面に着きそうになってるなら飛行状態をOFFにする
+		// 地面に点いているなら飛行状態をOFFにする
 		if (character->IsGround())
 		{
 			currentMode = FlightMode::OFF;
