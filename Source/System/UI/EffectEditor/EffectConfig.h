@@ -221,6 +221,9 @@ struct NodeConfig
 	// [Distortion]
 	bool isDistortion = false;											// 歪みを使うか
 	float screenDistortionPower = 0.0f;									// 歪みの強さ
+
+	// [Soft]
+	float softDistance = 1.0f;											// 壁や床の手前で消える距離
 };
 
 // 1つのVFXアセット

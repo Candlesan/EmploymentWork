@@ -136,6 +136,9 @@ public:
         DirectX::XMFLOAT4 force_vortex;   // xyz:軸, w:強さ
         DirectX::XMFLOAT4 force_attract;  // xyz:中心(ローカル), w:強さ(負で反発)
         DirectX::XMFLOAT4 force_noise;    // x:強さ, y:周波数, z:時間, w:空き
+
+        float soft_distance;
+        DirectX::XMFLOAT3 pad;
     };
 
     //	DispatchIndirect用構造体
@@ -259,6 +262,7 @@ public:
         force_noise = noise;
     }
 
+    void set_soft_distance(float s) { softDistance = s; }
 private:
     UINT num_particles;
     UINT num_emit_particles;
@@ -324,4 +328,6 @@ private:
 
     float systemTime = 0.0f; // このシステムの経過時間
     float aliveUntil = 0.0f; // この時刻までは粒が生きている可能性がある
+
+    float softDistance = 0.3f;
 };

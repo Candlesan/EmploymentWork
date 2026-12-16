@@ -302,7 +302,7 @@ void compute_particle_system::update(ID3D11DeviceContext* immediate_context, Dir
 		constant.force_attract = force_attract;
 		constant.force_noise = force_noise;
 		constant.force_noise.z = noise_time; // z‚ÍŽžŠÔ‚Æ‚µ‚ÄŽg‚¤
-
+		constant.soft_distance = softDistance;
 
 		immediate_context->UpdateSubresource(common_constant_buffer.Get(), 0, nullptr, &constant, 0, 0);
 	}

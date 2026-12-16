@@ -15,7 +15,7 @@ float4 main(PS_IN pin) : SV_TARGET0
     float4 tex = raw;
     tex.rgb = pow(tex.rgb, GammaFactor);
     
-    float fade = SoftFade(pin.position);
+    float fade = SoftFade(pin.position, soft_distance);
     
     if (dissolve_mode == 1) // ’ÊíƒfƒBƒ]ƒ‹ƒu
     {

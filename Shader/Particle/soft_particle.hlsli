@@ -4,8 +4,7 @@ cbuffer SOFT_PARTICLE_CONSTANT_BUFFER : register(b3)
 {
     float projA;
     float projB;
-    float softDistance;
-    float pad;
+    float2 soft_pad;
 };
 
 // 深度(0～1)→カメラからの距離
@@ -16,7 +15,7 @@ float LinearDepth(float depth)
 }
 
 // 壁に近いほど0,離れるほど１
-float SoftFade(float4 position)
+float SoftFade(float4 position, float distance)
 {
     // position.xy：今書いているピクセルの画面上の位置(例：（960.0, 540.5）)
     // int3(position.xy, 0)：整数にして(960, 540, 0)にする。最後の０ミップレベルで０は元の大きさ
@@ -24,5 +23,5 @@ float SoftFade(float4 position)
     // .r：深度は1つの数字だけなので、rを取り出す
     float scene = LinearDepth(scene_depth.Load(int3(position.xy, 0)).r);
     float self = LinearDepth(position.z);
-    return saturate((scene - self) / max(softDistance, 0.001f));
+    return saturate((scene - self) / max(distance, 0.001f));
 }

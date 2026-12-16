@@ -37,11 +37,9 @@ private:
 	{
 		float projA; // 深度を距離に戻す用
 		float projB; 
-		float SoftDistance; // 何メートル掛けて薄くするか
-		float pad;
+		float pad[2];
 	};
 	Microsoft::WRL::ComPtr<ID3D11Buffer> softParticleConstantBuffer;
-	float softDistance = 1.0f;
 
 public:
 	SceneRenderEnv();

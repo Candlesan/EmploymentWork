@@ -140,6 +140,9 @@ cbuffer COMPUTE_PARTICLE_COMMON_CONSTANT_BUFFER : register(b10)
     float4 force_vortex;    // xyz:², w:‹­‚³
     float4 force_attract;   // xyz:’†S(ƒ[ƒJƒ‹), w:‹­‚³(•‰‚Å”½”­)
     float4 force_noise;     // x:‹­‚³, y:ü”g”, z:ŠÔ, w:‹ó‚«
+    
+    float soft_distance;
+    float3 pad;
 };
 
 //=========================================================================================

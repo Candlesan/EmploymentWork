@@ -34,21 +34,30 @@ public:
 	
 	void SetBlendMode(int mode) { blendMode = mode; }
 
+	// ディゾルブ
 	void SetDissolve(int mode, float value)
 	{
 		if (system)system->set_dissolve(mode, value);
 	}
 
+	// トレイル
 	void SetTrail(bool enable, float width, float interval, int align, int points)
 	{
 		if (system) system->set_trail(enable, width, interval, align, points);
 	}
 
+	// 力
 	void SetForces(const DirectX::XMFLOAT4& vortex,
 		const DirectX::XMFLOAT4& attract,
 		const DirectX::XMFLOAT4& noise)
 	{
 		if (system) system->set_forces(vortex, attract, noise);
+	}
+
+	// ソフト
+	void SetSoftDistance(float s)
+	{
+		if (system) system->set_soft_distance(s);
 	}
 
 private:

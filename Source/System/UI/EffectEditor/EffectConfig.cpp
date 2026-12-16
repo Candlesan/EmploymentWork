@@ -204,6 +204,9 @@ void EffectConfig::Save(const std::string& filePath)
         n["isDistortion"] = node.isDistortion;
         n["screenDistortionPower"] = node.screenDistortionPower;
 
+        // [Soft]
+        n["softDistance"] = node.softDistance;
+
         j["nodes"].push_back(n);
     }
 
@@ -403,6 +406,9 @@ void EffectConfig::Load(const std::string& filePath)
                 // [Distortion]
                 node.isDistortion = nodeJson.value("isDistortion", false);
                 node.screenDistortionPower = nodeJson.value("screenDistortionPower", 0.0f);
+
+                // [Sote]
+                node.softDistance = nodeJson.value("softDistance", 1.0f);
 
                 // ì«Ç›çûÇÒÇæÉmÅ[ÉhÇí«â¡
                 nodes.push_back(node);

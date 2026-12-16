@@ -529,6 +529,9 @@ void EffectEditor::DrawNodeInspector(NodeConfig& node)
                 ImGui::Separator();
             }
 
+            ImGui::DragFloat(u8"•ÇÛ‚Ì‚Ú‚©‚µ‹——£", &node.softDistance, 0.01f, 0.0f, 10.0f);
+            ImGui::Separator();
+
             // •ªŠ„”‚Í—±q‚ğo‚·‚½‚Ñ‚É CustomEffect ‘¤‚Å GPU ‚Éİ’è‚³‚ê‚é
             ImGui::InputInt2(u8"‰æ‘œ•ªŠ„”(X,Y)##Particle", node.splitCount);
 

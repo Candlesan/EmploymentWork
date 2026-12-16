@@ -72,12 +72,15 @@ void SceneRenderEnv::Initialize()
 	CustomEffectManager::Instance().LoadEffectConfig("StageMana", "Data/Json/Effect/StageMana.json");
 	CustomEffectManager::Instance().LoadEffectConfig("MoonStone_Light", "Data/Json/Effect/MoonStone_Light.json");
 	CustomEffectManager::Instance().LoadEffectConfig("Star", "Data/Json/Effect/Star.json");
+	CustomEffectManager::Instance().LoadEffectConfig("mist", "Data/Json/Effect/mistCard.json");
 	CustomEffectManager::Instance().PlayEffect(
 		"StageMana", { 0.0f, 30.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { 1.0f, 1.0f, 1.0f });
 	CustomEffectManager::Instance().PlayEffect(
 		"MoonStone_Light", { -1.1, 1.0f, -0.9f }, { 0.0f, 0.0f, 0.0f }, { 1.0f, 1.0f, 1.0f });
 	CustomEffectManager::Instance().PlayEffect(
 		"Star", { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { 1.0f, 1.0f, 1.0f });
+	CustomEffectManager::Instance().PlayEffect(
+		"mist", { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { 1.0f, 1.0f, 1.0f });
 
 	// カラーフィルター用定数バッファ
 	GpuResourceUtils::CreateConstantBuffer(
@@ -207,7 +210,6 @@ void SceneRenderEnv::RenderEffect(const RenderContext& rc, const std::function<v
 	const DirectX::XMFLOAT4X4& P = rc.camera->GetProjection();
 	soft.projA = P._33;
 	soft.projB = P._43;
-	soft.SoftDistance = softDistance;
 	dc->UpdateSubresource(softParticleConstantBuffer.Get(), 0, nullptr, &soft, 0, 0);
 	dc->PSSetConstantBuffers(3, 1, softParticleConstantBuffer.GetAddressOf());
 
@@ -371,11 +373,6 @@ void SceneRenderEnv::DrawGUI()
 	}
 
 	fog->DrawGUI();
-
-	if (ImGui::CollapsingHeader(u8"ソフトパーティクル"))
-	{
-		ImGui::DragFloat(u8"消え始める距離", &softDistance, 0.01f);
-	}
 
 	if (ImGui::CollapsingHeader(u8"ステージの影"))
 	{

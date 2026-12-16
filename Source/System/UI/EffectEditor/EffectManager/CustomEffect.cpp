@@ -259,6 +259,7 @@ void CustomEffect::Update(float elapsedTime)
             node.particleManager->SetBlendMode(node.config.blendMode);
             node.particleManager->SetDissolve(node.config.dissolveMode,
                 node.config.dissolveSoftness);
+            node.particleManager->SetSoftDistance(node.config.softDistance);
 
             node.particleManager->SetTrail(c.trailEnable, c.trailWidth, c.trailInterval, c.trailAlign, c.trailPoints);
 
@@ -407,6 +408,7 @@ void CustomEffect::Update(float elapsedTime)
         node.particleManager->SetParent(node.worldTransform, local);
         node.particleManager->SetBlendMode(node.config.blendMode);
         node.particleManager->SetDissolve(node.config.dissolveMode, node.config.dissolveSoftness);
+        node.particleManager->SetSoftDistance(node.config.softDistance);
 
         // 軌跡と力
         const auto& c = node.config;
