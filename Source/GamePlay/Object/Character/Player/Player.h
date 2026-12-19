@@ -48,7 +48,7 @@ public:
 	void RenderDebugPrimitive(ShapeRenderer* renderer);
 
 	// =========================================================================
-	//  外部からのアクション命令（プレイヤーを動かす外からのトリガー）
+	//  外部からのアクション命令
 	// =========================================================================
 	void MagicInput(float elapsedTime);
 	void AddGraph(std::string name);
@@ -108,6 +108,9 @@ private:
 	// ── 移動・入力の計算 ──
 	DirectX::XMFLOAT3 GetMoveVec() const;
 	void InputMove(float elapsedTime);
+	void UpdateMoveSpeed(const DirectX::XMFLOAT3& vec); // 速度を変える
+	void UpdateFacing(float elapsedTime, const DirectX::XMFLOAT3& vec); // 向く方向を決める
+
 	RelativeInputDir CalculateRelativeInputDir();
 
 
@@ -174,6 +177,7 @@ private:
 	// ── 基本パラメータ（移動・回転） ──
 	float moveSpeed = 5.0f;
 	float flightSpeed = 20.0f;
+	float boostSpeed = 40.0f;
 	float fullChargeSpeed = 15.0f;
 	float turnSpeed = DirectX::XMConvertToRadians(720);
 	float moveLength = 0.0f;
@@ -208,8 +212,13 @@ private:
 	// 飛行中の傾き
 	float flightBankX = 0.0f; // 飛行中のX軸の傾き
 	float flightBankZ = 0.0f; // 飛行中のZ軸の傾き
-	float bankTarget = 20.0f; // 目標角度
+
+	float normalAngle = 20.0f; // 通常時の角度
 	float bankSpeed = 5.0f; // 傾く速度
+
+	float baseAngle = 30.0f; // 基本の角度
+	float inputBackward = 40.0f; // 後に傾く角度
+	float inputSide = 45.0f; // 左右に傾く角度
 
 	// 腕の傾き
 	float armAimWeight = 0.0f;           // 腕を向ける強さ（0～1）

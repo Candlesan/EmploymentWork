@@ -20,6 +20,13 @@
                     "targetDir": 1,
                     "threshold": 0.0,
                     "type": 8
+                },
+                {
+                    "buttonMask": 0,
+                    "negate": false,
+                    "targetDir": 0,
+                    "threshold": 0.0,
+                    "type": 10
                 }
             ],
             "fromState": "Entry",
@@ -47,6 +54,13 @@
                     "targetDir": 0,
                     "threshold": 0.0,
                     "type": 11
+                },
+                {
+                    "buttonMask": 0,
+                    "negate": false,
+                    "targetDir": 0,
+                    "threshold": 0.0,
+                    "type": 10
                 }
             ],
             "fromState": "Entry",

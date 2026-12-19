@@ -12,7 +12,13 @@ void Character::UpdateTransform()
 	DirectX::XMMATRIX S = DirectX::XMMatrixScaling(scale.x, scale.y, scale.z);
 
 	//回転行列を作成
-	DirectX::XMMATRIX R = DirectX::XMMatrixRotationRollPitchYaw(angle.x, angle.y, angle.z);
+	const float waist = 0.9f; // 腰の高さ
+	DirectX::XMMATRIX R =
+		DirectX::XMMatrixTranslation(0.0f, -waist, 0.0f)  // 腰を原点に持ってくる
+		* DirectX::XMMatrixRotationX(angle.x)             // 前に倒す
+		* DirectX::XMMatrixRotationZ(angle.z)             // ロール
+		* DirectX::XMMatrixRotationY(angle.y)             // 向き
+		* DirectX::XMMatrixTranslation(0.0f, waist, 0.0f); // 元の高さに戻す
 
 	//位置行列を作成
 	DirectX::XMMATRIX T = DirectX::XMMatrixTranslation(position.x, position.y, position.z);
@@ -284,6 +290,35 @@ void Character::UpdateHorizontalVelocity(float elapsedTime)
 		targetZ = moveVecZ / moveLen * maxMoveSpeed * power;
 	}
 
+	if (steerTurnRate > 0.0f && moveLen > 0.0f)
+	{
+		float speed = sqrtf(velocity.x * velocity.x + velocity.z * velocity.z);
+
+		// 今の向きと行きたい向き
+		float currentAngle = atan2f(velocity.x, velocity.z);
+		float targetAngle = atan2f(moveVecX, moveVecZ);
+
+		// 差をーπ～πに収める
+		float diff = targetAngle - currentAngle;
+		while (diff > DirectX::XM_PI)  diff -= DirectX::XM_2PI;
+		while (diff < -DirectX::XM_PI) diff += DirectX::XM_2PI;
+
+		// 1フレームで回せる量を制限して回す
+		float maxStep = steerTurnRate * elapsedTime;
+		currentAngle += std::clamp(diff, -maxStep, maxStep);
+
+		// 速さは目標値へ近づける。向きとは別で扱う
+		speed += (std::min)(acceleration * elapsedTime, maxMoveSpeed - speed);
+
+		velocity.x = sinf(currentAngle) * speed;
+		velocity.z = cosf(currentAngle) * speed;
+
+		moveVecX = 0.0f;
+		moveVecZ = 0.0f;
+
+		return;
+	}
+
 	float rate;
 	float speed = sqrt(velocity.x * velocity.x + velocity.z * velocity.z);
 	if (moveLen > 0.0f)
@@ -307,9 +342,18 @@ void Character::UpdateHorizontalVelocity(float elapsedTime)
 	float dz = targetZ - velocity.z;
 	float dist = sqrtf(dx * dx + dz * dz); // 目標速度 - 現在の速度
 	float step = rate * elapsedTime; // 差がどれだけあるか
-	if (dist <= step) { velocity.x = targetX; velocity.z = targetZ; } // 差が上限以下ならそのまま目標速度に合わせる
-	else { velocity.x += dx / dist * step; velocity.z += dz / dist * step;} // 今フレームで速度を変えていい上限
-
+	if (dist <= step)
+	{
+		// 差が上限以下ならそのまま目標速度に合わせる
+		velocity.x = targetX;
+		velocity.z = targetZ;
+	} 
+	else
+	{
+		// 今フレームで速度を変えていい上限
+		velocity.x += dx / dist * step;
+		velocity.z += dz / dist * step;
+	} 
 
 	//移動ベクトルをリセット
 	moveVecX = 0.0f;

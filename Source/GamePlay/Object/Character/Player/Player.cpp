@@ -101,6 +101,7 @@ void Player::ResetForNewRun()
 	status.maxMagic = 100.0f;
 	status.maxDefenseDurability = 100.0f;
 	status.currentDefenseDurability = 100.0f;
+	status.isBoost = false;
 	status.isDead = false;
 	magicRecoverDelay = 0.0f;
 
@@ -371,6 +372,25 @@ void Player::Update(float elapsedTime)
 		status.isDead = false;
 		status.currentHp = status.maxHp;
 	}
+
+	steerTurnRate = status.isBoost ? DirectX::XMConvertToRadians(450.0f) : 0.0f;
+
+	// ブースト
+	if (gamePad.GetButtonDown() & GamePad::BTN_LEFT_THUMB && flightController.IsFlying())
+	{
+		status.isBoost = !status.isBoost;
+	}
+
+	if (status.isBoost)
+	{
+		ConsumMagic(5 * elapsedTime, 1.0f);
+	}
+
+	if (status.currentMagic <= 0.0f || IsGround())
+	{
+		status.isBoost = false;
+	}
+		
 
 	// 今、文字入力中かどうかを取得
 	isTyping = ImGui::GetIO().WantTextInput;
@@ -650,12 +670,17 @@ void Player::DrawGUI()
 		}
 
 		// 移動時の背骨の傾き
-		if (ImGui::CollapsingHeader(u8"飛行中の傾き"))
+		if (ImGui::CollapsingHeader(u8"飛行"))
 		{
 			ImGui::Text(u8"X軸 : %f.0", flightBankX);
 			ImGui::Text(u8"Z軸 : %f.0", flightBankZ);
 			ImGui::DragFloat(u8"傾き速度", &bankSpeed, 0.1f);
-			ImGui::DragFloat(u8"目標角度", &bankTarget, 0.01f);
+			ImGui::DragFloat(u8"通常時の角度", &normalAngle, 0.01f);
+			ImGui::DragFloat(u8"ブースト時の基本角度", &baseAngle, 0.01f);
+			ImGui::DragFloat(u8"ブースト時の後角度", &inputBackward, 0.01f);
+			ImGui::DragFloat(u8"ブースト時の左右角度", &inputSide, 0.01f);
+			ImGui::DragFloat(u8"飛行速度", &flightSpeed, 0.01f);
+			ImGui::DragFloat(u8"ブースト速度", &boostSpeed, 0.01f);
 		}
 		ImGui::End();
 	}
@@ -904,11 +929,11 @@ void Player::UpdateFly(float elapsedTime)
 }
 
 // =========================================================================
-//  セッター（インライン以外）
+//  セッター
 // =========================================================================
 
 // =========================================================================
-//  ゲッター（インライン以外）
+//  ゲッター
 // =========================================================================
 
 //　武器の位置を取得
@@ -1047,6 +1072,13 @@ void Player::InputMove(float elapsedTime)
 	GamePad& gamePad = Input::Instance().GetGamePad();
 	DirectX::XMFLOAT3 moveVec = GetMoveVec();
 
+	UpdateMoveSpeed(moveVec);             // どの速さで動くか
+	UpdateFacing(elapsedTime, moveVec);   // どこを向くか
+}
+
+// 速度を変える
+void Player::UpdateMoveSpeed(const DirectX::XMFLOAT3& vec)
+{
 	bool isAimDodge = lockOn.IsHardLock() || status.isIntercept || IsFacingEnemy();
 
 	if ((currentState == "AS_Combo_Attack_04_02_Seq_0" || currentState == "AS_Combo_Attack_03_04_Seq_0"))
@@ -1058,29 +1090,38 @@ void Player::InputMove(float elapsedTime)
 		(isAimDodge && currentState.rfind("AS_Dodge_Combat_to_Run_", 0) == 0))
 	{
 		// 回避中は
-		Move(moveVec.x, moveVec.z, moveSpeed * 1.0f);
+		Move(vec.x, vec.z, moveSpeed * 1.0f);
+	}
+	else if (status.isBoost)
+	{
+		Move(vec.x, vec.z, boostSpeed);
 	}
 	else if (useRootMotion || useRootMotionEx && lockOn.IsHardLock())
 	{
 		// ルートモーションを使ってる時の移動速度
-		Move(moveVec.x, moveVec.z, moveSpeed * 0.7f);
+		Move(vec.x, vec.z, moveSpeed * 0.7f);
 	}
 	else if (useRootMotion || useRootMotionEx)
 	{
 		// ルートモーションを使ってる時の移動速度
-		Move(moveVec.x, moveVec.z, 0.0f);
+		Move(vec.x, vec.z, 0.0f);
 	}
 	else if (flightController.IsFlying())
 	{
 		// 飛行中の移動速度
-		Move(moveVec.x, moveVec.z, flightSpeed);
+		Move(vec.x, vec.z, flightSpeed);
 	}
 	else
 	{
 		// 通常の移動速度
-		Move(moveVec.x, moveVec.z, moveSpeed);
+		Move(vec.x, vec.z, moveSpeed);
 	}
+}
 
+// 向きを変える
+void Player::UpdateFacing(float elapsedTime, const DirectX::XMFLOAT3& vec)
+{
+	// エイムの方向を見る
 	DirectX::XMFLOAT3 aimPos = lockOn.IsLocked()
 		? lockOn.GetPredictedPosition(position, 100000.0f)
 		: defultTarget;
@@ -1096,14 +1137,21 @@ void Player::InputMove(float elapsedTime)
 		// 魔法中は敵の方を向く
 		TurnToPosition(elapsedTime, aimPos, turnSpeed);
 	}
-	else if (IsFacingEnemy()) 
+	else if (IsFacingEnemy())
 	{
 		// 空中で迎撃・連射している時だけ敵の方を向く
 		TurnToPosition(elapsedTime, enemy->GetPosition(), turnSpeed);
 	}
+	else if (status.isBoost)
+	{
+		// ブーストダッシュ時はカメラの方向を向く
+		DirectX::XMFLOAT3 front = CameraManager::Instance().GetMainCamera().GetFront();
+		DirectX::XMFLOAT3 look = { position.x + front.x, position.y + front.y, position.z + front.z };
+		TurnToPosition(elapsedTime, look, turnSpeed);
+	}
 	else
 	{
-		Turn(elapsedTime, moveVec.x, moveVec.z, turnSpeed);
+		Turn(elapsedTime, vec.x, vec.z, turnSpeed);
 	}
 }
 
@@ -1172,7 +1220,7 @@ RelativeInputDir Player::CalculateRelativeInputDir()
 
 
 // =========================================================================
-//  内部ヘルパー（ステートマシン）
+//  内部ヘルパー
 // =========================================================================
 
 // 状態遷移更新処理
@@ -1989,9 +2037,19 @@ void Player::bank(float elapsedTime)
 	float inputRight = moveVec.x * rightX + moveVec.z * rightZ;
 
 	// 目標の傾き
-	const float maxBank = DirectX::XMConvertToRadians(bankTarget);
+	const float maxBank = DirectX::XMConvertToRadians(normalAngle);
 	float targetX = inputForward * maxBank; // 前に倒す
 	float targetZ = -inputRight * maxBank; // 右に倒す
+
+	if (status.isBoost)
+	{
+		// 基本30度。前入力で70度、後入力で-10度
+		targetX = DirectX::XMConvertToRadians(baseAngle + inputForward * inputBackward);
+
+		// 左右の傾き
+		targetZ = -inputRight * DirectX::XMConvertToRadians(inputSide);
+
+	}
 
 	// いきなり傾かないようにLerpする
 	float t = (std::min)(bankSpeed * elapsedTime, 1.0f);

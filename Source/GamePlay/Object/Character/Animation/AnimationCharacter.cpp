@@ -93,8 +93,13 @@ void AnimationCharacter::UpdateAnimation(float elapsedTime)
 {
 	if (animator)
 	{
+		DirectX::XMFLOAT4X4 moveTransform;
+		DirectX::XMStoreFloat4x4(&moveTransform,
+			DirectX::XMMatrixScaling(scale.x, scale.y, scale.z)
+			* DirectX::XMMatrixRotationY(angle.y));
+
 		// このフレームの移動量を受け取って、キャラクターの座標に足す
-		DirectX::XMFLOAT3 delta = animator->Update(elapsedTime * baseSpeed, GetTransform());
+		DirectX::XMFLOAT3 delta = animator->Update(elapsedTime * baseSpeed, moveTransform);
 
 		this->position.x += delta.x;
 		if(!bakeTranslationY)

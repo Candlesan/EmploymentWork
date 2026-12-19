@@ -112,11 +112,17 @@ void GameCamera::Update(float elapsedTime, const std::vector<Collision::Triangle
 	DirectX::XMFLOAT3 right;
 	DirectX::XMStoreFloat3(&right, Transform.r[0]);
 
+	// 横の速度から先回りする量を決める
+	DirectX::XMFLOAT3 vel = player.GetVelocity();
+	float sideSpeed = vel.x * vel.x + vel.z * vel.z;
+	float targetLead = std::clamp(sideSpeed / maxSpeed, -1.0f, 1.0f) * maxCameraDiff;
+	currentCameraDiff += (targetLead - currentCameraDiff) * (1.0f - expf(-followSpeed * elapsedTime));
+
 	// カメラ基準でずらした注視点(出発点＋方向×動かす量)
 	DirectX::XMFLOAT3 pivot;
-	pivot.x = currentTarget.x + right.x * offset.x + front.x * offset.z;
+	pivot.x = currentTarget.x + right.x * (offset.x + currentCameraDiff) + front.x * offset.z;
 	pivot.y = currentTarget.y + offset.y + front.y * offset.z;
-	pivot.z = currentTarget.z + right.z * offset.x + front.z * offset.z;
+	pivot.z = currentTarget.z + right.z * (offset.x + currentCameraDiff) + front.z * offset.z;
 
 	DirectX::XMFLOAT3 eye;
 
@@ -230,6 +236,8 @@ void GameCamera::DrawGUI()
 		ImGui::DragFloat(u8"当たり判定半径", &radius, 0.01f, 0.0f, 2.0f);
 		ImGui::DragFloat(u8"通常FOV", &defaultFov, 0.1f, 10.0f, 120.0f);
 		ImGui::DragFloat(u8"回避FOV", &maxFov, 0.1f, 10.0f, 120.0f);
+		ImGui::DragFloat(u8"先回り時の最大のズレ", &maxCameraDiff, 0.1f);
+		ImGui::DragFloat(u8"ズレに追いつく速度", &followSpeed, 0.1f);
 	}
 
 	player.GetLockOnSystem().DrawGUI();

@@ -42,6 +42,7 @@ struct CharacterStatus
 	bool isRapidFire = false;		// 連射攻撃か
 	bool isIntercept = false;		// 迎撃中か
 	bool isFlying = false;			// 飛行中か
+	bool isBoost = false;			// 高速ダッシュ
 	bool isHovering = false;		// 滞空中か
 	bool isAvoid = false;			// 回避したか
 	bool isDead = false;			// 死亡したか
@@ -245,4 +246,6 @@ protected:
 	float slopeLimit = DirectX::XMConvertToRadians(30.0f); // 角度で滑らせるか
 	float collisionRadius = 0.8f;
 	float BurstCoolDownScale = 3.0f; // バースト時のヒート値の回復倍率
+
+	float steerTurnRate = 0.0;
 };
