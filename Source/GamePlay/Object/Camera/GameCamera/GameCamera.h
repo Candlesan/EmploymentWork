@@ -64,9 +64,4 @@ private:
 	DirectX::XMFLOAT3 testPosition = { 0.0f, 0.0f, 0.0f };
 
 	bool isCinematic = false;
-
-	float currentCameraDiff = 0.0f; // Œ»İ‚ÌƒYƒŒ
-	float maxCameraDiff = 5.0f; // Å‘å‚ÌƒYƒŒ
-	float followSpeed = 4.0f; // ƒYƒŒ‚É’Ç‚¢‚Â‚­‘¬‚³
-	float maxSpeed = 40.0f;
 };

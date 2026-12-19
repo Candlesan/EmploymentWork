@@ -160,6 +160,9 @@ private:
 	// 敵の方を向き続けているか（向きと回避の両方で使う）
 	bool IsFacingEnemy() const;
 
+	// ブースト中の上下の角度を算出
+	float GetBoostPitch();
+
 	// ゲームが終了したか
 	bool GameEnd();
 private:
@@ -219,6 +222,8 @@ private:
 	float baseAngle = 30.0f; // 基本の角度
 	float inputBackward = 40.0f; // 後に傾く角度
 	float inputSide = 45.0f; // 左右に傾く角度
+	float boostSideAngle = 0.0f;
+	float boostClimb = 0.0f; // 縦の回転
 
 	// 腕の傾き
 	float armAimWeight = 0.0f;           // 腕を向ける強さ（0～1）

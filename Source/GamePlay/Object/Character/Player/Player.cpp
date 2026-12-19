@@ -681,6 +681,7 @@ void Player::DrawGUI()
 			ImGui::DragFloat(u8"ブースト時の左右角度", &inputSide, 0.01f);
 			ImGui::DragFloat(u8"飛行速度", &flightSpeed, 0.01f);
 			ImGui::DragFloat(u8"ブースト速度", &boostSpeed, 0.01f);
+			ImGui::DragFloat(u8"ブースト時の回転速度", &boostSideAngle, 0.01f);
 		}
 		ImGui::End();
 	}
@@ -926,6 +927,19 @@ void Player::UpdateFly(float elapsedTime)
 
 	// 状態を更新する
 	flightController.Update(this, elapsedTime);
+
+	// 縦の速さを決める
+	if (status.isBoost && !lockOn.IsHardLock())
+	{
+		float target = boostSpeed * sinf(GetBoostPitch());
+		boostClimb += (target - boostClimb) * (1.0f - expf(-5.0f * elapsedTime));
+		velocity.y = boostClimb;
+		gravity = 0.0f;
+	}
+	else
+	{
+		boostClimb = 0.0f;
+	}
 }
 
 // =========================================================================
@@ -1091,6 +1105,15 @@ void Player::UpdateMoveSpeed(const DirectX::XMFLOAT3& vec)
 	{
 		// 回避中は
 		Move(vec.x, vec.z, moveSpeed * 1.0f);
+	}
+	else if (status.isBoost && !lockOn.IsHardLock())
+	{
+		// カメラの前方向へ進み続ける
+		const DirectX::XMFLOAT3& front = CameraManager::Instance().GetMainCamera().GetFront();
+		float yaw = atan2f(front.x, front.z);
+		yaw += Input::Instance().GetGamePad().GetAxisLX() * DirectX::XMConvertToRadians(boostSideAngle);
+
+		Move(sinf(yaw), cosf(yaw), boostSpeed * cosf(GetBoostPitch()));
 	}
 	else if (status.isBoost)
 	{
@@ -2041,7 +2064,23 @@ void Player::bank(float elapsedTime)
 	float targetX = inputForward * maxBank; // 前に倒す
 	float targetZ = -inputRight * maxBank; // 右に倒す
 
-	if (status.isBoost)
+
+	if (status.isBoost && !lockOn.IsHardLock())
+	{
+		// 今フレームで体が回った速さ
+		float turn = DirectX::XMScalarModAngle(angle.y - previousAngleY);
+		float turnRate = (elapsedTime > 0.0f) ? turn / elapsedTime : 0.0f;
+
+		// 80度/秒で曲がっていたら最大まで傾ける
+		float rate = turnRate / DirectX::XMConvertToRadians(80.0f);
+
+		// 左スティックの微調整も少しだけ足す
+		rate = std::clamp(rate + inputRight * 0.5f, -1.0f, 1.0f);
+
+		targetX = DirectX::XMConvertToRadians(60.0f) - GetBoostPitch();             // 自動前進やから、ずっと前傾
+		targetZ = -rate * DirectX::XMConvertToRadians(inputSide); // 曲がる向きへロール
+	}
+	else if (status.isBoost)
 	{
 		// 基本30度。前入力で70度、後入力で-10度
 		targetX = DirectX::XMConvertToRadians(baseAngle + inputForward * inputBackward);
@@ -2183,6 +2222,20 @@ bool Player::IsFacingEnemy() const
 	return (status.isIntercept || status.isRapidFire)
 		&& flightController.IsFlying()
 		&& lockOn.IsLocked();
+}
+
+// ブースト中の上下の角度を算出
+float Player::GetBoostPitch()
+{
+	float y = CameraManager::Instance().GetMainCamera().GetFront().y;
+	float pitch = asinf(std::clamp(y, -1.0f, 1.0f));
+
+	// ほぼ水平ならまっすぐ飛ぶ
+	const float dead = DirectX::XMConvertToRadians(10.0f); // カメラは見下ろしていることがあるから遊びを入れる
+	if (fabsf(pitch) < dead) return 0.0f;
+	return (pitch > 0.0f) ? pitch - dead : pitch + dead;
+
+	return 0.0f;
 }
 
 bool Player::GameEnd()
