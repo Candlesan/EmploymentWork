@@ -189,6 +189,7 @@ void SceneGame::Update(float elapsedTime)
 			// フェードを再生する
 			uiCanvas.Play(fade);
 			isFadeing = true;
+			sceneRender.SetRadislBlur(false);
 		}
 	}
 
@@ -424,6 +425,7 @@ void SceneGame::Update(float elapsedTime)
 		// UIエディターの更新
 		uiEditor.Update(delta);
 
+		sceneRender.SetRadislBlur(player.GetStatus().isBoost);
 		sceneRender.Update(elapsedTime);
 	}
 }

@@ -12,6 +12,7 @@ class framebuffer;
 class bloom;
 class Fog;
 class ColorFilter;
+class RadialBlur;
 
 class SceneRenderEnv
 {
@@ -59,6 +60,7 @@ public:
 	LightManager& GetLightManager() { return lightManager; }
 	float GetStageRadius() const { return stageRadius; }
 	void InvalidateShadow() { stageShadowRendered = false; }
+	void SetRadislBlur(bool active);
 
 private:
 	DirectX::XMFLOAT3 CalcLightDirection() const;
@@ -100,4 +102,7 @@ private:
 
 	// 霧
 	std::unique_ptr<Fog> fog;
+
+	// ラジアルブラー
+	std::unique_ptr<RadialBlur> radialBlur;
 };

@@ -91,9 +91,6 @@
     <Filter Include="Shader\Lambert">
       <UniqueIdentifier>{998c3cdf-c10e-4b71-be3b-fb789e303271}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Shader\PrimitiveRenderer">
-      <UniqueIdentifier>{cf8777e6-27a7-4716-97e2-f055c3a9bf8d}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Shader\Common">
       <UniqueIdentifier>{e4472cc8-bc40-4641-a31f-8e68f3dc6ad7}</UniqueIdentifier>
     </Filter>
@@ -309,6 +306,15 @@
     </Filter>
     <Filter Include="Shader\ColorFilter">
       <UniqueIdentifier>{a2141621-6500-4ed1-8e78-27593ebb0a53}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\System\Shader\RadialBlur">
+      <UniqueIdentifier>{cd75126e-890d-4b7a-82a7-a52db1a3c651}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Shader\PrimitiveRenderer">
+      <UniqueIdentifier>{cf8777e6-27a7-4716-97e2-f055c3a9bf8d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Shader\RadialBlur">
+      <UniqueIdentifier>{06b6d4e4-76c4-4ff7-b081-7e587d848f6a}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
@@ -735,6 +741,9 @@
     <ClInclude Include="Source\System\Shader\ColorFilter\ColorFilter.h">
       <Filter>Source\System\Shader\ColorFilter</Filter>
     </ClInclude>
+    <ClInclude Include="Source\System\Shader\RadialBlur\RadialBlur.h">
+      <Filter>Source\System\Shader\RadialBlur</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="External\imgui-docking\imgui.cpp">
@@ -1103,6 +1112,9 @@
     <ClCompile Include="Source\System\Shader\ColorFilter\ColorFilter.cpp">
       <Filter>Source\System\Shader\ColorFilter</Filter>
     </ClCompile>
+    <ClCompile Include="Source\System\Shader\RadialBlur\RadialBlur.cpp">
+      <Filter>Source\System\Shader\RadialBlur</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />
@@ -1171,6 +1183,9 @@
     </None>
     <None Include="Shader\ColorFilter\ColorFilter.hlsli">
       <Filter>Shader\ColorFilter</Filter>
+    </None>
+    <None Include="Shader\RadialBlur\RadialBlur.hlsli">
+      <Filter>Shader\RadialBlur</Filter>
     </None>
   </ItemGroup>
   <ItemGroup>

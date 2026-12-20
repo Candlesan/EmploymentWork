@@ -328,6 +328,7 @@ void Player::Update(float elapsedTime)
 	if (status.currentHp <= 0.0f)
 	{
 		status.isDead = true;
+		status.isBoost = false;
 		if (isDissolveStart)
 		dissolvetimer += elapsedTime;
 
@@ -2077,7 +2078,7 @@ void Player::bank(float elapsedTime)
 		// 左スティックの微調整も少しだけ足す
 		rate = std::clamp(rate + inputRight * 0.5f, -1.0f, 1.0f);
 
-		targetX = DirectX::XMConvertToRadians(60.0f) - GetBoostPitch();             // 自動前進やから、ずっと前傾
+		targetX = DirectX::XMConvertToRadians(60.0f) - GetBoostPitch(); // 自動前進やから、ずっと前傾
 		targetZ = -rate * DirectX::XMConvertToRadians(inputSide); // 曲がる向きへロール
 	}
 	else if (status.isBoost)

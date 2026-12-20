@@ -3,6 +3,7 @@
 #include "../bloom/bloom.hlsli"
 #include "../Fog/Fog.hlsli"
 #include "../ColorFilter/ColorFilter.hlsli"
+#include "../RadialBlur/RadialBlur.hlsli"
 
 #define POINT 0
 #define LINEAR 1
@@ -19,7 +20,7 @@ float4 main(VS_OUT pin) : SV_TARGET
     float2 uv = pin.texcoord + offset; // 位置を決める
     
     // 値があったら歪ませる
-    float4 color = texture_maps[0].Sample(sampler_states[LINEAR], uv); // LINEARにして滑らかにする
+    float4 color = CulcRadialBlur(texture_maps[0], sampler_states[LINEAR], uv); // LINEARにして滑らかにする    
     float4 bloom = texture_maps[1].Sample(sampler_states[LINEAR], uv); // シーンだけずらすと光のにじみがガタつくからずらす
     float depth = texture_maps[3].Sample(sampler_states[POINT], uv).r;
     

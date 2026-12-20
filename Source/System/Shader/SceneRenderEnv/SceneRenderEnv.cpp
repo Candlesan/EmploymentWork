@@ -14,6 +14,7 @@
 #include "System/Shader/SkyMap/SkyMap.h"
 #include "System/Shader/bloom/bloom.h"
 #include "System/Shader/Fog/Fog.h"
+#include "System/Shader/RadialBlur/RadialBlur.h"
 
 
 #include <imgui.h>
@@ -66,6 +67,9 @@ void SceneRenderEnv::Initialize()
 	// 霧初期化
 	fog = std::make_unique<Fog>(device);
 
+	// ラジアルブラー初期化
+	radialBlur = std::make_unique<RadialBlur>(device);
+
 	// 自作エフェクトマネージャー初期化
 	CustomEffectManager::Instance().Initialize(device);
 
@@ -97,6 +101,7 @@ void SceneRenderEnv::Update(float elapsedTime)
 {
 	Camera& camera = CameraManager::Instance().GetMainCamera();
 	fog->Update(elapsedTime, camera);
+	radialBlur->Update(elapsedTime);
 }
 
 // 空を描画
@@ -364,6 +369,8 @@ void SceneRenderEnv::DrawGUI()
 
 	fog->DrawGUI();
 
+	radialBlur->DrawGUI();
+
 	if (ImGui::CollapsingHeader(u8"ステージの影"))
 	{
 		ImGui::DragFloat(u8"影の減衰##stage", &stageShadowAttenuation, 0.001f, 0.0f, 1.0f);
@@ -459,6 +466,9 @@ void SceneRenderEnv::Present(const RenderContext& rc)
 	// 霧をセットする
 	fog->Bind(dc, 2);
 
+	// ラジアルブラーをセットする
+	radialBlur->Bind(dc, 4);
+
 	// 画面に描く
 	bloomer->set_constant_buffer(dc);
 	bit_block_transfer->blit(dc, shader_resource_views, 0, 4, pixel_shaders[0].Get());
@@ -487,6 +497,11 @@ void SceneRenderEnv::SetupRenderContext(RenderContext& rc)
 	stageShadowData.shadowBias = stageShadowBias;
 	stageShadowData.shadowAttenuation = stageShadowAttenuation;
 	rc.stageShadowMapData = &stageShadowData;
+}
+
+void SceneRenderEnv::SetRadislBlur(bool active)
+{
+	radialBlur->SetActive(active);
 }
 
 // 光の方向を計算
