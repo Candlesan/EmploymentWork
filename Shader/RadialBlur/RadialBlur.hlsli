@@ -16,7 +16,7 @@ float4 CulcRadialBlur(Texture2D scene_map, SamplerState state, float2 uv)
     float4 color = scene_map.Sample(state, uv);
 
      [branch]
-    if (blur_radius < 0.01f)
+    if (blur_radius >= 0.01f)
     {
 
         float4 result_color = color;
