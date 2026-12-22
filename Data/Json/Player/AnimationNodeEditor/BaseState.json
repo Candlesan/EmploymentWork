@@ -63,37 +63,17 @@
                     "targetDir": 0,
                     "threshold": 0.0,
                     "type": 10
-                }
-            ],
-            "fromState": "State_Idle",
-            "priority": 0,
-            "toSlot": 0,
-            "toState": "Fly"
-        },
-        {
-            "Actions": [],
-            "colorA": 1.0,
-            "colorB": 1.0,
-            "colorG": 1.0,
-            "colorR": 1.0,
-            "conditions": [
+                },
                 {
                     "buttonMask": 0,
                     "negate": true,
                     "targetDir": 0,
                     "threshold": 0.0,
-                    "type": 10
-                },
-                {
-                    "buttonMask": 0,
-                    "negate": false,
-                    "targetDir": 0,
-                    "threshold": 0.0,
                     "type": 24
                 }
             ],
-            "fromState": "State_Move",
-            "priority": 1,
+            "fromState": "State_Idle",
+            "priority": 0,
             "toSlot": 0,
             "toState": "Fly"
         },
@@ -328,13 +308,6 @@
                     "targetDir": 0,
                     "threshold": 0.0,
                     "type": 19
-                },
-                {
-                    "buttonMask": 0,
-                    "negate": false,
-                    "targetDir": 0,
-                    "threshold": 0.0,
-                    "type": 10
                 }
             ],
             "fromState": "Fly",
@@ -998,6 +971,13 @@
                     "targetDir": 0,
                     "threshold": 0.0,
                     "type": 10
+                },
+                {
+                    "buttonMask": 0,
+                    "negate": true,
+                    "targetDir": 0,
+                    "threshold": 0.0,
+                    "type": 24
                 }
             ],
             "fromState": "Walk",
@@ -1017,45 +997,18 @@
                     "negate": true,
                     "targetDir": 0,
                     "threshold": 0.0,
+                    "type": 10
+                },
+                {
+                    "buttonMask": 0,
+                    "negate": false,
+                    "targetDir": 0,
+                    "threshold": 0.0,
                     "type": 24
-                },
-                {
-                    "buttonMask": 0,
-                    "negate": false,
-                    "targetDir": 0,
-                    "threshold": 0.0,
-                    "type": 10
-                },
-                {
-                    "buttonMask": 0,
-                    "negate": false,
-                    "targetDir": 0,
-                    "threshold": 0.10000000149011612,
-                    "type": 6
-                }
-            ],
-            "fromState": "Fly",
-            "priority": 0,
-            "toSlot": 0,
-            "toState": "State_Move"
-        },
-        {
-            "Actions": [],
-            "colorA": 1.0,
-            "colorB": 1.0,
-            "colorG": 1.0,
-            "colorR": 1.0,
-            "conditions": [
-                {
-                    "buttonMask": 0,
-                    "negate": true,
-                    "targetDir": 0,
-                    "threshold": 0.0,
-                    "type": 10
                 }
             ],
             "fromState": "State_Move",
-            "priority": 0,
+            "priority": 1,
             "toSlot": 0,
             "toState": "Fly"
         },
@@ -1164,6 +1117,74 @@
             "priority": 0,
             "toSlot": 0,
             "toState": "Death"
+        },
+        {
+            "Actions": [],
+            "colorA": 1.0,
+            "colorB": 1.0,
+            "colorG": 1.0,
+            "colorR": 1.0,
+            "conditions": [
+                {
+                    "buttonMask": 0,
+                    "negate": true,
+                    "targetDir": 0,
+                    "threshold": 0.0,
+                    "type": 24
+                },
+                {
+                    "buttonMask": 0,
+                    "negate": false,
+                    "targetDir": 0,
+                    "threshold": 0.10000000149011612,
+                    "type": 6
+                },
+                {
+                    "buttonMask": 0,
+                    "negate": false,
+                    "targetDir": 0,
+                    "threshold": 0.0,
+                    "type": 10
+                }
+            ],
+            "fromState": "Fly",
+            "priority": 0,
+            "toSlot": 0,
+            "toState": "State_Move"
+        },
+        {
+            "Actions": [],
+            "colorA": 1.0,
+            "colorB": 1.0,
+            "colorG": 1.0,
+            "colorR": 1.0,
+            "conditions": [
+                {
+                    "buttonMask": 0,
+                    "negate": false,
+                    "targetDir": 0,
+                    "threshold": 0.0,
+                    "type": 10
+                },
+                {
+                    "buttonMask": 0,
+                    "negate": true,
+                    "targetDir": 0,
+                    "threshold": 0.0,
+                    "type": 25
+                },
+                {
+                    "buttonMask": 0,
+                    "negate": false,
+                    "targetDir": 0,
+                    "threshold": 0.0,
+                    "type": 24
+                }
+            ],
+            "fromState": "Fly",
+            "priority": 0,
+            "toSlot": 0,
+            "toState": "Land"
         }
     ],
     "nodes": [
@@ -1241,8 +1262,8 @@
             },
             "mixRate": 0.0,
             "position": [
-                -786.0,
-                41.0
+                -709.0,
+                153.0
             ],
             "subGraphPath": "Data/Json/Player/AnimationNodeEditor/Fly.json",
             "type": 1
@@ -1321,8 +1342,8 @@
             },
             "mixRate": 0.0,
             "position": [
-                -655.0,
-                -23.0
+                -578.0,
+                89.0
             ],
             "subGraphPath": "Data/Json/Player/AnimationNodeEditor/Land.json",
             "type": 1
@@ -1341,8 +1362,8 @@
             },
             "mixRate": 0.0,
             "position": [
-                -26.0,
-                153.0
+                -348.0,
+                297.0
             ],
             "subGraphPath": "Data/Json/Player/AnimationNodeEditor/Death.json",
             "type": 1
@@ -1361,8 +1382,8 @@
             },
             "mixRate": 0.0,
             "position": [
-                99.0,
-                153.0
+                -223.0,
+                297.0
             ],
             "subGraphPath": "Data/Json/Player/AnimationNodeEditor/Revive.json",
             "type": 1
@@ -1381,8 +1402,8 @@
             },
             "mixRate": 0.0,
             "position": [
-                3.0,
-                57.0
+                -319.0,
+                201.0
             ],
             "subGraphPath": "Data/Json/Player/AnimationNodeEditor/Death_Air.json",
             "type": 1
@@ -1401,8 +1422,8 @@
             },
             "mixRate": 0.0,
             "position": [
-                131.0,
-                57.0
+                -191.0,
+                201.0
             ],
             "subGraphPath": "Data/Json/Player/AnimationNodeEditor/Revive_Air.json",
             "type": 1

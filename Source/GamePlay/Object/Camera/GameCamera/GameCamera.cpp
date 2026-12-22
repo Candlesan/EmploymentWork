@@ -16,8 +16,18 @@ void GameCamera::Update(float elapsedTime, const std::vector<Collision::Triangle
 {
 	GamePad& gamePad = Input::Instance().GetGamePad();
 	Player& player = Player::Instance();
-	float ax = gamePad.GetAxisRX();
-	float ay = -gamePad.GetAxisRY();
+
+	float ax, ay;
+	if (player.GetStatus().isBoost)
+	{
+		ax = gamePad.GetAxisLX();
+		ay = -gamePad.GetAxisLY();
+	}
+	else
+	{
+		ax = gamePad.GetAxisRX();
+		ay = -gamePad.GetAxisRY();
+	}
 
 	// Y軸反転がOnの時はリバースさせる
 	if (isInvertY)
