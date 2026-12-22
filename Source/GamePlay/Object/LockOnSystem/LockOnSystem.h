@@ -35,11 +35,15 @@ public:
 	bool IsLocked() const { return state == State::Locked; } // ロックオン中か
 	State GetState() const { return state; }
 	Character* GetTarget() const { return IsLocked() ? target : nullptr; } // ターゲットがいれば返す。いなければnullptrを返す
+	Character* GetTargetRaw() const { return target; }
 	float GetLockProgress() const; // UIFillに使うやつ
 
 	// ハードロック
 	void SetHardLock(bool flag) { hardLock = flag; }
 	bool IsHardLock() const { return hardLock; }
+
+	// ターゲットが画面内にいるか
+	bool IsTargetScreen();
 
 	// 減速型エイムアシスト
 	float AimAssistScale();
@@ -56,6 +60,7 @@ public:
 
 	float GetTrackingStrength() const { return trackingStrength; }
 	void SetTrackingStrength(float value) { trackingStrength = value; }
+
 private:
 	// ロックオンが出来るか
 	bool IsTargetable() const;

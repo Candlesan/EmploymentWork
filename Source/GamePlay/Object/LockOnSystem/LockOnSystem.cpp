@@ -175,6 +175,14 @@ float LockOnSystem::GetLockProgress() const
 	return lockTimer / lockTime;
 }
 
+// ターゲットが画面内にいるか
+bool LockOnSystem::IsTargetScreen()
+{
+	if (target == nullptr) return false;
+	return IsEnemyInScreen(target->GetPosition(),
+		CameraManager::Instance().GetMainCamera());
+}
+
 // エイムアシストをどのくらい効かせるか
 float LockOnSystem::AimAssistScale()
 {

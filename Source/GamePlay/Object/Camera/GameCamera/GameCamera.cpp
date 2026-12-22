@@ -77,8 +77,53 @@ void GameCamera::Update(float elapsedTime, const std::vector<Collision::Triangle
 			angle.x += currentRotVel.x * elapsedTime;
 			angle.y += currentRotVel.y * elapsedTime;
 
+			// 敵を画面内に収めるために緩い追従を付ける
+			noInputTimer = hasInput ? 0.0f : noInputTimer + elapsedTime;
+
+			// 画面内にいてかつブーストダッシュをしていないかつタイマーを過ぎているとき
+			bool canFollow = !player.GetStatus().isBoost
+				&& noInputTimer >= followDelay
+				&& player.GetLockOnSystem().IsTargetScreen();
+
+			// 触った瞬間に追従を切る（スティックと引っ張り合わないように）
+			if (hasInput) followWaight = 0.0f;
+
+			float targetWaight = canFollow ? 1.0f : 0.0f;
+
+			// 追う強さを、目標の速さに近づける
+			followWaight += (targetWaight - followWaight) * (1.0f - expf(-3.0f * elapsedTime));
+
+			Character* enemy = player.GetLockOnSystem().GetTargetRaw();
+			if (enemy != nullptr)
+			{
+				DirectX::XMFLOAT3 enemyPos = enemy->GetPosition();
+				float dx = enemyPos.x - currentTarget.x;
+				float dy = enemyPos.y - currentTarget.y;
+				float dz = enemyPos.z - currentTarget.z;
+
+				// X/Yの角度の差を求める
+				// sqrtf(dx * dx + dz * dz)：高さを無視した敵までの水平距離
+				// -atan2f(dy, 水平距離)   ：敵を見上げる角度
+				// - angle.x：今の角度の差
+				float diffX = -atan2f(dy, sqrtf(dx * dx + dz * dz)) - angle.x;
+				float diffY = atan2f(dx, dz) - angle.y;
+
+				// ぎりぎりに来た時に１週回るのを防ぐ
+				while (diffY > DirectX::XM_PI) diffY -= DirectX::XM_2PI; // 180°以上回ったら360°を引いて近い方の回り方にする
+				while (diffY < -DirectX::XM_PI) diffY += DirectX::XM_2PI;// -180°以上回ったら360°を足して近い方の回り方にする
+
+				// デットゾーンからはみ出た分カメラを回す値にする
+				diffX -= std::clamp(diffX, -followDeadZone.x, followDeadZone.x);
+				diffY -= std::clamp(diffY, -followDeadZone.y, followDeadZone.y);
+
+				// 敵方向へ回す
+				float t = 1.0f - expf(-enemyFollowSpeed * followWaight * elapsedTime);
+				angle.x += diffX * t;
+				angle.y += diffY * t;
+			}
+
 			// カメラの上下の制限をかける
-			const float MAX_ANGLE = DirectX::XMConvertToRadians(80.0f);
+			constexpr float MAX_ANGLE = DirectX::XMConvertToRadians(80.0f);
 
 			if (angle.x > MAX_ANGLE)
 			{
@@ -222,16 +267,40 @@ void GameCamera::DrawGUI()
 {
 	Player& player = Player::Instance();
 
+	if (ImGui::CollapsingHeader(u8"状態"))
+	{
+		ImGui::Text(u8"角度  : %.1f, %.1f",
+			DirectX::XMConvertToDegrees(angle.x), DirectX::XMConvertToDegrees(angle.y));
+		ImGui::Text(u8"回転速度: %.2f, %.2f", currentRotVel.x, currentRotVel.y);
+		ImGui::Text(u8"FOV   : %.1f -> %.1f", currentFov, targetFov);
+	}
+
 	if (ImGui::CollapsingHeader(u8"調整"))
 	{
 		ImGui::DragFloat3(u8"オフセット", &offset.x, 0.01f, -3.0f, 3.0f);
 		ImGui::SliderAngle(u8"回転速度", &rollSpeed, 0.0f, 360.0f);
 		ImGui::DragFloat(u8"回転の追従", &rotSpeed, 0.1f, 0.0f, 50.0f);
 		ImGui::DragFloat(u8"距離", &range, 0.1f, 0.0f, 50.0f);
+		ImGui::Separator();
+
 		ImGui::DragFloat(u8"ロックオン追従", &lockOnLerpSpeed, 0.1f, 0.0f, 50.0f);
 		ImGui::DragFloat(u8"注視点追従", &lerpSpeed, 0.1f, 0.0f, 50.0f);
 		ImGui::DragFloat(u8"注視点追従補正", &maxLag, 0.1f, 0.0f, 50.0f);
+		ImGui::Separator();
+
+		ImGui::DragFloat(u8"敵に追従する速度", &enemyFollowSpeed, 0.1f, 0.0f, 50.0f);
+		ImGui::DragFloat(u8"敵に追従するまでの時間", &followDelay, 0.1f, 0.0f, 50.0f);
+		DirectX::XMFLOAT2 angle;
+		angle.x = DirectX::XMConvertToDegrees(followDeadZone.x);
+		angle.y = DirectX::XMConvertToDegrees(followDeadZone.y);
+		ImGui::DragFloat2(u8"回転の制限", &angle.x, 0.1f, 0.0f, 50.0f);
+		followDeadZone.x = DirectX::XMConvertToRadians(angle.x);
+		followDeadZone.y = DirectX::XMConvertToRadians(angle.y);
+		ImGui::Separator();
+
 		ImGui::DragFloat(u8"当たり判定半径", &radius, 0.01f, 0.0f, 2.0f);
+		ImGui::Separator();
+
 		ImGui::DragFloat(u8"通常FOV", &defaultFov, 0.1f, 10.0f, 120.0f);
 		ImGui::DragFloat(u8"回避FOV", &maxFov, 0.1f, 10.0f, 120.0f);
 	}
@@ -272,13 +341,5 @@ void GameCamera::DrawGUI()
 		{
 			CameraShakeManager::Instance().Add(testPosition, testRadius, testStrength, testDuration);
 		}
-	}
-
-	if (ImGui::CollapsingHeader(u8"状態"))
-	{
-		ImGui::Text(u8"角度  : %.1f, %.1f",
-			DirectX::XMConvertToDegrees(angle.x), DirectX::XMConvertToDegrees(angle.y));
-		ImGui::Text(u8"回転速度: %.2f, %.2f", currentRotVel.x, currentRotVel.y);
-		ImGui::Text(u8"FOV   : %.1f -> %.1f", currentFov, targetFov);
 	}
 }
