@@ -380,6 +380,7 @@ void Player::Update(float elapsedTime)
 	if (gamePad.GetButtonDown() & GamePad::BTN_LEFT_THUMB && flightController.IsFlying())
 	{
 		status.isBoost = !status.isBoost;
+		PlayActionGraph("BoostDash");
 	}
 
 	if (status.isBoost)
@@ -679,7 +680,8 @@ void Player::DrawGUI()
 			ImGui::DragFloat(u8"通常時の角度", &normalAngle, 0.01f);
 			ImGui::DragFloat(u8"ブースト時の基本角度", &baseAngle, 0.01f);
 			ImGui::DragFloat(u8"ブースト時の後角度", &inputBackward, 0.01f);
-			ImGui::DragFloat(u8"ブースト時の左右角度", &inputSide, 0.01f);
+			ImGui::DragFloat(u8"ブースト時の左角度", &bankLeft, 0.01f);
+			ImGui::DragFloat(u8"ブースト時の右角度", &bankRight, 0.01f);
 			ImGui::DragFloat(u8"飛行速度", &flightSpeed, 0.01f);
 			ImGui::DragFloat(u8"ブースト速度", &boostSpeed, 0.01f);
 			ImGui::DragFloat(u8"ブースト時の回転速度", &boostSideAngle, 0.01f);
@@ -1681,6 +1683,7 @@ TransitionContext Player::InputTransitionContext(float elapsedTime)
 	ctx.currentHP = status.currentHp;
 	ctx.IsAiming = lockOn.IsHardLock() || status.isIntercept || IsFacingEnemy();
 	ctx.IsFlying = flightController.IsFlying();
+	ctx.IsBoost = status.isBoost;
 
 	if (GameEnd())
 	{
@@ -2075,11 +2078,10 @@ void Player::bank(float elapsedTime)
 		// 80度/秒で曲がっていたら最大まで傾ける
 		float rate = turnRate / DirectX::XMConvertToRadians(80.0f);
 
-		// 左スティックの微調整も少しだけ足す
-		rate = std::clamp(rate + inputRight * 0.5f, -1.0f, 1.0f);
+		float side = (rate < 0.0f) ? bankLeft : bankRight;
 
 		targetX = DirectX::XMConvertToRadians(60.0f) - GetBoostPitch(); // 自動前進やから、ずっと前傾
-		targetZ = -rate * DirectX::XMConvertToRadians(inputSide); // 曲がる向きへロール
+		targetZ = DirectX::XMConvertToRadians(bankCenter - rate * side); // 曲がる向きへロール
 	}
 	else if (status.isBoost)
 	{
@@ -2232,7 +2234,7 @@ float Player::GetBoostPitch()
 	float pitch = asinf(std::clamp(y, -1.0f, 1.0f));
 
 	// ほぼ水平ならまっすぐ飛ぶ
-	const float dead = DirectX::XMConvertToRadians(10.0f); // カメラは見下ろしていることがあるから遊びを入れる
+	constexpr float dead = DirectX::XMConvertToRadians(10.0f); // カメラは見下ろしていることがあるから遊びを入れる
 	if (fabsf(pitch) < dead) return 0.0f;
 	return (pitch > 0.0f) ? pitch - dead : pitch + dead;
 

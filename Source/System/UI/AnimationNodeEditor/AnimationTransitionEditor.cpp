@@ -760,6 +760,7 @@ void AnimationTransitionEditor::DrawSelectedLinkEditor(AnimationTransitionGraph&
 				{ "currentHP",			TransitionConditionType::currentHP },
 				{ "IsAiming", TransitionConditionType::IsAiming },
 				{ "IsFlying", TransitionConditionType::IsFlying },
+				{ "IsBoost", TransitionConditionType::IsBoost },
 
 				{ "Always",				TransitionConditionType::Always },
 			};

@@ -219,6 +219,10 @@ bool AnimationTransitionGraph::EvaluateConditions(
 			result = ctx.IsFlying;
 			break;
 
+		case TransitionConditionType::IsBoost:
+			result = ctx.IsBoost;
+			break;
+
 		case TransitionConditionType::Always:
 			result = true;
 			break;

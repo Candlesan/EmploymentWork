@@ -225,6 +225,10 @@ private:
 	float boostSideAngle = 0.0f;
 	float boostClimb = 0.0f; // 縦の回転
 
+	float bankCenter = 0.0f;
+	float bankLeft = 20.0f;
+	float bankRight = 60.0f;
+
 	// 腕の傾き
 	float armAimWeight = 0.0f;           // 腕を向ける強さ（0～1）
 	float interceptAimHeight = 1.2f;     // 敵のどの高さを狙うか

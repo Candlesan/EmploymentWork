@@ -1241,8 +1241,8 @@
             },
             "mixRate": 0.0,
             "position": [
-                -543.0,
-                57.0
+                -786.0,
+                41.0
             ],
             "subGraphPath": "Data/Json/Player/AnimationNodeEditor/Fly.json",
             "type": 1
@@ -1321,8 +1321,8 @@
             },
             "mixRate": 0.0,
             "position": [
-                -412.0,
-                -7.0
+                -655.0,
+                -23.0
             ],
             "subGraphPath": "Data/Json/Player/AnimationNodeEditor/Land.json",
             "type": 1
@@ -1465,6 +1465,26 @@
                 473.0
             ],
             "subGraphPath": "Data/Json/Player/AnimationNodeEditor/Walk.json",
+            "type": 1
+        },
+        {
+            "StateName": "BoostDash",
+            "assetName": "",
+            "config": {
+                "animationName": "",
+                "bakeTranslationY": true,
+                "blendTime": 0.20000000298023224,
+                "loop": false,
+                "targetBoneName": "",
+                "useRootMotion": false,
+                "useRootMotionEx": false
+            },
+            "mixRate": 0.0,
+            "position": [
+                -783.0,
+                -183.0
+            ],
+            "subGraphPath": "Data/Json/Player/AnimationNodeEditor/BoostDash.json",
             "type": 1
         }
     ]

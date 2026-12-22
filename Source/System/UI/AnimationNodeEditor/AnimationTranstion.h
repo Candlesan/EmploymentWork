@@ -38,6 +38,7 @@ enum class TransitionConditionType
 	currentHP,			// 現在の体力
 	IsAiming,			// 連射魔法/迎撃を使っているか
 	IsFlying,			// 空を飛んでいるか
+	IsBoost,			// ブーストダッシュをしているか
 };
 
 enum class TransitionActionType
@@ -109,5 +110,6 @@ struct TransitionContext
 	bool IsDead;
 	bool IsAiming;
 	bool IsFlying;
+	bool IsBoost;
 	RelativeInputDir inputDir;
 };
