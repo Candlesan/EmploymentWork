@@ -126,8 +126,13 @@ void AnimationCharacter::UpdateWeaponAttachment(const std::string& attachBoneNam
 
 	// 武器のローカル行列を計算する
 	DirectX::XMMATRIX S = DirectX::XMMatrixScaling(weapon.scale.x, weapon.scale.y, weapon.scale.z);
-	DirectX::XMMATRIX R = DirectX::XMMatrixRotationRollPitchYaw(weapon.angle.x, weapon.angle.y, weapon.angle.z);
-	DirectX::XMMATRIX T = DirectX::XMMatrixTranslation(weapon.position.x, weapon.position.y, weapon.position.z);
+
+	// 二つの持ち方をブレンドする
+	DirectX::XMVECTOR q0 = DirectX::XMQuaternionRotationRollPitchYaw(weapon.angle.x, weapon.angle.y, weapon.angle.z);
+	DirectX::XMVECTOR q1 = DirectX::XMQuaternionRotationRollPitchYaw(weapon.boostAngle.x, weapon.boostAngle.y, weapon.boostAngle.z);
+
+	DirectX::XMMATRIX R = DirectX::XMMatrixRotationQuaternion(DirectX::XMQuaternionSlerp(q0, q1, weapon.boostBlend));
+	DirectX::XMMATRIX T = DirectX::XMMatrixTranslationFromVector(DirectX::XMVectorLerp(XMLoadFloat3(&weapon.position), XMLoadFloat3(&weapon.boostPosition), weapon.boostBlend));
 	DirectX::XMMATRIX weaponLocal = S * R * T;
 
 	// キャラクターモデルから右手ノードを検索する

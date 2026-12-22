@@ -66,7 +66,7 @@
                 },
                 {
                     "buttonMask": 0,
-                    "negate": true,
+                    "negate": false,
                     "targetDir": 0,
                     "threshold": 0.0,
                     "type": 24
@@ -974,7 +974,7 @@
                 },
                 {
                     "buttonMask": 0,
-                    "negate": true,
+                    "negate": false,
                     "targetDir": 0,
                     "threshold": 0.0,
                     "type": 24

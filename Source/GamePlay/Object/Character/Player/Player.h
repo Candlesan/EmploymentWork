@@ -163,6 +163,8 @@ private:
 	// ブースト中の上下の角度を算出
 	float GetBoostPitch();
 
+	void EndBoost();
+
 	// ゲームが終了したか
 	bool GameEnd();
 private:

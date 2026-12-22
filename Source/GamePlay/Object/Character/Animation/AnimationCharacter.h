@@ -158,6 +158,9 @@ protected:
 		};
 		DirectX::XMFLOAT3 weaponHitOffset = { 0, 0, 0 };
 		DirectX::XMFLOAT3 weaponAngleOffset = { 0, 0, 0 };
+		DirectX::XMFLOAT3 boostPosition = { 0.07f, 0.0f, 0.03f }; 
+		DirectX::XMFLOAT3 boostAngle = { -0.06f,0.23f, -1.13f };
+		float boostBlend = 0.0f; // 0:普段 1:ブースト
 		float weaponRadius = 0.5f;
 		float weaponHeight = 1.0f;
 		bool isVisible = false;

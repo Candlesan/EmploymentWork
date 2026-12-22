@@ -53,7 +53,9 @@ void Player::LoadResources()
 
 	// 杖の位置設定
 	weapon.position = { 0.07f, 0.0f, 0.03f };
+	weapon.boostPosition = { 0.07f, 0.0f, 0.03f };
 	weapon.angle = { -0.06, 0.23f, -1.13f };
+	weapon.boostAngle = { 0.27f, 0.6f, -0.55f };
 
 	// ボーン名の初期化
 	rootMotionNodeName = "root";
@@ -379,8 +381,11 @@ void Player::Update(float elapsedTime)
 	// ブースト
 	if (gamePad.GetButtonDown() & GamePad::BTN_LEFT_THUMB && flightController.IsFlying())
 	{
-		status.isBoost = !status.isBoost;
-		PlayActionGraph("BoostDash");
+		if (status.isBoost) EndBoost();
+		else 
+		{ 
+			status.isBoost = true; PlayActionGraph("BoostDash");
+		}
 	}
 
 	if (status.isBoost)
@@ -496,6 +501,10 @@ void Player::Update(float elapsedTime)
 	// モデル更新処理
 	UpdateTransform();
 	player->UpdateTransform(transform);
+
+	bool isBoostPose = (currentOverlayState == "AS_Flight_Idle_Seq_0");
+	float target = isBoostPose ? 1.0f : 0.0f;
+	weapon.boostBlend += (target - weapon.boostBlend) * (1.0f - expf(-15.0f * elapsedTime));
 
 	// 武器のアタッチメント処理
 	UpdateWeaponAttachment("hand_r");
@@ -662,6 +671,8 @@ void Player::DrawGUI()
 			ImGui::DragFloat3(u8"位置##wand", &weapon.position.x, 0.01f);
 			ImGui::DragFloat3(u8"角度##wand", &weapon.angle.x, 0.01f);
 			ImGui::DragFloat3(u8"スケール##wand", &weapon.scale.x, 0.01f);
+			ImGui::DragFloat3(u8"ブースト位置", &weapon.boostPosition.x, 0.01f);
+			ImGui::DragFloat3(u8"ブースト角度", &weapon.boostAngle.x, 0.01f);
 		}
 
 		// 移動時の背骨の傾き
@@ -840,6 +851,10 @@ void Player::MagicInput(float elapsedTime)
 		StopOverlayAnimation();
 		upperGraphStack.clear(); // Interceptは単独で積まれるのでまとめて下ろす
 	}
+
+	// 通常魔法を撃ったらブーストをやめる
+	if (isNormalAttack)
+		EndBoost();
 
 	// 迎撃の構え
 	if (status.isIntercept && CanControl() && flightController.IsFlying() && !isNormalAttack && !status.isAvoid)
@@ -1845,6 +1860,7 @@ void Player::CalculateStatusParameters()
 {
 	if (status.isBreak && !wasBreak)
 	{
+		EndBoost();
 		PlayActionGraph("Break");
 	}
 	wasBreak = status.isBreak;
@@ -2239,6 +2255,19 @@ float Player::GetBoostPitch()
 	return (pitch > 0.0f) ? pitch - dead : pitch + dead;
 
 	return 0.0f;
+}
+
+void Player::EndBoost()
+{
+	status.isBoost = false;
+
+	// ブーストの上半身が残っていたら下ろす
+	if (!upperGraphStack.empty()
+		&& transitionGraphs[upperGraphStack.back()].graphName == "BoostDash")
+	{
+		StopOverlayAnimation();
+		upperGraphStack.clear();
+	}
 }
 
 bool Player::GameEnd()
