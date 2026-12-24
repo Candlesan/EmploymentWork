@@ -160,9 +160,13 @@ private:
 	// 敵の方を向き続けているか（向きと回避の両方で使う）
 	bool IsFacingEnemy() const;
 
+	// ブーストダッシュ
+	void BoostDash(float elapsedTime);
+
 	// ブースト中の上下の角度を算出
 	float GetBoostPitch();
 
+	// ブーストダッシュを止める
 	void EndBoost();
 
 	// ゲームが終了したか
@@ -271,6 +275,7 @@ private:
 	float dissolveDelay = 2.167f; // プレイヤーが倒れるまでの時間
 	float dissolvetimer = 0.0f; // 経過時間
 	std::vector<EffectHandle> deathEffects;
+	EffectHandle ShockwaveHandle = InvalidEffect;
 	bool deathEffectStarted = false;
 	bool isDissolveStart = false;
 	static constexpr const char* DEATH_BONES[] = { "pelvis", "spine_02", "head", "hand_l", "hand_r" };

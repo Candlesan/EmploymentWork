@@ -326,6 +326,9 @@ void Player::Finalize()
 // 更新処理
 void Player::Update(float elapsedTime)
 {
+	CustomEffectManager& effectManager = CustomEffectManager::Instance();
+	GamePad& gamePad = Input::Instance().GetGamePad();
+
 	// 体力がなくなったら
 	if (status.currentHp <= 0.0f)
 	{
@@ -369,7 +372,6 @@ void Player::Update(float elapsedTime)
 		}
 	}
 
-	GamePad& gamePad = Input::Instance().GetGamePad();
 	if (gamePad.GetButtonDown() & GamePad::BTN_BACK)
 	{
 		status.isDead = false;
@@ -377,26 +379,6 @@ void Player::Update(float elapsedTime)
 	}
 
 	steerTurnRate = status.isBoost ? DirectX::XMConvertToRadians(450.0f) : 0.0f;
-
-	// ブースト
-	if (gamePad.GetButtonDown() & GamePad::BTN_LEFT_THUMB && flightController.IsFlying())
-	{
-		if (status.isBoost) EndBoost();
-		else 
-		{ 
-			status.isBoost = true; PlayActionGraph("BoostDash");
-		}
-	}
-
-	if (status.isBoost)
-	{
-		ConsumMagic(5 * elapsedTime, 1.0f);
-	}
-
-	if (status.currentMagic <= 0.0f || IsGround())
-	{
-		status.isBoost = false;
-	}
 		
 
 	// 今、文字入力中かどうかを取得
@@ -417,6 +399,8 @@ void Player::Update(float elapsedTime)
 	InputLockOn();
 	Camera& camera = CameraManager::Instance().GetMainCamera();
 	lockOn.Update(elapsedTime, camera.GetFront());
+
+	BoostDash(elapsedTime);
 
 	if (!isTyping && !isPreviewMode)
 	{
@@ -2241,6 +2225,38 @@ bool Player::IsFacingEnemy() const
 	return (status.isIntercept || status.isRapidFire)
 		&& flightController.IsFlying()
 		&& lockOn.IsLocked();
+}
+
+void Player::BoostDash(float elapsedTime)
+{
+	CustomEffectManager& effectManager = CustomEffectManager::Instance();
+	GamePad& gamePad = Input::Instance().GetGamePad();
+
+	// ブースト
+	if (gamePad.GetButtonDown() & GamePad::BTN_LEFT_THUMB && flightController.IsFlying())
+	{
+		if (status.isBoost)
+		{
+			EndBoost(); // ブーストダッシュを止める
+
+		}
+		else
+		{
+			status.isBoost = true; PlayActionGraph("BoostDash");
+		}
+	}
+
+	// 魔力消費
+	if (status.isBoost)
+	{
+		ConsumMagic(5 * elapsedTime, 1.0f);
+	}
+
+	// 魔力が無いとき地面に着いたときはブーストダッシュを止める
+	if (status.currentMagic <= 0.0f || IsGround())
+	{
+		status.isBoost = false;
+	}
 }
 
 // ブースト中の上下の角度を算出
