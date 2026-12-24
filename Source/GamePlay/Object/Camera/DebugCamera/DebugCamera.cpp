@@ -1,5 +1,8 @@
-#include <imgui.h>
 #include "DebugCamera.h"
+
+#include <imgui.h>
+#include <windows.h>
+#include <algorithm>
 
 // カメラからコントローラーへパラメータを同期する
 void DebugCamera::SyncCameraToController(const Camera& camera)
@@ -60,7 +63,14 @@ void DebugCamera::Update()
 	float moveX = io.MouseDelta.x * 0.02f;
 	float moveY = io.MouseDelta.y * 0.02f;
 
-	// マウス左ボタン押下中
+	// キー入力
+	bool pressKey = 
+		   GetKeyState('W') < 0
+		|| GetKeyState('A') < 0
+		|| GetKeyState('S') < 0
+		|| GetKeyState('D') < 0;
+
+	// マウス右ボタン押下中
 	if (io.MouseDown[ImGuiMouseButton_Right])
 	{
 		// Y軸回転
@@ -92,25 +102,21 @@ void DebugCamera::Update()
 		float x = moveX * s;
 		float y = moveY * s;
 
-		focus.x -= right.x * x;
-		focus.y -= right.y * x;
-		focus.z -= right.z * x;
+		eye.x -= right.x * x;
+		eye.y -= right.y * x;
+		eye.z -= right.z * x;
 
-		focus.x += up.x * y;
-		focus.y += up.y * y;
-		focus.z += up.z * y;
+		eye.x += up.x * y;
+		eye.y += up.y * y;
+		eye.z += up.z * y;
 	}
-	// マウス右ボタン押下中
-	else if (io.MouseDown[ImGuiMouseButton_Left] && io.MouseDown[ImGuiMouseButton_Right])
-	{
-		// ズーム
-		distance += (-moveY - moveX) * distance * 0.1f;
-	}
+
 	// マウスホイール
-	else if (io.MouseWheel != 0)
+	if ((io.MouseWheel != 0) && (io.MouseDown[ImGuiMouseButton_Right]))
 	{
-		// ズーム
-		distance -= io.MouseWheel * distance * 0.1f;
+		// 移動速度の変更
+		moveSpeed += io.MouseWheel * moveSpeed * 0.1f;
+		moveSpeed = std::clamp(moveSpeed, 0.1f, 100.0f);
 	}
 
 	float sx = ::sinf(angleX);
@@ -122,18 +128,55 @@ void DebugCamera::Update()
 	DirectX::XMVECTOR Front = DirectX::XMVectorSet(-cx * sy, -sx, -cx * cy, 0.0f);
 	DirectX::XMVECTOR Right = DirectX::XMVectorSet(cy, 0, -sy, 0.0f);
 	DirectX::XMVECTOR Up = DirectX::XMVector3Cross(Right, Front);
+
+	if (io.MouseDown[ImGuiMouseButton_Right] && pressKey)
+	{
+		float speed = moveSpeed * io.DeltaTime;
+
+		DirectX::XMFLOAT3 front;
+		DirectX::XMStoreFloat3(&front, Front);
+
+		if (GetKeyState('W') < 0)
+		{
+			eye.x += front.x * speed;
+			eye.y += front.y * speed;
+			eye.z += front.z * speed;
+		}
+		if (GetKeyState('A') < 0)
+		{
+			eye.x -= right.x * speed;
+			eye.y -= right.y * speed;
+			eye.z -= right.z * speed;
+		}
+		if (GetKeyState('S') < 0)
+		{
+			eye.x -= front.x * speed;
+			eye.y -= front.y * speed;
+			eye.z -= front.z * speed;
+		}
+		if (GetKeyState('D') < 0)
+		{
+			eye.x += right.x * speed;
+			eye.y += right.y * speed;
+			eye.z += right.z * speed;
+		}
+	}
+
 	// カメラの視点＆注視点を算出
-	DirectX::XMVECTOR Focus = DirectX::XMLoadFloat3(&focus);
+	DirectX::XMVECTOR Eye = DirectX::XMLoadFloat3(&eye);
 	DirectX::XMVECTOR Distance = DirectX::XMVectorSet(distance, distance, distance, 0.0f);
-	DirectX::XMVECTOR Eye = DirectX::XMVectorSubtract(Focus, DirectX::XMVectorMultiply(Front, Distance));
+	DirectX::XMVECTOR Focus = DirectX::XMVectorAdd(Eye, DirectX::XMVectorMultiply(Front, Distance));
+	
 	// ビュー行列からワールド行列を算出
 	DirectX::XMMATRIX View = DirectX::XMMatrixLookAtLH(Eye, Focus, Up);
 	DirectX::XMMATRIX World = DirectX::XMMatrixTranspose(View);
+	
 	// ワールド行列から方向を算出
 	Right = DirectX::XMVector3TransformNormal(DirectX::XMVectorSet(1, 0, 0, 0), World);
 	Up = DirectX::XMVector3TransformNormal(DirectX::XMVectorSet(0, 1, 0, 0), World);
+	
 	// 結果を格納
-	DirectX::XMStoreFloat3(&eye, Eye);
+	DirectX::XMStoreFloat3(&focus, Focus);
 	DirectX::XMStoreFloat3(&up, Up);
 	DirectX::XMStoreFloat3(&right, Right);
 }

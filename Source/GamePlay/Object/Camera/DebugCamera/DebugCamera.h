@@ -22,4 +22,5 @@ private:
 
 	float					angleX;
 	float					angleY;
+	float					moveSpeed = 10.0f;
 };
