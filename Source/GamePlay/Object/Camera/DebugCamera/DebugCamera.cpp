@@ -64,11 +64,17 @@ void DebugCamera::Update()
 	float moveY = io.MouseDelta.y * 0.02f;
 
 	// キー入力
-	bool pressKey = 
+	bool pressMoveKey =
 		   GetKeyState('W') < 0
 		|| GetKeyState('A') < 0
 		|| GetKeyState('S') < 0
 		|| GetKeyState('D') < 0;
+
+	bool pressAngleKey =
+		   GetKeyState('I') < 0
+		|| GetKeyState('J') < 0
+		|| GetKeyState('K') < 0
+		|| GetKeyState('L') < 0;
 
 	// マウス右ボタン押下中
 	if (io.MouseDown[ImGuiMouseButton_Right])
@@ -129,7 +135,7 @@ void DebugCamera::Update()
 	DirectX::XMVECTOR Right = DirectX::XMVectorSet(cy, 0, -sy, 0.0f);
 	DirectX::XMVECTOR Up = DirectX::XMVector3Cross(Right, Front);
 
-	if (io.MouseDown[ImGuiMouseButton_Right] && pressKey)
+	if ((io.MouseDown[ImGuiMouseButton_Right] && pressMoveKey) || (GetAsyncKeyState(VK_SHIFT) && pressMoveKey))
 	{
 		float speed = moveSpeed * io.DeltaTime;
 
@@ -159,6 +165,28 @@ void DebugCamera::Update()
 			eye.x += right.x * speed;
 			eye.y += right.y * speed;
 			eye.z += right.z * speed;
+		}
+	}
+
+	if (pressAngleKey)
+	{
+		float speed = turnSpeed * io.DeltaTime;
+		// Y軸回転
+		if (GetKeyState('I') < 0)
+		{
+			angleX -= speed;
+		}
+		if (GetKeyState('K') < 0)
+		{
+			angleX += speed;
+		}
+		if (GetKeyState('J') < 0)
+		{
+			angleY -= speed;
+		}
+		if (GetKeyState('L') < 0)
+		{
+			angleY += speed;
 		}
 	}
 

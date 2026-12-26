@@ -404,35 +404,38 @@ void Player::Update(float elapsedTime)
 
 	if (!isTyping && !isPreviewMode)
 	{
-		// 移動処理
-		InputMove(elapsedTime);
-
-		// 飛行更新
-		UpdateFly(elapsedTime);
-
-		// アニメーション遷移
-		UpdateStateTransitions(elapsedTime);
-
-		// 迎撃の構え：0.348秒で止める
-		if (!status.isAvoid)
+		if (canMove)
 		{
-			if (currentOverlayState == "AS_Combo_Attack_04_01_Seq_0"
-				&& animator->GetUpperCurrentSeconds() >= interceptDistanceStopSeconds && !status.isAvoid)
+			// 移動処理
+			InputMove(elapsedTime);
+
+			// 飛行更新
+			UpdateFly(elapsedTime);
+
+			// アニメーション遷移
+			UpdateStateTransitions(elapsedTime);
+
+			// 迎撃の構え：0.348秒で止める
+			if (!status.isAvoid)
 			{
-				animator->SetUpperSpeed(0.0f);
+				if (currentOverlayState == "AS_Combo_Attack_04_01_Seq_0"
+					&& animator->GetUpperCurrentSeconds() >= interceptDistanceStopSeconds && !status.isAvoid)
+				{
+					animator->SetUpperSpeed(0.0f);
+				}
+				else
+				{
+					animator->SetUpperSpeed(1.0f);
+				}
 			}
 			else
 			{
 				animator->SetUpperSpeed(1.0f);
 			}
-		}
-		else
-		{
-			animator->SetUpperSpeed(1.0f);
-		}
 
-		// 上半身のアニメーション遷移
-		UpdateUpperBodyTransitions(elapsedTime);
+			// 上半身のアニメーション遷移
+			UpdateUpperBodyTransitions(elapsedTime);
+		}
 	}
 	else if (isTyping && !isPreviewMode)
 	{
@@ -516,6 +519,13 @@ void Player::DrawGUI()
 		ImGui::Begin(u8"プレイヤー");
 		{
 			ImGui::Checkbox(u8"プレイヤーの表示", &showPlayer);
+
+			std::string switchName = canMove ? u8"移動ON" : u8"移動OFF";
+
+			if(ImGui::Button(switchName.c_str()))
+			{
+				canMove = !canMove;
+			}
 
 			// アニメーション遷移状態
 			if (ImGui::CollapsingHeader(u8"アニメーションステート状況", ImGuiTreeNodeFlags_DefaultOpen))
