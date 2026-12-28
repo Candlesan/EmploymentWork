@@ -120,7 +120,7 @@ public:
     // 発射関数
     void Emit(MagicManager* manager, const MagicSpawnInfo& info, const NormalMagicConfig& config);
 
-    // GUI描画 (config を参照で受け取る！)
+    // GUI描画
     void DrawGUI(NormalMagicConfig& config);
 
     bool IsFullCharged() const { return isFullCharged; }
@@ -131,7 +131,7 @@ public:
 private:
     std::string normalMagic = "Laser"; // 読み込むエフェクト名
     std::string chargeMagic = "Charge_Laser"; // 読み込むエフェクト名
-    std::string magicCircleFast = "magicCircleFast";
+    std::string magicCircleFast = "MagicCircle";
     std::string magicCircleLong = "magicCircleLong";
 
     float chargeTimer = 0.0f; // 現在のチャージした時間

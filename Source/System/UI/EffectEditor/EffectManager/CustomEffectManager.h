@@ -70,6 +70,10 @@ public:
 	// 停止関数
 	void Stop(EffectHandle handle);
 
+	// エフェクトの再読み込み
+	void ReloadByPath(const std::string& savePath);
+
+	// セッター
 	void SetPosition(EffectHandle handle, const DirectX::XMFLOAT3& position);
 	void SetAngle(EffectHandle handle, const DirectX::XMFLOAT3& angle);
 	void SetScale(EffectHandle handle, const DirectX::XMFLOAT3& scale);
@@ -77,7 +81,6 @@ public:
 private:
 	CustomEffectManager() = default;
 	~CustomEffectManager() { Clear(); }
-
 
 private:
 	ID3D11Device* device;
@@ -92,4 +95,6 @@ private:
 	// 終わったエフェクトを名前ごとに溜めておく
 	std::unordered_map<std::string, std::vector<std::unique_ptr<CustomEffect>>> pool; // 再生が終わって使っていないエフェクトを覚えておく変数
 	std::unordered_map<EffectHandle, std::string> activeNames; // 終わったエフェクトをどの名前のpoolに戻すかを覚えておく変数
+
+	std::unordered_map<std::string, std::string> effectPaths; // キー・ファイルのパス
 };

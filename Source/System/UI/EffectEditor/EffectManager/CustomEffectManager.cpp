@@ -2,6 +2,8 @@
 #include "System/Graphic/Graphics.h"
 #include "System/Shader/meshVFX/meshVFX.h"
 
+#include <filesystem>
+
 
 // 初期化
 void CustomEffectManager::Initialize(ID3D11Device* device)
@@ -23,6 +25,9 @@ void CustomEffectManager::LoadEffectConfig(const std::string& effectName, const 
 
 		// 読み込みに成功したら設定を保存する
 		effectConfigs[effectName] = config;
+
+		// 読み込んだエフェクトのパスを覚えておく
+		effectPaths[effectName] = filePath;
 	}
 }
 
@@ -255,6 +260,45 @@ void CustomEffectManager::SetScale(EffectHandle handle, const DirectX::XMFLOAT3&
 	if (it != activeEffects.end()) it->second->SetScale(scale);
 }
 
+// 編集したエフェクトを反映する
+void CustomEffectManager::ReloadByPath(const std::string& savePath)
+{
+	std::error_code error;
+	for (auto& reload : effectPaths)
+	{
+		// 一致したパスがあるか
+		// equivalent：同じファイルを指しているかを調べる関数
+		if (std::filesystem::equivalent(reload.second.c_str(), savePath.c_str(), error))
+		{
+			effectConfigs.erase(reload.first);   // 登録済みのエフェクトを消す
+			pool.erase(reload.first);			 // 待機中のエフェクトを消す
+			residentEffects.erase(reload.first); // 常駐エフェクトを消す
+
+			// 再生中のエフェクトを消す
+			for (auto it = activeEffects.begin(); it != activeEffects.end();)
+			{
+				// 対象のハンドルから名前をもらう
+				std::string targetName = activeNames[it->first];
+
+				// 同じKeyの名前があったら
+				if (reload.first == targetName)
+				{
+					activeNames.erase(it->first);
+					it = activeEffects.erase(it); // eraseは次の要素を返す
+				}
+				else 
+				{
+					// 見つからなかったら次へ進む
+					++it; 
+				}
+			}
+
+			// エフェクトを再度読み込む
+			LoadEffectConfig(reload.first, reload.second);
+		}
+	}
+}
+
 // 事前にエフェクトを読み込んでおく
 void CustomEffectManager::Prewarm(const std::string& effectName, int count)
 {
@@ -267,3 +311,4 @@ void CustomEffectManager::Prewarm(const std::string& effectName, int count)
 		list.push_back(std::move(effect)); // 所有権を渡して積み込む
 	}
 }
+

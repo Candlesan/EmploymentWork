@@ -14,9 +14,9 @@ void ShotgunMagic::Initialize()
 	auto& effectManager = CustomEffectManager::Instance();
 
 	// エフェクト読み込み（仮で連射魔法のエフェクトを使う）
-	effectManager.LoadEffectConfig("RapidMagic", "Data/Json/Effect/RapidFireMagic.json");
-	effectManager.LoadEffectConfig("RapidHit", "Data/Json/Effect/RapidHit.json");
-	effectManager.GetOrCreateResident("RapidHit");
+	effectManager.LoadEffectConfig("ShotgunMagic", "Data/Json/Effect/RapidFireMagic.json");
+	effectManager.LoadEffectConfig("ShotgunHit", "Data/Json/Effect/RapidHit.json");
+	effectManager.GetOrCreateResident("ShotgunHit");
 }
 
 // 発射関数
@@ -53,7 +53,7 @@ void ShotgunMagic::Emit(MagicManager* manager, const MagicSpawnInfo& info, const
 		DirectX::XMStoreFloat3(&dir, DirectX::XMVector3Normalize(DirectX::XMVector3TransformNormal(Dir, R)));
 
 		// 弾を生成
-		MagicProjectile* magic = new MagicProjectile(manager, "RapidMagic");
+		MagicProjectile* magic = new MagicProjectile(manager, "ShotgunMagic");
 
 		magic->SetOwner(info.owner); // 誰が撃ったか
 
@@ -70,7 +70,7 @@ void ShotgunMagic::Emit(MagicManager* manager, const MagicSpawnInfo& info, const
 		magic->SetLifeTimer(config.lifeTimer);		// 射程(生存時間)
 		magic->SetWaitTimer(0.0f);
 		magic->SetIsAlive(true);
-		magic->SetHitEffect("RapidHit", 1.0f);
+		magic->SetHitEffect("ShotgunHit", 1.0f);
 		magic->SetUseBurstEffect(true);
 
 		if (info.owner != nullptr)

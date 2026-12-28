@@ -1,5 +1,6 @@
 #include "EffectEditor.h"
 #include "System/UI/EffectEditor/EffectManager/CustomEffect.h"
+#include "System/UI/EffectEditor/EffectManager/CustomEffectManager.h"
 #include "System/UI/Dialog/Dialog.h"
 #include "System/Graphic/Graphics.h"
 #include "System/Shader/meshVFX/meshVFX.h"
@@ -126,7 +127,6 @@ void EffectEditor::Render(const RenderContext& rc, ModelRenderer* modelRenderer)
 {
     if (!preview) return;
 
-    // CustomEffect::Render ‚Í const ‚Å‚È‚¢ RenderContext ‚ðŽó‚¯Žæ‚é‚Ì‚ÅƒRƒs[‚µ‚Ä“n‚·
     RenderContext previewRc = rc;
     preview->Render(previewRc);
 }
@@ -858,6 +858,7 @@ void EffectEditor::DrawFileToolbar()
             hwnd) == DialogResult::OK)
         {
             currentConfig.Save(filepath);
+            CustomEffectManager::Instance().ReloadByPath(filepath);
         }
     }
     ImGui::SameLine();

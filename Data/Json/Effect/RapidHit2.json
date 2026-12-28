@@ -10,8 +10,8 @@
             "burstSpeedMax": 0.0,
             "burstSpeedMin": 0.0,
             "color": [
-                1.0,
-                1.0,
+                0.0,
+                0.061776161193847656,
                 1.0,
                 1.0
             ],
@@ -125,6 +125,7 @@
                 1.0,
                 1.0
             ],
+            "ringCenterRatio": 0.5,
             "ringDivision": 32,
             "ringEndAngle": 360.0,
             "ringInner": [
@@ -216,6 +217,7 @@
                 0.0
             ],
             "screenDistortionPower": 0.0,
+            "softDistance": 1.0,
             "spawnInterval": 1.0,
             "spawnIntervalRandom": 0.0,
             "spiralAperture": 0.4000000059604645,
@@ -381,6 +383,7 @@
                 1.0,
                 1.0
             ],
+            "ringCenterRatio": 0.5,
             "ringDivision": 32,
             "ringEndAngle": 360.0,
             "ringInner": [
@@ -472,6 +475,7 @@
                 0.0
             ],
             "screenDistortionPower": 0.0,
+            "softDistance": 1.0,
             "spawnInterval": 1.0,
             "spawnIntervalRandom": 0.0,
             "spiralAperture": 0.4000000059604645,
@@ -637,6 +641,7 @@
                 1.0,
                 1.0
             ],
+            "ringCenterRatio": 0.5,
             "ringDivision": 32,
             "ringEndAngle": 360.0,
             "ringInner": [
@@ -728,6 +733,7 @@
                 0.0
             ],
             "screenDistortionPower": 0.0,
+            "softDistance": 1.0,
             "spawnInterval": 1.0,
             "spawnIntervalRandom": 0.0,
             "spiralAperture": 0.4000000059604645,
@@ -893,6 +899,7 @@
                 1.0,
                 1.0
             ],
+            "ringCenterRatio": 0.5,
             "ringDivision": 32,
             "ringEndAngle": 360.0,
             "ringInner": [
@@ -984,6 +991,7 @@
                 0.0
             ],
             "screenDistortionPower": 0.0,
+            "softDistance": 1.0,
             "spawnInterval": 1.0,
             "spawnIntervalRandom": 0.0,
             "spiralAperture": 0.4000000059604645,
