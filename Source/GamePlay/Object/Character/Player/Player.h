@@ -276,12 +276,14 @@ private:
 	float dissolvetimer = 0.0f; // 経過時間
 	std::vector<EffectHandle> deathEffects;
 	EffectHandle ShockwaveHandle = InvalidEffect;
+	EffectHandle BoostDash_Wind_Handle = InvalidEffect;
 	bool deathEffectStarted = false;
 	bool isDissolveStart = false;
 	static constexpr const char* DEATH_BONES[] = { "pelvis", "spine_02", "head", "hand_l", "hand_r" };
 	DirectX::XMFLOAT4 rimLight = { 0.5f, 0.5f, 0.5f, 3.0f };
 	DirectX::XMFLOAT4 boostRimlight = { 0.2, 0.34, 0.66f, 3.0f };
 	float ChangeSpeed = 10.0f; // ブースト時の色に変わる速度
+
 
 	// ── デバック ──
 	bool showAnimarionTransitionEditor = true;

@@ -287,17 +287,20 @@ void GameCamera::DrawGUI()
 
 	if (ImGui::CollapsingHeader(u8"調整"))
 	{
+		ImGui::Text(u8"カメラ基本情報");
 		ImGui::DragFloat3(u8"オフセット", &offset.x, 0.01f, -3.0f, 3.0f);
 		ImGui::SliderAngle(u8"回転速度", &rollSpeed, 0.0f, 360.0f);
 		ImGui::DragFloat(u8"回転の追従", &rotSpeed, 0.1f, 0.0f, 50.0f);
 		ImGui::DragFloat(u8"距離", &range, 0.1f, 0.0f, 50.0f);
 		ImGui::Separator();
 
+		ImGui::Text(u8"ロックオン追従");
 		ImGui::DragFloat(u8"ロックオン追従", &lockOnLerpSpeed, 0.1f, 0.0f, 50.0f);
 		ImGui::DragFloat(u8"注視点追従", &lerpSpeed, 0.1f, 0.0f, 50.0f);
 		ImGui::DragFloat(u8"注視点追従補正", &maxLag, 0.1f, 0.0f, 50.0f);
 		ImGui::Separator();
 
+		ImGui::Text(u8"回転速度・補間");
 		ImGui::DragFloat(u8"敵に追従する速度", &enemyFollowSpeed, 0.1f, 0.0f, 50.0f);
 		ImGui::DragFloat(u8"敵に追従するまでの時間", &followDelay, 0.1f, 0.0f, 50.0f);
 		DirectX::XMFLOAT2 angle;
@@ -308,11 +311,15 @@ void GameCamera::DrawGUI()
 		followDeadZone.y = DirectX::XMConvertToRadians(angle.y);
 		ImGui::Separator();
 
+		ImGui::Text(u8"カメラの当たり判定");
 		ImGui::DragFloat(u8"当たり判定半径", &radius, 0.01f, 0.0f, 2.0f);
 		ImGui::Separator();
 
+		ImGui::Text("FOV");
+		ImGui::DragFloat(u8"FOVの変化速度", &defaultFov, 0.1f, 10.0f, 120.0f);
 		ImGui::DragFloat(u8"通常FOV", &defaultFov, 0.1f, 10.0f, 120.0f);
-		ImGui::DragFloat(u8"回避FOV", &maxFov, 0.1f, 10.0f, 120.0f);
+		ImGui::DragFloat(u8"回避FOV", &avoidFov, 0.1f, 10.0f, 120.0f);
+		ImGui::DragFloat(u8"ブーストダッシュのFOV", &boostFov, 0.1f, 10.0f, 120.0f);
 	}
 
 	player.GetLockOnSystem().DrawGUI();

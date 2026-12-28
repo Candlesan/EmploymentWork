@@ -73,6 +73,7 @@ void Player::LoadResources()
 	InitializeHeadDirection(); // 頭の向きを初期化（初期姿勢で計算する必要がある）
 
 	CustomEffectManager::Instance().LoadEffectConfig("Death", "Data/Json/Effect/DeathSpark.json"); // 死亡時の粒子エフェクト
+	CustomEffectManager::Instance().LoadEffectConfig("BoostDash_Wind", "Data/Json/Effect/BoostDash_Wind_Test.json"); 
 }
 
 // ゲームが始まるたびに状態を戻す
@@ -2248,11 +2249,11 @@ void Player::BoostDash(float elapsedTime)
 		if (status.isBoost)
 		{
 			EndBoost(); // ブーストダッシュを止める
-
 		}
 		else
 		{
-			status.isBoost = true; PlayActionGraph("BoostDash");
+			status.isBoost = true; 
+			PlayActionGraph("BoostDash");
 		}
 	}
 
@@ -2266,6 +2267,38 @@ void Player::BoostDash(float elapsedTime)
 	if (status.currentMagic <= 0.0f || IsGround())
 	{
 		status.isBoost = false;
+	}
+
+	// エフェクト
+	DirectX::XMFLOAT3 effectPos{}; 
+	GetBoneWorldPosition("spine_01", effectPos);
+
+	// velocityから進む向きを決める
+	float yaw = atan2f(velocity.x, velocity.z);
+	float horizontal = sqrtf(velocity.x * velocity.x + velocity.z * velocity.z);
+	float pitch = atan2f(-velocity.y, horizontal);
+	DirectX::XMFLOAT3 effectAngle = {
+		DirectX::XMConvertToDegrees(pitch),
+		DirectX::XMConvertToDegrees(yaw),
+		0.0f
+	};
+
+	if (status.isBoost)
+	{
+		// 生きて無かったら
+		if (!effectManager.Exists(BoostDash_Wind_Handle))
+		{
+			BoostDash_Wind_Handle = effectManager.PlayEffect("BoostDash_Wind", effectPos, effectAngle, { 1, 1, 1 });
+		}
+		else
+		{
+			effectManager.SetPosition(BoostDash_Wind_Handle, effectPos);
+			effectManager.SetAngle(BoostDash_Wind_Handle, effectAngle);
+		}
+	}
+	else
+	{
+		effectManager.Stop(BoostDash_Wind_Handle);
 	}
 }
 

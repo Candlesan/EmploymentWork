@@ -755,10 +755,15 @@ DirectX::XMMATRIX CustomEffect::ComputeLocalMatrix(const RuntimeNode& node) cons
     s.z = (std::max)(0.0f, s.z);
 
     // 回転（初期回転 ＋ 速度 + 加速度）
-    DirectX::XMFLOAT3 r = {
-        c.rotation.x + c.rotationVelocity.x * t + 0.5f * c.rotationAcceleration.x * t * t,
-        c.rotation.y + c.rotationVelocity.y * t + 0.5f * c.rotationAcceleration.y * t * t,
-        c.rotation.z + c.rotationVelocity.z * t + 0.5f * c.rotationAcceleration.z * t * t
+    DirectX::XMFLOAT3 spinAngle = {
+        c.rotationVelocity.x * t + 0.5f * c.rotationAcceleration.x * t * t,
+        c.rotationVelocity.y * t + 0.5f * c.rotationAcceleration.y * t * t,
+        c.rotationVelocity.z * t + 0.5f * c.rotationAcceleration.z * t * t
+    };
+    DirectX::XMFLOAT3 tiltAngle = {
+        c.rotation.x,
+        c.rotation.y,
+        c.rotation.z
     };
 
     // 位置（初期位置 ＋ 速度 + 加速度）
@@ -769,11 +774,19 @@ DirectX::XMMATRIX CustomEffect::ComputeLocalMatrix(const RuntimeNode& node) cons
     };
 
     DirectX::XMMATRIX S = DirectX::XMMatrixScaling(s.x, s.y, s.z);
-    DirectX::XMMATRIX R = DirectX::XMMatrixRotationRollPitchYaw(
-        DirectX::XMConvertToRadians(r.x),
-        DirectX::XMConvertToRadians(r.y),
-        DirectX::XMConvertToRadians(r.z)
+
+    // 回転ー＞倒すの順番
+    DirectX::XMMATRIX spinRotation = DirectX::XMMatrixRotationRollPitchYaw(
+        DirectX::XMConvertToRadians(spinAngle.x),
+        DirectX::XMConvertToRadians(spinAngle.y),
+        DirectX::XMConvertToRadians(spinAngle.z)
     );
+    DirectX::XMMATRIX tiltRotation = DirectX::XMMatrixRotationRollPitchYaw(
+        DirectX::XMConvertToRadians(tiltAngle.x),
+        DirectX::XMConvertToRadians(tiltAngle.y),
+        DirectX::XMConvertToRadians(tiltAngle.z)
+    );
+    DirectX::XMMATRIX R = DirectX::XMMatrixMultiply(spinRotation, tiltRotation);
     DirectX::XMMATRIX T = DirectX::XMMatrixTranslation(p.x, p.y, p.z);
 
     return S * R * T;

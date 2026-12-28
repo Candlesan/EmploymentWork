@@ -173,7 +173,8 @@ void EffectConfig::Save(const std::string& filePath)
 
         // [Ring]
         n["ringDivision"] = node.ringDivision;
-        n["ringOuter"] = { node.ringOuter.x, node.ringOuter.x };
+        n["ringCenterRatio"] = node.ringCenterRatio;
+        n["ringOuter"] = { node.ringOuter.x, node.ringOuter.y };
         n["ringInner"] = { node.ringInner.x, node.ringInner.y };
         n["ringStartAngle"] = node.ringStartAngle;
         n["ringEndAngle"] = node.ringEndAngle;
@@ -376,10 +377,11 @@ void EffectConfig::Load(const std::string& filePath)
 
                 // [Ring]
                 node.ringDivision = nodeJson.value("ringDivision", 32);
+                node.ringCenterRatio = nodeJson.value("ringCenterRatio", 0.5f);
                 if (nodeJson.find("ringInner") != nodeJson.end()) node.ringInner = { nodeJson["ringInner"][0], nodeJson["ringInner"][1] };
                 if (nodeJson.find("ringOuter") != nodeJson.end()) node.ringOuter = { nodeJson["ringOuter"][0], nodeJson["ringOuter"][1] };
-                node.ringStartAngle = nodeJson.value("ringStartAngle  ", 0.0f);
-                node.ringEndAngle = nodeJson.value("ringEndAngle    ", 360.0f);
+                node.ringStartAngle = nodeJson.value("ringStartAngle", 0.0f);
+                node.ringEndAngle = nodeJson.value("ringEndAngle", 360.0f);
                 if (nodeJson.find("ringOuterColor") != nodeJson.end()) node.ringOuterColor = { nodeJson["ringOuterColor"][0], nodeJson["ringOuterColor"][1], nodeJson["ringOuterColor"][2], nodeJson["ringOuterColor"][3] };
                 if (nodeJson.find("ringCenterColor") != nodeJson.end()) node.ringCenterColor = { nodeJson["ringCenterColor"][0], nodeJson["ringCenterColor"][1], nodeJson["ringCenterColor"][2], nodeJson["ringCenterColor"][3] };
                 if (nodeJson.find("ringInnerColor") != nodeJson.end()) node.ringInnerColor = { nodeJson["ringInnerColor"][0], nodeJson["ringInnerColor"][1], nodeJson["ringInnerColor"][2], nodeJson["ringInnerColor"][3] };
