@@ -24,13 +24,15 @@ enum class BTConditionType
 	PlayerCurrentDefense,	// プレイヤーの現在の防御魔法の耐久値
 	IsPlayerDefending,		// プレイヤーが防御魔法を展開中か (1.0=Yes, 0.0=No)
 	IncomingMagicCount,		// 自身に向かって飛んできている魔法の数 (迎撃判断用)
-	IsBreak,				// バリアが壊れたか
+	IsBreak,				// 自身のバリアが壊れたか
+	IsPlayerBreak,		    // プレイヤーのバリアが壊れたか
 	AvoidCoolDownTimer,		// 回避用のクールダウン
 	Random,					// 確率
 	IsFlying,				// 自分が飛行中か
 	PlayerIsFlying,			// プレイヤーが飛んでいるか
 	IsDead,					// 今死んだか
 	InterceptableMagicCount,// 撃ち落とせる魔法の数
+	IsDown,					// プレイヤーがダウンしたか
 	Count,					// enumの総数
 };
 
@@ -91,12 +93,14 @@ inline const BTConditionInfo kConditionInfos[] = {
 	{BTConditionType::PlayerCurrentDefense,   "PlayerCurrentDefense",   u8"プレイヤーの現在の防御魔法の耐久値"},
 	{BTConditionType::IsPlayerDefending,      "IsPlayerDefending",      u8"プレイヤーが防御魔法を展開中か (1.0=Yes, 0.0=No)"},
 	{BTConditionType::IncomingMagicCount,     "IncomingMagicCount",     u8"自身に向かって飛んできている魔法の数"},
-	{BTConditionType::InterceptableMagicCount, "InterceptableMagicCount", u8"撃ち落とせる魔法の数"},
-	{BTConditionType::IsBreak,                "IsBreak",                u8"バリアブレイクをしたか"},
+	{BTConditionType::InterceptableMagicCount,"InterceptableMagicCount",u8"撃ち落とせる魔法の数"},
+	{BTConditionType::IsBreak,                "IsBreak",                u8"自分がバリアブレイクをしたか"},
+	{BTConditionType::IsPlayerBreak,          "IsPlayerBreak",          u8"プレイヤーがバリアブレイクをしたか"},
 	{BTConditionType::AvoidCoolDownTimer,     "AvoidCoolDownTimer",     u8"回避用のクールダウンがあるか"},
 	{BTConditionType::Random,                 "Random",                 u8"確率"},
 	{BTConditionType::IsFlying,               "IsFlying",               u8"飛行中か"},
 	{BTConditionType::PlayerIsFlying,         "PlayerIsFlying",         u8"プレイヤーが飛行中か"},
+	{BTConditionType::IsDown,				  "IsDown",					u8"プレイヤーがダウンしたか"},
 	{BTConditionType::IsDead,				  "IsDead",					u8"今死んだか"},
 };
 

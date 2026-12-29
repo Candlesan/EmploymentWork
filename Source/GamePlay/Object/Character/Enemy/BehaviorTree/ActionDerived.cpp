@@ -238,7 +238,7 @@ ActionBase::State NormalMagicAttack::Run(float elapsedTime)
 
             MagicSpawnInfo info;
             info.angleY = owner->GetAngle().y;
-            info.direction = dir;          // ← shotVec から dir に変える
+            info.direction = dir;
             info.position = owner->GetPosition();
             info.holdTime = 0.0f;
             info.owner = owner;
@@ -329,7 +329,7 @@ ActionBase::State RapidFireMagic::Run(float elapsedTime)
         // 射撃時間が終わったまたは魔力が足りなくなったら終了
         if (fireTimer <= 0.0f || owner->GetCurrentMagic() <= 30)
         {
-            //owner->SetAttackCoolTimer(Mathf::RandomRange(2.0f, 5.0f));
+            owner->SetAttackCoolTimer(Mathf::RandomRange(1.0f, 2.0f));
             owner->SetIsRapidFire(false);
             owner->StopOverlayAnimation();
             phase = Phase::Start;

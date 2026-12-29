@@ -38,7 +38,7 @@
                 {
                     "compareType": 3,
                     "conditionType": "EnemyCurrentMagic",
-                    "judgmentValue": 5.0
+                    "judgmentValue": 30.0
                 }
             ],
             "config": {

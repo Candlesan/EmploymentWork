@@ -107,6 +107,98 @@
             "name": "ブレイク連射",
             "ranges": [],
             "speedKeys": []
+        },
+        {
+            "assetName": "飛行",
+            "events": [],
+            "name": "飛行",
+            "ranges": [],
+            "speedKeys": []
+        },
+        {
+            "assetName": "空中左移動",
+            "events": [],
+            "name": "空中左移動",
+            "ranges": [],
+            "speedKeys": []
+        },
+        {
+            "assetName": "空中右移動",
+            "events": [],
+            "name": "空中右移動",
+            "ranges": [],
+            "speedKeys": []
+        },
+        {
+            "assetName": "空中緊急回避",
+            "events": [],
+            "name": "空中緊急回避",
+            "ranges": [],
+            "speedKeys": []
+        },
+        {
+            "assetName": "空中前進",
+            "events": [],
+            "name": "空中前進",
+            "ranges": [],
+            "speedKeys": []
+        },
+        {
+            "assetName": "空中後退",
+            "events": [],
+            "name": "空中後退",
+            "ranges": [],
+            "speedKeys": []
+        },
+        {
+            "assetName": "Break",
+            "events": [],
+            "name": "Break",
+            "ranges": [],
+            "speedKeys": []
+        },
+        {
+            "assetName": "降下",
+            "events": [],
+            "name": "降下",
+            "ranges": [],
+            "speedKeys": []
+        },
+        {
+            "assetName": "右",
+            "events": [],
+            "name": "右",
+            "ranges": [],
+            "speedKeys": []
+        },
+        {
+            "assetName": "後退",
+            "events": [],
+            "name": "後退",
+            "ranges": [],
+            "speedKeys": []
+        },
+        {
+            "assetName": "左",
+            "events": [],
+            "name": "左",
+            "ranges": [],
+            "speedKeys": []
+        },
+        {
+            "assetName": "ダウン追撃",
+            "events": [
+                {
+                    "effectName": "",
+                    "name": "Eshot",
+                    "soundName": "",
+                    "time": 0.41100001335144043,
+                    "type": 0
+                }
+            ],
+            "name": "ダウン追撃",
+            "ranges": [],
+            "speedKeys": []
         }
     ]
 }

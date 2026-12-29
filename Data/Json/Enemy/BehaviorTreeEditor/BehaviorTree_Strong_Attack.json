@@ -6,11 +6,27 @@
         },
         {
             "from": "Root",
-            "to": "通常攻撃魔法"
+            "to": "ガード破り"
         },
         {
             "from": "Root",
+            "to": "バリアブレイク"
+        },
+        {
+            "from": "Root",
+            "to": "ダウン追撃"
+        },
+        {
+            "from": "通常攻撃",
+            "to": "通常攻撃魔法"
+        },
+        {
+            "from": "通常攻撃",
             "to": "連射魔法"
+        },
+        {
+            "from": "Root",
+            "to": "通常攻撃"
         }
     ],
     "nodes": [
@@ -29,7 +45,7 @@
             "name": "Root",
             "parentName": "",
             "position": [
-                -22.0,
+                90.0,
                 34.0
             ],
             "priority": 1,
@@ -61,16 +77,105 @@
             "name": "迎撃",
             "parentName": "Root",
             "position": [
-                -150.0,
-                260.0
+                -102.0,
+                180.0
             ],
-            "priority": 1,
+            "priority": 3,
             "selectRule": 0
         },
         {
             "StateName": "通常攻撃魔法",
             "actionType": "NormalMagicAttack",
+            "conditions": [],
+            "config": {
+                "animationName": "AS_Combo_Attack_03_04_Seq_0",
+                "blendTime": 0.20000000298023224,
+                "loop": false,
+                "useRootMotion": false,
+                "useRootMotionEx": true
+            },
+            "interruptible": false,
+            "name": "通常攻撃魔法",
+            "parentName": "通常攻撃",
+            "position": [
+                -70.0,
+                356.0
+            ],
+            "priority": 0,
+            "selectRule": 0
+        },
+        {
+            "StateName": "連射魔法",
+            "actionType": "RapidFire",
+            "conditions": [],
+            "config": {
+                "animationName": "AS_Skill_02_01_Loop_Seq_0",
+                "blendTime": 0.20000000298023224,
+                "loop": true,
+                "useRootMotion": false,
+                "useRootMotionEx": false
+            },
+            "interruptible": false,
+            "name": "連射魔法",
+            "parentName": "通常攻撃",
+            "position": [
+                74.0,
+                356.0
+            ],
+            "priority": 0,
+            "selectRule": 0
+        },
+        {
+            "StateName": "ガード破り",
+            "actionType": "RapidFire",
             "conditions": [
+                {
+                    "compareType": 3,
+                    "conditionType": "PlayerCurrentDefense",
+                    "judgmentValue": 30.0
+                },
+                {
+                    "compareType": 1,
+                    "conditionType": "AttackCoolDown",
+                    "judgmentValue": 0.0
+                },
+                {
+                    "compareType": 4,
+                    "conditionType": "IsPlayerDefending",
+                    "judgmentValue": 1.0
+                },
+                {
+                    "compareType": 0,
+                    "conditionType": "EnemyCurrentMagic",
+                    "judgmentValue": 30.0
+                }
+            ],
+            "config": {
+                "animationName": "AS_Combo_Attack_05_03_Loop_Seq_0",
+                "blendTime": 0.20000000298023224,
+                "loop": true,
+                "useRootMotion": false,
+                "useRootMotionEx": false
+            },
+            "interruptible": false,
+            "name": "ガード破り",
+            "parentName": "Root",
+            "position": [
+                106.0,
+                180.0
+            ],
+            "priority": 1,
+            "selectRule": 0
+        },
+        {
+            "StateName": "バリアブレイク",
+            "actionType": "NormalMagicAttack",
+            "conditions": [
+                {
+                    "compareType": 4,
+                    "conditionType": "IsPlayerBreak",
+                    "judgmentValue": 1.0
+                },
                 {
                     "compareType": 3,
                     "conditionType": "AttackCoolDown",
@@ -83,48 +188,85 @@
                 }
             ],
             "config": {
-                "animationName": "AS_Combo_Attack_04_01_Seq_0",
+                "animationName": "AS_Combo_Attack_03_04_Seq_0",
                 "blendTime": 0.20000000298023224,
                 "loop": false,
                 "useRootMotion": false,
                 "useRootMotionEx": true
             },
             "interruptible": false,
-            "name": "通常攻撃魔法",
+            "name": "バリアブレイク",
             "parentName": "Root",
             "position": [
-                -38.0,
-                260.0
+                250.0,
+                180.0
             ],
             "priority": 0,
             "selectRule": 0
         },
         {
-            "StateName": "連射魔法",
-            "actionType": "RapidFire",
+            "StateName": "ダウン追撃",
+            "actionType": "NormalMagicAttack",
             "conditions": [
                 {
                     "compareType": 4,
-                    "conditionType": "IsPlayerDefending",
+                    "conditionType": "IsDown",
                     "judgmentValue": 1.0
+                },
+                {
+                    "compareType": 0,
+                    "conditionType": "EnemyCurrentMagic",
+                    "judgmentValue": 20.0
                 }
             ],
             "config": {
-                "animationName": "AS_Skill_02_01_Loop_Seq_0",
+                "animationName": "AS_Combo_Attack_03_04_Seq_0",
                 "blendTime": 0.20000000298023224,
-                "loop": true,
+                "loop": false,
+                "useRootMotion": false,
+                "useRootMotionEx": true
+            },
+            "interruptible": false,
+            "name": "ダウン追撃",
+            "parentName": "Root",
+            "position": [
+                250.0,
+                276.0
+            ],
+            "priority": 0,
+            "selectRule": 0
+        },
+        {
+            "StateName": "通常攻撃",
+            "actionType": "None",
+            "conditions": [
+                {
+                    "compareType": 3,
+                    "conditionType": "AttackCoolDown",
+                    "judgmentValue": 0.0
+                },
+                {
+                    "compareType": 0,
+                    "conditionType": "EnemyCurrentMagic",
+                    "judgmentValue": 30.0
+                }
+            ],
+            "config": {
+                "animationName": "",
+                "blendTime": 0.20000000298023224,
+                "loop": false,
                 "useRootMotion": false,
                 "useRootMotionEx": false
             },
             "interruptible": false,
-            "name": "連射魔法",
+            "name": "通常攻撃",
             "parentName": "Root",
             "position": [
-                90.0,
-                260.0
+                10.0,
+                178.0
             ],
-            "priority": 0,
-            "selectRule": 0
+            "priority": 2,
+            "selectRule": 4
         }
     ]
 }

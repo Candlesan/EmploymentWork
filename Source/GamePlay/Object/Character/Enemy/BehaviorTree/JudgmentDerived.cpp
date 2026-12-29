@@ -86,6 +86,10 @@ bool FloatConditionJudgment::Judgment()
         currentValue = owner->GetStatus().isBreak ? 1.0f : 0.0f;
         break;
 
+    case BTConditionType::IsPlayerBreak: // バリアブレイク中か
+        currentValue = player.GetStatus().isBreak ? 1.0f : 0.0f;
+        break;
+
     case BTConditionType::Random: // 確率
         currentValue = owner->GetRandomValue();
         break;
@@ -95,11 +99,15 @@ bool FloatConditionJudgment::Judgment()
     case BTConditionType::PlayerIsFlying: // プレイヤーが飛行中か
         currentValue = player.GetFlightController().IsFlying() ? 1.0f : 0.0f;
         break;
-    case BTConditionType::AvoidCoolDownTimer: // プレイヤーが飛行中か
+    case BTConditionType::AvoidCoolDownTimer: // 回避のクールダウン
         currentValue = owner->GetAvoidCoolDownTimer();
         break;
-    case BTConditionType::IsDead: // プレイヤーが飛行中か
+    case BTConditionType::IsDead: // 自分が死んだか
         currentValue = owner->IsDead() ? 1.0f : 0.0f;
+        break;
+
+    case BTConditionType::IsDown: // プレイヤーが飛行中か
+        currentValue = player.GetStatus().isDown ? 1.0f : 0.0f;
         break;
     }
 
