@@ -2283,6 +2283,9 @@ void Player::BoostDash(float elapsedTime)
 		0.0f
 	};
 
+	effectManager.SetPosition(BoostDash_Wind_Handle, effectPos);
+	effectManager.SetAngle(BoostDash_Wind_Handle, effectAngle);
+
 	if (status.isBoost)
 	{
 		// 生きて無かったら
@@ -2290,15 +2293,10 @@ void Player::BoostDash(float elapsedTime)
 		{
 			BoostDash_Wind_Handle = effectManager.PlayEffect("BoostDash_Wind", effectPos, effectAngle, { 1, 1, 1 });
 		}
-		else
-		{
-			effectManager.SetPosition(BoostDash_Wind_Handle, effectPos);
-			effectManager.SetAngle(BoostDash_Wind_Handle, effectAngle);
-		}
 	}
 	else
 	{
-		effectManager.Stop(BoostDash_Wind_Handle);
+		effectManager.DeathTriggerFade(BoostDash_Wind_Handle);
 	}
 }
 
