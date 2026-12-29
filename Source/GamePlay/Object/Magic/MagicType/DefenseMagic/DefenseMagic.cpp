@@ -18,29 +18,24 @@ void DefenseMagic::Initialize(Character* owner)
 
 	// 防御魔法のJsonファイルを読み込む
 	Load();
-
-	// エフェクトをロードする
 }
 
 // 更新処理
 void DefenseMagic::Update(Character* owner, float elapsedTime)
 {
-	if (isActive)
-	{
-		// モデルを取得
-		std::shared_ptr<Model> model = owner->GetModel();
-		if (!model) return;
+	// モデルを取得
+	std::shared_ptr<Model> model = owner->GetModel();
+	if (!model) return;
 
-		// 防御魔法を腰骨の位置に展開する
-		for (const Model::Node& node : model->GetNodes())
+	// 防御魔法を腰骨の位置に展開する
+	for (const Model::Node& node : model->GetNodes())
+	{
+		if (node.name == "spine_01")
 		{
-			if (node.name == "spine_01")
-			{
-				defensePosition.x = node.worldTransform._41 + defensePositionOffset.x;
-				defensePosition.y = node.worldTransform._42 + defensePositionOffset.y;
-				defensePosition.z = node.worldTransform._43 + defensePositionOffset.z;
-				break;
-			}
+			defensePosition.x = node.worldTransform._41 + defensePositionOffset.x;
+			defensePosition.y = node.worldTransform._42 + defensePositionOffset.y;
+			defensePosition.z = node.worldTransform._43 + defensePositionOffset.z;
+			break;
 		}
 	}
 }

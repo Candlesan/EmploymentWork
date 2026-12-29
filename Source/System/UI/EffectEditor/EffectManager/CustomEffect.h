@@ -90,7 +90,14 @@ public:
 	// 設置位置調整用にGUI
 	void DrawGUI();
 
+	// ライトを集める
 	void CollectLights(std::vector<PointLight>& out) const;
+
+	// トリガーフェードをオンにする
+	void DeathTriggerFade() { triggerOn = true; }
+
+	// 消えかけで入力があったらオフにする
+	void AvoidTriggerFade() { triggerOn = false; }
 
 	// ゲッター・セッター
 	void SetPosition(const DirectX::XMFLOAT3& pos) { this->position = pos; }
@@ -123,6 +130,8 @@ private:
 	// 1ノード分のパーティクルを発生させる
 	void EmitNode(RuntimeNode& node, float lifeOffset = 0.0f); // Burst からは 0 のまま
 
+	// トリガーフェードのアルファ値を計算する
+	float CulcTriggerFadeAlpha(const RuntimeNode& node) const;
 private:
 
 	EffectConfig config;
@@ -134,6 +143,9 @@ private:
 	DirectX::XMFLOAT3 angle = { 0.0f, 0.0f, 0.0f };
 
 	float effectTimer = 0.0f; // 経過時間
+	float triggerTimer = 0.0f; // トリガーの反応があってからの経過時間
+	bool triggerOn = false; // トリガーが起動したか
+
 	bool isPlaying = false; // エフェクト再生中か
 	bool isResident = false; // 常駐モードか
 	std::vector<RuntimeNode> runTimeNodes; // 複数ノードに対応した配列

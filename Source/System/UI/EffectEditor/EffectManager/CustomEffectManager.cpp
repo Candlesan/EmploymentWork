@@ -229,7 +229,7 @@ void CustomEffectManager::CollectLights(LightManager& lightManager) const
 	for (const PointLight& l : lights) lightManager.AddFramePointLight(l);
 }
 
-// 指定したハンドルのエフェクトが今も生きているかを調べる関数
+// 再生中、または停止処理後に削除待ちのエフェクトが存在するかを確認する。
 bool CustomEffectManager::Exists(EffectHandle handle) const
 {
 	return activeEffects.find(handle) != activeEffects.end();
@@ -297,6 +297,19 @@ void CustomEffectManager::ReloadByPath(const std::string& savePath)
 			LoadEffectConfig(reload.first, reload.second);
 		}
 	}
+}
+
+// 削除時にフェードアウトする
+void CustomEffectManager::DeathTriggerFade(EffectHandle handle)
+{
+	auto it = activeEffects.find(handle);
+	if (it != activeEffects.end()) it->second->DeathTriggerFade();
+}
+
+void CustomEffectManager::AvoidTriggerFade(EffectHandle handle)
+{
+	auto it = activeEffects.find(handle);
+	if (it != activeEffects.end()) it->second->AvoidTriggerFade();
 }
 
 // 事前にエフェクトを読み込んでおく

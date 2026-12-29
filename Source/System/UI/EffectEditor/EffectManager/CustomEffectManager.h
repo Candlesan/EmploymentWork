@@ -73,6 +73,12 @@ public:
 	// エフェクトの再読み込み
 	void ReloadByPath(const std::string& savePath);
 
+	// 削除時にフェードアウトする
+	void DeathTriggerFade(EffectHandle handle);
+
+	// 消えかけの時に入力すると元に戻す
+	void AvoidTriggerFade(EffectHandle handle);
+
 	// セッター
 	void SetPosition(EffectHandle handle, const DirectX::XMFLOAT3& position);
 	void SetAngle(EffectHandle handle, const DirectX::XMFLOAT3& angle);

@@ -250,29 +250,44 @@ void EffectEditor::DrawNodeTreeItem(int index, int depth)
 void EffectEditor::DrawFadeGUI(NodeConfig& node)
 {
     const char* speedItem[] = { u8"低速3", u8"低速2",  u8"低速1",  u8"等速",  u8"高速1",  u8"高速2",  u8"高速3" };
-    ImGui::Checkbox(u8"フェードイン", &node.IsFadeIn);
+
+    ImGui::Text(u8"寿命フェード");
+    ImGui::Checkbox(u8"フェードイン##lifeTimeFadeIn", &node.IsFadeIn);
     if (node.IsFadeIn)
     {
-        ImGui::DragFloat(u8"終了時間##FadeIn", &node.fadeInTime, 0.1f);
+        ImGui::DragFloat(u8"終了時間##lifeTimeFadeIn", &node.fadeInTime, 0.1f);
         ImGui::Separator();
 
-        ImGui::Combo(u8"始点速度##FadeIn", &node.fadeInStartSpeed, speedItem, IM_ARRAYSIZE(speedItem));
+        ImGui::Combo(u8"始点速度##lifeTimeFadeIn", &node.fadeInStartSpeed, speedItem, IM_ARRAYSIZE(speedItem));
         ImGui::Separator();
 
-        ImGui::Combo(u8"終点速度##FadeIn", &node.fadeInEndSpeed, speedItem, IM_ARRAYSIZE(speedItem));
+        ImGui::Combo(u8"終点速度##lifeTimeFadeIn", &node.fadeInEndSpeed, speedItem, IM_ARRAYSIZE(speedItem));
         ImGui::Separator();
     }
 
-    ImGui::Checkbox(u8"フェードアウト", &node.IsFadeOut);
+    ImGui::Checkbox(u8"フェードアウト##lifeTimeFadeOut", &node.IsFadeOut);
     if (node.IsFadeOut)
     {
-        ImGui::DragFloat(u8"終了時間##FadeOut", &node.fadeOutTime, 0.1f);
+        ImGui::DragFloat(u8"終了時間##lifeTimeFadeOut", &node.fadeOutTime, 0.1f);
         ImGui::Separator();
 
-        ImGui::Combo(u8"始点速度##FadeOut", &node.fadeOutStartSpeed, speedItem, IM_ARRAYSIZE(speedItem));
+        ImGui::Combo(u8"始点速度##lifeTimeFadeOut", &node.fadeOutStartSpeed, speedItem, IM_ARRAYSIZE(speedItem));
         ImGui::Separator();
 
-        ImGui::Combo(u8"終点速度##FadeOut", &node.fadeOutEndSpeed, speedItem, IM_ARRAYSIZE(speedItem));
+        ImGui::Combo(u8"終点速度##lifeTimeFadeOut", &node.fadeOutEndSpeed, speedItem, IM_ARRAYSIZE(speedItem));
+        ImGui::Separator();
+    }
+
+    ImGui::Checkbox(u8"削除時フェードアウト##triggerFade", &node.IsTriggerFade);
+    if (node.IsTriggerFade)
+    {
+        ImGui::DragFloat(u8"終了時間##triggerFadeOut", &node.triggerFadeOutTime, 0.1f);
+        ImGui::Separator();
+
+        ImGui::Combo(u8"始点速度##triggerFadeOut", &node.triggerFadeOutStartSpeed, speedItem, IM_ARRAYSIZE(speedItem));
+        ImGui::Separator();
+
+        ImGui::Combo(u8"終点速度##triggerFadeOut", &node.triggerFadeOutEndSpeed, speedItem, IM_ARRAYSIZE(speedItem));
         ImGui::Separator();
     }
 }

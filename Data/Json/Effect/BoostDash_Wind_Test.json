@@ -4,6 +4,7 @@
         {
             "IsFadeIn": true,
             "IsFadeOut": true,
+            "IsTriggerFade": false,
             "attractStrength": 0.0,
             "billboardType": 1,
             "blendMode": 1,
@@ -242,6 +243,9 @@
             "trailLength": 0.30000001192092896,
             "trailPoints": 20,
             "trailWidth": 2.0,
+            "triggerFadeOutEndSpeed": 3,
+            "triggerFadeOutStartSpeed": 3,
+            "triggerFadeOutTime": 0.0,
             "type": 0,
             "uvScrollSpeed": [
                 0.0,
@@ -262,6 +266,7 @@
         {
             "IsFadeIn": true,
             "IsFadeOut": true,
+            "IsTriggerFade": false,
             "attractStrength": 0.0,
             "billboardType": 1,
             "blendMode": 1,
@@ -500,6 +505,9 @@
             "trailLength": 0.30000001192092896,
             "trailPoints": 20,
             "trailWidth": 2.0,
+            "triggerFadeOutEndSpeed": 3,
+            "triggerFadeOutStartSpeed": 3,
+            "triggerFadeOutTime": 0.0,
             "type": 0,
             "uvScrollSpeed": [
                 0.0,
@@ -520,6 +528,7 @@
         {
             "IsFadeIn": false,
             "IsFadeOut": false,
+            "IsTriggerFade": false,
             "attractStrength": 0.0,
             "billboardType": 1,
             "blendMode": 1,
@@ -696,9 +705,9 @@
                 0.0
             ],
             "scale": [
-                1.0,
-                1.0,
-                1.0
+                2.0,
+                2.0,
+                2.0
             ],
             "scaleAcceleration": [
                 0.0,
@@ -758,6 +767,9 @@
             "trailLength": 0.30000001192092896,
             "trailPoints": 24,
             "trailWidth": 0.30000001192092896,
+            "triggerFadeOutEndSpeed": 3,
+            "triggerFadeOutStartSpeed": 3,
+            "triggerFadeOutTime": 0.0,
             "type": 6,
             "uvScrollSpeed": [
                 0.0,
@@ -778,6 +790,7 @@
         {
             "IsFadeIn": false,
             "IsFadeOut": false,
+            "IsTriggerFade": false,
             "attractStrength": 0.0,
             "billboardType": 1,
             "blendMode": 1,
@@ -954,9 +967,9 @@
                 0.0
             ],
             "scale": [
-                1.0,
-                1.0,
-                1.0
+                2.0,
+                2.0,
+                2.0
             ],
             "scaleAcceleration": [
                 0.0,
@@ -1016,6 +1029,9 @@
             "trailLength": 0.30000001192092896,
             "trailPoints": 24,
             "trailWidth": 0.30000001192092896,
+            "triggerFadeOutEndSpeed": 3,
+            "triggerFadeOutStartSpeed": 3,
+            "triggerFadeOutTime": 0.0,
             "type": 6,
             "uvScrollSpeed": [
                 0.0,
@@ -1036,6 +1052,7 @@
         {
             "IsFadeIn": false,
             "IsFadeOut": false,
+            "IsTriggerFade": false,
             "attractStrength": 0.0,
             "billboardType": 1,
             "blendMode": 1,
@@ -1212,9 +1229,9 @@
                 0.0
             ],
             "scale": [
-                1.0,
-                1.0,
-                1.0
+                2.0,
+                2.0,
+                2.0
             ],
             "scaleAcceleration": [
                 0.0,
@@ -1274,6 +1291,9 @@
             "trailLength": 0.30000001192092896,
             "trailPoints": 24,
             "trailWidth": 0.30000001192092896,
+            "triggerFadeOutEndSpeed": 3,
+            "triggerFadeOutStartSpeed": 3,
+            "triggerFadeOutTime": 0.0,
             "type": 4,
             "uvScrollSpeed": [
                 0.0,
@@ -1294,6 +1314,7 @@
         {
             "IsFadeIn": true,
             "IsFadeOut": true,
+            "IsTriggerFade": false,
             "attractStrength": 0.0,
             "billboardType": 1,
             "blendMode": 1,
@@ -1351,7 +1372,7 @@
             "distortionPower": 0.0,
             "drag": 0.0,
             "duration": 1.0,
-            "emissive": 1.0,
+            "emissive": 3.0,
             "emitCount": 1,
             "emitShape": 0,
             "fadeInEndSpeed": 3,
@@ -1395,9 +1416,9 @@
                 0.0
             ],
             "positionRange": [
-                1.600000023841858,
-                1.600000023841858,
-                1.0
+                3.200000047683716,
+                3.200000047683716,
+                2.0
             ],
             "positionVelocity": [
                 0.0,
@@ -1532,6 +1553,9 @@
             "trailLength": 0.30000001192092896,
             "trailPoints": 8,
             "trailWidth": 0.30000001192092896,
+            "triggerFadeOutEndSpeed": 3,
+            "triggerFadeOutStartSpeed": 3,
+            "triggerFadeOutTime": 0.0,
             "type": 0,
             "uvScrollSpeed": [
                 0.0,
@@ -1552,6 +1576,7 @@
         {
             "IsFadeIn": false,
             "IsFadeOut": false,
+            "IsTriggerFade": false,
             "attractStrength": 0.0,
             "billboardType": 1,
             "blendMode": 1,
@@ -1790,6 +1815,9 @@
             "trailLength": 0.30000001192092896,
             "trailPoints": 24,
             "trailWidth": 0.30000001192092896,
+            "triggerFadeOutEndSpeed": 3,
+            "triggerFadeOutStartSpeed": 3,
+            "triggerFadeOutTime": 0.0,
             "type": 0,
             "uvScrollSpeed": [
                 0.0,
@@ -1810,6 +1838,7 @@
         {
             "IsFadeIn": false,
             "IsFadeOut": false,
+            "IsTriggerFade": false,
             "attractStrength": 0.0,
             "billboardType": 1,
             "blendMode": 1,
@@ -2048,6 +2077,9 @@
             "trailLength": 0.30000001192092896,
             "trailPoints": 24,
             "trailWidth": 0.30000001192092896,
+            "triggerFadeOutEndSpeed": 3,
+            "triggerFadeOutStartSpeed": 3,
+            "triggerFadeOutTime": 0.0,
             "type": 0,
             "uvScrollSpeed": [
                 0.0,

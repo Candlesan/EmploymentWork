@@ -27,7 +27,7 @@ void DefenseSkill::OnHold(const MagicContext& ctx, float elapsedTime)
 		else
 		{
 			// 出してる間はプレイヤーに追従させる
-			effectManager.SetPosition(defenseMagicEffect, ctx.base.owner->GetDefenceMagic().GetDefensePosition());
+			effectManager.AvoidTriggerFade(defenseMagicEffect);
 		}
 	}
 }
@@ -42,8 +42,8 @@ void DefenseSkill::OnRelease(const MagicContext& ctx)
 	// ボタンを離したら止めて、ポインタも空に戻す
 	if (defenseMagicEffect || isDead)
 	{
-		effectManager.Stop(defenseMagicEffect);
-		defenseMagicEffect = InvalidEffect;
+		// ボタンを離したらフェードアウトする
+		effectManager.DeathTriggerFade(defenseMagicEffect);
 	}
 }
 
@@ -51,6 +51,10 @@ void DefenseSkill::OnRelease(const MagicContext& ctx)
 void DefenseSkill::Update(const MagicContext& ctx, float elapsedTime)
 {
 	bool isBreak = ctx.base.owner->GetStatus().isBreak;
+
+	// 出してる間はプレイヤーに追従させる
+	effectManager.SetPosition(defenseMagicEffect, ctx.base.owner->GetDefenceMagic().GetDefensePosition());
+
 	if (!isBreak && ctx.canCast) return; // 使える状態なら何もしない
 
 	// 押している途中でブレイクした・操作できなくなったら解く

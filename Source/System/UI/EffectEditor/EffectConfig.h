@@ -83,13 +83,19 @@ struct NodeConfig
 	int blendMode = 0;													// 0: Alpha, 1: Add
 	bool isLoop = true;													// ループするか
 
-	// --- フェードイン ---
+	// --- トリガーフェード ---
+	bool IsTriggerFade = false;											// トリガーでフェードを開始するか
+
+	float triggerFadeOutTime = 0.0f;									// フェードアウトが終わる時間
+	int triggerFadeOutStartSpeed = static_cast<int>(SpeedType::Linear);	// トリガーが反応してからの速度
+	int triggerFadeOutEndSpeed = static_cast<int>(SpeedType::Linear);	// トリガーが反応してから終わるにつれての速度
+
+	// --- 寿命フェード ---
 	bool IsFadeIn = false;												// フェードインするか
 	float fadeInTime = 0.0f;											// フェードインが終わる時間
 	int fadeInStartSpeed = static_cast<int>(SpeedType::Linear);			// 生成されてからの速度
 	int fadeInEndSpeed = static_cast<int>(SpeedType::Linear);			// 生存時間が終わるにつれての速度
 
-	// --- フェードアウト ---
 	bool IsFadeOut = false;												// フェードインするか
 	float fadeOutTime = 0.0f;											// フェードインが終わる時間
 	int fadeOutStartSpeed = static_cast<int>(SpeedType::Linear);		// 生成されてからの速度

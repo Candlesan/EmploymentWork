@@ -69,13 +69,19 @@ void EffectConfig::Save(const std::string& filePath)
         n["spawnIntervalRandom"] = node.spawnIntervalRandom;
         n["isLoop"] = node.isLoop;
 
-        // フェードイン
+        // トリガーフェード
+        n["IsTriggerFade"] = node.IsTriggerFade;
+
+        n["triggerFadeOutTime"] = node.triggerFadeOutTime;
+        n["triggerFadeOutStartSpeed"] = node.triggerFadeOutStartSpeed;
+        n["triggerFadeOutEndSpeed"] = node.triggerFadeOutEndSpeed;
+
+        // 寿命フェード
         n["IsFadeIn"] = node.IsFadeIn;
         n["fadeInTime"] = node.fadeInTime;
         n["fadeInStartSpeed"] = node.fadeInStartSpeed;
         n["fadeInEndSpeed"] = node.fadeInEndSpeed;
 
-        // フェードアウト
         n["IsFadeOut"] = node.IsFadeOut;
         n["fadeOutTime"] = node.fadeOutTime;
         n["fadeOutStartSpeed"] = node.fadeOutStartSpeed;
@@ -271,13 +277,18 @@ void EffectConfig::Load(const std::string& filePath)
                 node.delayTimeRandom = nodeJson.value("delayTimeRandom", 0.0f);
                 node.blendMode = nodeJson.value("blendMode", 0.0f);
 
-                // フェードイン
+                // トリガーフェード
+                node.IsTriggerFade = nodeJson.value("IsTriggerFade", false);
+                node.triggerFadeOutTime = nodeJson.value("triggerFadeOutTime", 0.0f);
+                node.triggerFadeOutStartSpeed = nodeJson.value("triggerFadeOutStartSpeed", 3);
+                node.triggerFadeOutEndSpeed = nodeJson.value("triggerFadeOutEndSpeed", 3);
+                
+                // 寿命フェード
                 node.IsFadeIn = nodeJson.value("IsFadeIn", false);
                 node.fadeInTime = nodeJson.value("fadeInTime", 0.0f);
                 node.fadeInStartSpeed = nodeJson.value("fadeInStartSpeed", 3);
                 node.fadeInEndSpeed = nodeJson.value("fadeInEndSpeed", 3);
 
-                // フェードアウト
                 node.IsFadeOut = nodeJson.value("IsFadeOut", false);
                 node.fadeOutTime = nodeJson.value("fadeOutTime", 0.0f);
                 node.fadeOutStartSpeed = nodeJson.value("fadeOutStartSpeed", 3);

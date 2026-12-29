@@ -202,6 +202,9 @@ void CustomEffect::Play(DirectX::XMFLOAT3 position, DirectX::XMFLOAT3 angle, Dir
     effectTimer = 0.0f; // タイマーを0にする
     isPlaying = true; // 再生中にする
 
+    triggerTimer = 0.0f;
+    triggerOn = false;
+
     for (auto& node : runTimeNodes)
     {
         node.localTime = 0.0f;
@@ -281,6 +284,17 @@ void CustomEffect::Update(float elapsedTime)
 
     // タイマー更新
     effectTimer += elapsedTime;
+
+    if (triggerOn)
+    {
+        triggerTimer += elapsedTime;
+    }
+    else
+    {
+        triggerTimer -= elapsedTime;
+        if (triggerTimer < 0.0f)
+            triggerTimer = 0.0f;
+    }
 
     bool allFinished = true; // 全部のノードが終わったか
 
@@ -435,6 +449,24 @@ void CustomEffect::Update(float elapsedTime)
     {
         isPlaying = false; // 再生終了
     }
+
+    float lergeTimer = 0;
+
+    // 一番長いトリガーのフェードアウトを見つける
+    for (auto& node : runTimeNodes)
+    {
+        if (lergeTimer < node.config.triggerFadeOutTime)
+        {
+            lergeTimer = node.config.triggerFadeOutTime;
+        }
+    }
+
+    // 一番長いフェードアウトの時間が過ぎたら再生を止める
+    if ((triggerTimer > lergeTimer) && triggerOn)
+    {
+        isPlaying = false;
+    }
+
 }
 
 // エフェクト描画
@@ -1018,6 +1050,8 @@ DirectX::XMFLOAT4 CustomEffect::ComputeNodeColor(const RuntimeNode& node) const
         }
     }
 
+    alpha *= CulcTriggerFadeAlpha(node);
+
     // 0.0～1.0の範囲に収める
     alpha = Mathf::Clamp(alpha);
 
@@ -1286,4 +1320,20 @@ void CustomEffect::EmitNode(RuntimeNode& node, float lifeOffset)
 
         node.particleManager->Emit(data);
     }
+}
+
+// トリガーフェードのアルファ値を計算する
+float CustomEffect::CulcTriggerFadeAlpha(const RuntimeNode& node) const
+{
+    if (triggerTimer <= 0.0f) return 1.0f; // トリガーがオフだったら１を返す
+    if (!node.config.IsTriggerFade || node.config.triggerFadeOutTime <= 0)
+    return 0.0f; // トリガーがオンかつフェイドアウトがオフか時間が０はすぐ消す
+
+    // 割合を出す
+    float rate = triggerTimer / node.config.triggerFadeOutTime;
+
+    // １～０に収める
+    float alpha = 1.0f - Mathf::EaseCurve(rate, node.config.triggerFadeOutStartSpeed, node.config.triggerFadeOutEndSpeed);
+
+    return alpha;
 }
