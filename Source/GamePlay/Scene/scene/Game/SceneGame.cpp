@@ -645,24 +645,24 @@ void SceneGame::RenderCharacterShadowMap()
 		DirectX::XMStoreFloat3(&lightPos, DirectX::XMVectorSubtract(Center, DirectX::XMVectorScale(L, depth)));
 		DirectX::XMStoreFloat3(&lightTarget, Center);
 
-		camera.SetLookAt(lightPos, lightTarget, { 0, 1, 0 });
-		camera.SetOrthographic(
-			charaRadius * 2.0f,   // 横幅：キャラだけ
-			charaRadius * 2.0f,   // 高さ：キャラだけ
-			0.0f,
-			depth * 2.0f          // 奥行き：ステージの反対側まで
-		);
-		DirectX::XMFLOAT3 lightEyeUp = { 0, 1, 0 }; // 上方向を向く
+camera.SetLookAt(lightPos, lightTarget, { 0, 1, 0 });
+camera.SetOrthographic(
+	charaRadius * 2.0f,   // 横幅：キャラだけ
+	charaRadius * 2.0f,   // 高さ：キャラだけ
+	0.0f,
+	depth * 2.0f          // 奥行き：ステージの反対側まで
+);
+DirectX::XMFLOAT3 lightEyeUp = { 0, 1, 0 }; // 上方向を向く
 
-		DirectX::XMFLOAT4X4 view = camera.GetView();
-		DirectX::XMFLOAT4X4 projaection = camera.GetProjection();
-		DirectX::XMMATRIX V = DirectX::XMLoadFloat4x4(&view);
-		DirectX::XMMATRIX P = DirectX::XMLoadFloat4x4(&projaection);
+DirectX::XMFLOAT4X4 view = camera.GetView();
+DirectX::XMFLOAT4X4 projaection = camera.GetProjection();
+DirectX::XMMATRIX V = DirectX::XMLoadFloat4x4(&view);
+DirectX::XMMATRIX P = DirectX::XMLoadFloat4x4(&projaection);
 
-		// ライトビュープロジェクション行列を計算して保存
-		// シャドウマップ用の情報に入れる
-		DirectX::XMMATRIX lightViewProjection_M = DirectX::XMMatrixMultiply(V, P);
-		DirectX::XMStoreFloat4x4(&characterLightViewProjection, lightViewProjection_M);
+// ライトビュープロジェクション行列を計算して保存
+// シャドウマップ用の情報に入れる
+DirectX::XMMATRIX lightViewProjection_M = DirectX::XMMatrixMultiply(V, P);
+DirectX::XMStoreFloat4x4(&characterLightViewProjection, lightViewProjection_M);
 	}
 
 	shadowMap->Active(dc);
@@ -731,7 +731,7 @@ void SceneGame::DrawGUI()
 			ImGui::Text(u8"再生速度");
 
 			// 0.01 (ほぼ停止) から 1.0 (通常) までのスライダー
-			ImGui::SliderFloat(u8"再生スケール", &timeScale, 0.01f, 1.0f, "%.2f");
+			ImGui::SliderFloat(u8"再生スケール", &timeScale, 0.01f, 3.0f, "%.2f");
 
 			if (ImGui::Button(u8"再生時間を元に戻す")) {
 				timeScale = 1.0f;
@@ -743,6 +743,24 @@ void SceneGame::DrawGUI()
 			}
 
 			ImGui::DragFloat(u8"ゲーム時間", &GameSession::Instance().clearTime, 0.01f);
+
+			float enemyMaxHP = enemy->GetStatus().maxHp;
+			float enemyCurrentHP = enemy->GetStatus().currentHp;
+			float rate = enemyCurrentHP / enemyMaxHP;
+			// 7割以下で、まだ記録していなければ記録する
+			if (rate <= 0.7f && changeEnemyStageTime == -1)
+			{
+				changeEnemyStageTime = static_cast<int>(GameSession::Instance().clearTime);
+			}
+
+			// 記録済みなら表示する
+			if (changeEnemyStageTime != -1)
+			{
+				int minutes = changeEnemyStageTime / 60;
+				int seconds = changeEnemyStageTime % 60;
+
+				ImGui::Text(u8"第2形態移行時間：%d:%02d", minutes, seconds);
+			}
 		}
 		ImGui::End();
 

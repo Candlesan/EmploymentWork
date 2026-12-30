@@ -348,6 +348,9 @@ ActionBase::State GuardMagic::Run(float elapsedTime)
     // 防御魔法を起動する
     owner->SetIsGaurd(true);
 
+    // 敵に追従させる
+    effectManager.SetPosition(defenseEffect, owner->GetDefenseMagic().GetDefensePosition());
+
     if (owner->GetIsGaurd())
     {
         // まだ生きているか確認する
@@ -363,18 +366,13 @@ ActionBase::State GuardMagic::Run(float elapsedTime)
         }
         else
         {
-            // 出してる間はプレイヤーに追従させる
-            effectManager.SetPosition(defenseEffect,owner->GetDefenseMagic().GetDefensePosition());
+            effectManager.AvoidTriggerFade(defenseEffect);
         }
     }
     else
     {
         // フラグが折れていたらエフェクトも止める
-        if (defenseEffect)
-        {
-            effectManager.Stop(defenseEffect);
-            defenseEffect = InvalidEffect;
-        }
+        effectManager.DeathTriggerFade(defenseEffect);
     }
 
     return State::Run; // 張り続ける（ノードを「途中中断可」にして解除に乗り換えさせる）

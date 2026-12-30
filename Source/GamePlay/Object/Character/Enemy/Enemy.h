@@ -102,6 +102,7 @@ public:
 	// ── 演出 ──
 	bool IsDissolveFinished() const { return dissolve >= 1.0f; } // 死亡演出で消えきったか
 	void SetDissolveSpeedMultiplier(float speed) { dissolveSpeedMultiplier = speed; }
+	bool ChangeStage2(float elapsedTime); // 第2形態の変身処理
 
 	// ── その他 ──
 	float GetCollisionOffset() const { return collisionOffset; }
@@ -116,6 +117,8 @@ protected:
 	void OnStateChanged(const std::string& oldState, const std::string& newState);
 
 	void OnDead() override;
+
+	bool ApplyDamage(float damage) override;
 private:
 	// =========================================================================
 	//  内部ヘルパー関数
@@ -129,6 +132,9 @@ private:
 	void ClearActiveNode() { moveBT.Abort(); attackBT.Abort(); defenseBT.Abort(); }
 	bool IsFullBodyAction();
 	bool UpdateForcedState(float elapsedTime);
+
+	// ── 特殊ダメージ ──
+	void CulcAcclimateDamge(float elapsedTime);
 
 	// ── デバッグ ──
 	void ShowDebugSwitch();
@@ -161,6 +167,15 @@ private:
 	float randomTimer = 0.0f;    // 振り直しまでの時間
 	float randomInterval = 1.0f; // 振り直す間隔（秒）
 
+	// ─── 特殊状態移行 ───
+	float AcclimateDamage = 0.25; // 適応ダメージ(最大体力から7割りまで減り続ける)
+	float changeTime = 0.0f;      // 変身の経過時間
+	float changeDulation = 4.0f;  // 変身時間
+	bool canStage2 = false;		  // 第2形態に移行できるか
+	bool hasStage2 = false;		  // もうすでに進化している
+	bool changeingState = false;  // 変身中
+	int step = 0;
+
 	enum class ForcedState { 
 		None,
 		Down,
@@ -170,6 +185,7 @@ private:
 		Break, 
 		Dead,
 		DeadAir,
+		ChangeStage2,
 	};
 	ForcedState forcedState = ForcedState::None;
 	bool wasBurstTrigger = false;

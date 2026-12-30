@@ -47,6 +47,32 @@
                 "loop": false,
                 "blendTime": 0.2
             }
+        },
+        {
+            "StateName": "ChangeStart",
+            "config": {
+                "animationName": "AS_Attack_Up_Air_To_Air_03_Seq_0",
+                "loop": false,
+                "blendTime": 0.2,
+                "useRootMotionEx": true,
+                "bakeTranslationY": false
+            }
+        },
+        {
+            "StateName": "ChangeLoop",
+            "config": {
+                "animationName": "AS_Combo_Attack_Loop_03_03_Seq_0",
+                "loop": true,
+                "blendTime": 0.2
+            }
+        },
+        {
+            "StateName": "ChangeEnd",
+            "config": {
+                "animationName": "AS_Buff_Air_Seq_0",
+                "loop": false,
+                "blendTime": 0.2
+            }
         }
     ]
 }

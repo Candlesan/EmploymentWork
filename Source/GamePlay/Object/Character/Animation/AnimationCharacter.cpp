@@ -273,6 +273,7 @@ void AnimationCharacter::LoadAnimationData(const std::string& jsonPath, bool cle
 				config.loop				= c.value("loop", false);
 				config.useRootMotion	= c.value("useRootMotion", false);
 				config.useRootMotionEx	= c.value("useRootMotionEx", false);
+				config.bakeTranslationY = c.value("bakeTranslationY", true);
 				config.blendTime		= c.value("blendTime", 0.2);
 
 				config.targetBoneName = c.value("targetBoneName", "");

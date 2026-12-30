@@ -54,8 +54,8 @@ void Enemy::Initialize()
 	// パラメータ初期化
 	moveSpeed = 7.0f;
 	maxMoveSpeed = 20.0f;
-	status.currentHp = 100.0f;
-	status.maxHp = 100.0f;
+	status.currentHp = 200.0f;
+	status.maxHp = 200.0f;
 	status.currentMagic = 100.0f;
 	status.maxMagic = 100.0f;
 	status.maxDefenseDurability = 100.0f;
@@ -183,6 +183,8 @@ void Enemy::Update(float elapsedTime)
 		AISwitch = false;
 	}
 
+	CulcAcclimateDamge(elapsedTime);
+
 	// スタートボタンを押してAI起動
 	GamePad& gamePad = Input::Instance().GetGamePad();
 	if (gamePad.GetButtonDown() & GamePad::BTN_BACK)
@@ -246,7 +248,7 @@ void Enemy::Update(float elapsedTime)
 	flightController.Update(this, elapsedTime);
 
 	// ホバー中は目標の高さを揺らしながら追いかける
-	if (flightController.GetFlightMode() == FlightMode::Hover)
+	if (flightController.GetFlightMode() == FlightMode::Hover && !changeingState)
 	{
 		// 一定時間ごとに揺れ量を振り直す
 		hoverSwingTimer -= elapsedTime;
@@ -314,6 +316,24 @@ void Enemy::DrawGUI()
 		{
 			ImGui::Checkbox(u8"敵の表示", &showEnemy);
 
+			// トランスフォーム情報
+			if (ImGui::CollapsingHeader("Transform", ImGuiTreeNodeFlags_DefaultOpen))
+			{
+				ImGui::DragFloat3("Position", &position.x);
+
+				DirectX::XMFLOAT3 a;
+				a.x = DirectX::XMConvertToDegrees(angle.x);
+				a.y = DirectX::XMConvertToDegrees(angle.y);
+				a.z = DirectX::XMConvertToDegrees(angle.z);
+				ImGui::DragFloat3("Angle", &a.x);
+
+				angle.x = DirectX::XMConvertToRadians(a.x);
+				angle.y = DirectX::XMConvertToRadians(a.y);
+				angle.z = DirectX::XMConvertToRadians(a.z);
+
+				ImGui::DragFloat3("Scale", &scale.x);
+			}
+
 			ImGui::Text(u8"移動ステート %s", moveStr.c_str());
 			ImGui::Text(u8"攻撃ステート %s", attackStr.c_str());
 			ImGui::Text(u8"防御ステート %s", defenseStr.c_str());
@@ -359,9 +379,6 @@ void Enemy::DrawGUI()
 			ImGui::SameLine();
 			ImGui::Checkbox(u8"連射魔法", &onRapidMagic);
 			ImGui::Separator();
-			ImGui::Separator();
-
-
 
 			// 体力
 			ImGui::Text(u8"体力 : %f.0", status.currentHp);
@@ -380,8 +397,6 @@ void Enemy::DrawGUI()
 			ImGui::Text(u8"防御魔法の耐久値 : %f.0", status.currentDefenseDurability);
 			ImGui::DragFloat(u8"防御魔法の魔力消費量", &status.defenseMagicCost, 0.1f);
 			ImGui::Separator();
-
-			defenseMagic.DrawGUI();
 
 			// クールダウン・ステート情報
 			ImGui::Text(u8"魔法クールダウン: %f", magicCoolDownTimer);
@@ -403,22 +418,10 @@ void Enemy::DrawGUI()
 			}
 			ImGui::Separator();
 
-			// トランスフォーム情報
-			if (ImGui::CollapsingHeader("Transform", ImGuiTreeNodeFlags_DefaultOpen))
+			if (ImGui::CollapsingHeader(u8"第2形態移行"))
 			{
-				ImGui::DragFloat3("Position", &position.x);
-
-				DirectX::XMFLOAT3 a;
-				a.x = DirectX::XMConvertToDegrees(angle.x);
-				a.y = DirectX::XMConvertToDegrees(angle.y);
-				a.z = DirectX::XMConvertToDegrees(angle.z);
-				ImGui::DragFloat3("Angle", &a.x);
-
-				angle.x = DirectX::XMConvertToRadians(a.x);
-				angle.y = DirectX::XMConvertToRadians(a.y);
-				angle.z = DirectX::XMConvertToRadians(a.z);
-
-				ImGui::DragFloat3("Scale", &scale.x);
+				ImGui::Text(u8"変身経過時間：%.1f", changeTime);
+				ImGui::DragFloat(u8"変身時間", &changeDulation, 0.1f);
 			}
 
 			// 当たり判定情報
@@ -610,6 +613,58 @@ DirectX::XMFLOAT3 Enemy::GetMoveDirection(const DirectX::XMFLOAT3& movePos) cons
 //  親子関係のオーバーライド
 // =========================================================================
 
+// 第2形態の変身処理
+bool Enemy::ChangeStage2(float elapsedTime)
+{
+	if (!canStage2) return false;
+
+	changeTime += elapsedTime;
+
+	switch (step)
+	{
+	case 0:
+		flightController.SetFlightMode(FlightMode::Hover);
+
+		ChangeAnimationState("ChangeStart");
+
+		if (GetCurrentAnimationSeconds() >= GetCurrentAnimationLength())
+		{
+			step++;
+		}
+		break;
+	case 1:
+		ChangeAnimationState("ChangeLoop");
+
+		if (changeTime >= changeDulation)
+		{
+			step++;
+		}
+
+		break;
+	case 2:
+		ChangeAnimationState("ChangeEnd");
+
+		if (GetCurrentAnimationSeconds() >= GetCurrentAnimationLength())
+		{
+			changeingState = false;
+			hasStage2 = true;
+
+			changeTime = 0.0f;
+			changeingState = false;
+			AISwitch = true;
+
+			status.currentMagic = status.maxMagic;
+			status.currentDefenseDurability = status.maxDefenseDurability;
+
+			return true;
+
+		}
+		break;
+	
+	}
+	return false;
+}
+
 // アニメーションステート変化時のコールバック
 void Enemy::OnStateChanged(const std::string& oldState, const std::string& newState)
 {
@@ -633,6 +688,15 @@ void Enemy::OnDead()
 	attackBT.Abort();
 	defenseBT.Abort();
 	flightController.SetFlightMode(FlightMode::OFF);
+}
+
+
+bool Enemy::ApplyDamage(float damage)
+{
+	// 変身中はダメージを受けない
+	if (changeingState)return false;
+	// そうでなければ親にダメージを渡す
+	return Character::ApplyDamage(damage);
 }
 
 
@@ -711,6 +775,16 @@ bool Enemy::UpdateForcedState(float elapsedTime)
 		bool breakStarted = status.isBreak && !wasBreak;
 		wasBreak = status.isBreak;
 
+		if (canStage2 && !hasStage2)
+		{
+			moveBT.Abort(); // この間はAIを動かさない
+			attackBT.Abort(); // 攻撃をしない
+			defenseBT.Abort(); // バリアを消す
+
+			forcedState = ForcedState::ChangeStage2;
+			return true;
+		}
+
 		if (status.isDown)
 		{
 			moveBT.Abort(); // この間はAIを動かさない
@@ -734,12 +808,25 @@ bool Enemy::UpdateForcedState(float elapsedTime)
 		return false;
 	}
 	case Enemy::ForcedState::Down:
+		// 変身を優先させる
+		if (canStage2 && !hasStage2)
+		{
+			moveBT.Abort(); // この間はAIを動かさない
+			attackBT.Abort(); // 攻撃をしない
+			defenseBT.Abort(); // バリアを消す
+
+			forcedState = ForcedState::ChangeStage2;
+			return true;
+		}
+
 		// 魔力が満タンになったら起き上がる
 		if (!status.isDown)
 		{
 			ChangeAnimationState("DownEnd");
 			forcedState = ForcedState::GetUp;
 		}
+
+
 		return true;
 
 	case Enemy::ForcedState::GetUp:
@@ -753,7 +840,22 @@ bool Enemy::UpdateForcedState(float elapsedTime)
 
 	case ForcedState::Burst:
 	case ForcedState::Break:
-		if (status.isDown) { forcedState = ForcedState::None; return true; } // ダウンを優先させる（次のフレームで None からダウンに入る）
+		// 変身を優先させる
+		if (canStage2 && !hasStage2)
+		{
+			moveBT.Abort(); // この間はAIを動かさない
+			attackBT.Abort(); // 攻撃をしない
+			defenseBT.Abort(); // バリアを消す
+
+			forcedState = ForcedState::ChangeStage2;
+			return true;
+		}
+
+		if (status.isDown)
+		{ 
+			forcedState = ForcedState::None; return true;
+		}
+
 		if (GetCurrentAnimationSeconds() >= GetCurrentAnimationLength())
 		{
 			forcedState = ForcedState::None;
@@ -782,8 +884,34 @@ bool Enemy::UpdateForcedState(float elapsedTime)
 			ChangeAnimationState("DownLoop_Air");
 		}
 		return true;
+
+	case ForcedState::ChangeStage2:
+		if (ChangeStage2(elapsedTime))
+		{
+			forcedState = ForcedState::None;
+			return false;
+		}
+
 	}
 	return false;
+}
+
+// 第2形態に移行するまでの継続ダメージを計算する
+void Enemy::CulcAcclimateDamge(float elapsedTime)
+{
+	if (canStage2) return;
+	float rate = status.currentHp / status.maxHp;
+
+	// 最大体力の7割になるまで減らし続ける
+	if (rate <= 0.7f)
+	{
+		canStage2 = true;
+		changeingState = true;
+		AISwitch = false; // 変身中はAIを止める
+		status.currentHp = 140.0f;
+	}
+	
+	status.currentHp -= AcclimateDamage * elapsedTime;
 }
 
 // GUI表示切り替えキー入力

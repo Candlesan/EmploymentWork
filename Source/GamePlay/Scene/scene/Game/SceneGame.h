@@ -177,4 +177,5 @@ private:
 	bool invertY			= false;	// カメラの操作反転
 	bool showModel			= true;		// モデルを表示するか
 	bool showUI				= true;		// UIを表示するか
+	int changeEnemyStageTime = -1.0f;    // 第2形態移行した時間
 };
