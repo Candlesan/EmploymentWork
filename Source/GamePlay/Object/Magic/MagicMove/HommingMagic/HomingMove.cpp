@@ -1,33 +1,49 @@
 #include "HomingMove.h"
+#include "GamePlay/Object/Character/Character.h"
+
 
 // コンストラクタ
-HomingMove::HomingMove(DirectX::XMFLOAT3 targetPos, float turnSpeed)
-	:target(targetPos), turnSpeed(turnSpeed)
+HomingMove::HomingMove(const Character* target, const HomingMoveContext& context)
+	:target(target), context(context)
 {
 }
 
 // 更新処理
 void HomingMove::UpdateMove(DirectX::XMFLOAT3& position, DirectX::XMFLOAT3& direction, float speed, float elapsedTime)
 {
-	// ターゲットとの距離を計算
-	float dx = target.x - position.x;
-	float dy = target.y - position.y;
-	float dz = target.z - position.z;
-	float dist = sqrtf(dx * dx + dy * dy + dz * dz);
-
-	//旋回
-	if (isHoming && dist < 1.0f)
-	{
-		isHoming = false;
-	}
-
+	// 追跡中
 	if (isHoming)
 	{
-		float turnSpeed = this->turnSpeed * elapsedTime;
+		// ターゲットがいなければ追従しない
+		if (!target)
+		{
+			isHoming = false;
+			return;
+		}
+
+		DirectX::XMFLOAT3 targetPos = target->GetPosition();
+		targetPos.y += 1.2f; // 大体腰あたりの位置
+
+		// ターゲットとの距離を計算
+		float dx = targetPos.x - position.x;
+		float dy = targetPos.y - position.y;
+		float dz = targetPos.z - position.z;
+		float dist = sqrtf(dx * dx + dy * dy + dz * dz);
+
+		// 時間を進める
+		homingTime += elapsedTime;
+
+		if (dist < context.homingRadius					 // 追尾を止める範囲に入ったか
+			|| homingTime >= context.homingDulation) // 追尾の時間を過ぎているか
+		{
+			isHoming = false;
+		}
+
+		float turnSpeed = context.turnSpeed * elapsedTime;
 
 		//ターゲットまでのベクトルを算出
 		DirectX::XMVECTOR Position = DirectX::XMLoadFloat3(&position);
-		DirectX::XMVECTOR Target = DirectX::XMLoadFloat3(&target);
+		DirectX::XMVECTOR Target = DirectX::XMLoadFloat3(&targetPos);
 		DirectX::XMVECTOR Vec = DirectX::XMVectorSubtract(Target, Position);
 
 		//ゼロベクトルでないなら回転処理

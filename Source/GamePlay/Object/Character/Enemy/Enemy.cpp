@@ -908,7 +908,7 @@ void Enemy::CulcAcclimateDamge(float elapsedTime)
 		canStage2 = true;
 		changeingState = true;
 		AISwitch = false; // 変身中はAIを止める
-		status.currentHp = 140.0f;
+		status.currentHp = status.maxHp * 0.7f; // 7割で止まるようにする
 	}
 	
 	status.currentHp -= AcclimateDamage * elapsedTime;
