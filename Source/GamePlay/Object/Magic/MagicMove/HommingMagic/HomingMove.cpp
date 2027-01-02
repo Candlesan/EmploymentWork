@@ -1,6 +1,7 @@
 #include "HomingMove.h"
 #include "GamePlay/Object/Character/Character.h"
 
+#include <algorithm>
 
 // コンストラクタ
 HomingMove::HomingMove(const Character* target, const HomingMoveContext& context)
@@ -64,13 +65,15 @@ void HomingMove::UpdateMove(DirectX::XMFLOAT3& position, DirectX::XMFLOAT3& dire
 			float dot;
 			DirectX::XMStoreFloat(&dot, Dot);
 
-			//2つの単位ベクトルの角度が小さいほど
-			//1.0fに近づくという性質を利用して回転速度を調整する
-			float rot = 1.0 - dot; //補正値
+			dot = std::clamp(dot, -1.0f, 1.0f);
+
+			// 2つの単位ベクトルの角度が小さいほど
+			// 内積から目標までの角度を出す
+			float rot = acosf(dot); // 目標までの角度（ラジアン）
 			if (rot > turnSpeed) rot = turnSpeed;
 
 			//回転速度があるなら回転処理をする
-			if (fabsf(rot) > 0.0001f)
+			if (fabsf(rot) > 0.001f)
 			{
 				Direction = DirectX::XMLoadFloat3(&direction);
 

@@ -18,6 +18,7 @@
 #include "GamePlay/Object/Magic/MagicManager.h"
 #include "GamePlay/Object/Magic/MagicType/NormalMagic/NormalMagic.h"
 #include "GamePlay/Object/Magic/MagicType/RapidMagic/RapidMagic.h"
+#include "GamePlay/Object/Magic/MagicType/Stardust/Stardust.h"
 
 #include <memory>
 #include <unordered_map>
@@ -134,7 +135,7 @@ private:
 	bool UpdateForcedState(float elapsedTime);
 
 	// ── 特殊ダメージ ──
-	void CulcAcclimateDamge(float elapsedTime);
+	void CalcAcclimateDamge(float elapsedTime);
 
 	// ── デバッグ ──
 	void ShowDebugSwitch();
@@ -218,6 +219,8 @@ private:
 	NormalMagic normalMagic;
 	RapidMagic::RapidMagicConfig rapidMagicConfig;
 	RapidMagic rapidMagic;
+	Stardust::StardustConfig starDustConfig;
+	Stardust starDust;
 	float magicCoolDownTimer = 0.0f;
 	float coolDownValue = 1.0f;				// 通常攻撃魔法のクールダウン
 	float fullcChargeCoolDownValue = 3.0f;	// フルチャージショット後のクールダウン
@@ -253,6 +256,7 @@ private:
 	bool onNormalMagic = false;
 	bool onChargeMagic = false;
 	bool onRapidMagic = false;
+	bool onStarDust = false;
 
 	// ── サウンド ──
 	std::unordered_map<std::string, std::unique_ptr<AudioSource>> sounds;

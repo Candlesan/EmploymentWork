@@ -36,15 +36,15 @@ struct MagicInfo
 	float magicCost = 1.0f;   // 魔力の消費
 
 	float speed = 100.0f; // 球の飛ぶ速度
-	float interval = 1.0f; // 次に撃てるまでの時間
+	float interval = 1.0f; // 何秒ごとに撃つか
 
 	float lifeTimer = 1.0f; // 球が消えるまでの時間
 
-	float hitRadius = 1.0f; // 当たり半径の半径
+	float hitRadius = 1.0f; // 当たり判定の半径
 	float hitHeight = 1.0f; // 当たり判定の高さ（カプセル用）
 	float scale = 1.0f; // エフェクトの大きさ
 
-	DirectX::XMFLOAT3 spawnOffset = { 0.0f, 1.0f, 0.0f }; // 連射魔法の発射位置
+	DirectX::XMFLOAT3 spawnOffset = { 0.0f, 1.0f, 0.0f }; // 発射位置のズレ
 
 	void SaveBase(nlohmann::json& j) const
 	{

@@ -115,6 +115,8 @@ void Enemy::Initialize()
 	rapidMagic.Initialize();
 	rapidMagicConfig.Load(); // 連射魔法の設定の読み込み
 	defenseMagic.Initialize(this); // 防御魔法の設定の読み込み
+	starDust.Initialize();
+	starDustConfig.Load();
 
 	lockOn.Initialize(this, &Player::Instance());
 	CustomEffectManager::Instance().LoadEffectConfig("Death", "Data/Json/Effect/DeathSpark.json");
@@ -183,7 +185,7 @@ void Enemy::Update(float elapsedTime)
 		AISwitch = false;
 	}
 
-	CulcAcclimateDamge(elapsedTime);
+	CalcAcclimateDamge(elapsedTime);
 
 	// スタートボタンを押してAI起動
 	GamePad& gamePad = Input::Instance().GetGamePad();
@@ -334,9 +336,12 @@ void Enemy::DrawGUI()
 				ImGui::DragFloat3("Scale", &scale.x);
 			}
 
-			ImGui::Text(u8"移動ステート %s", moveStr.c_str());
-			ImGui::Text(u8"攻撃ステート %s", attackStr.c_str());
-			ImGui::Text(u8"防御ステート %s", defenseStr.c_str());
+			if (ImGui::CollapsingHeader(u8"ビヘイビアツリー"))
+			{
+				ImGui::Text(u8"移動ステート %s", moveStr.c_str());
+				ImGui::Text(u8"攻撃ステート %s", attackStr.c_str());
+				ImGui::Text(u8"防御ステート %s", defenseStr.c_str());
+			}
 
 			float distans = GetDistanceToPlayer();
 			ImGui::Text(u8"プレイヤーとの距離: %f", distans);
@@ -359,51 +364,62 @@ void Enemy::DrawGUI()
 			ImGui::Separator();
 
 			// テスト
-			if (ImGui::Button(u8"通常攻撃魔法"))
+			if (ImGui::CollapsingHeader(u8"魔法テスト"))
 			{
-				onNormalMagic = true;
+				if (ImGui::Button(u8"通常攻撃魔法"))
+				{
+					onNormalMagic = true;
+				}
+				else
+				{
+					onNormalMagic = false;
+				}
+				ImGui::SameLine();
+				if (ImGui::Button(u8"チャージ魔法"))
+				{
+					onChargeMagic = !onChargeMagic;
+				}
+				else
+				{
+					onChargeMagic = false;
+				}
+				ImGui::Checkbox(u8"星くず", &onStarDust);
+				ImGui::SameLine();
+				ImGui::Checkbox(u8"連射魔法", &onRapidMagic);
 			}
-			else
+
+			if (ImGui::CollapsingHeader(u8"パラメーター"))
 			{
-				onNormalMagic = false;
+				// 体力
+				ImGui::Text(u8"体力 : %f.0", status.currentHp);
+				ImGui::DragFloat(u8"体力", &status.currentHp, 0.1f);
+				ImGui::Separator();
 			}
-			ImGui::SameLine();
-			if (ImGui::Button(u8"チャージ魔法"))
+
+			if (ImGui::CollapsingHeader(u8"魔法"))
 			{
-				onChargeMagic = !onChargeMagic;
+				// 魔力
+				ImGui::Text(u8"魔力 : %f.0", status.currentMagic);
+				ImGui::Text(u8"魔力の回復速度 : %f.0", status.currentMagicRecoverSpeed);
+				ImGui::Text(u8"魔力の回復する遅延 : %f.0", status.magicRecoverDelayTimer);
+				ImGui::DragFloat(u8"魔力", &status.currentMagic, 0.1f);
+				ImGui::DragFloat(u8"基本の魔力回復速度", &status.magicRecoverSpeed, 0.1f);
+				ImGui::DragFloat(u8"魔力の回復する遅延", &magicRecoverDelay, 0.1f);
+
+				// 防御魔法
+				ImGui::Text(u8"防御魔法の耐久値 : %f.0", status.currentDefenseDurability);
+				ImGui::DragFloat(u8"防御魔法の魔力消費量", &status.defenseMagicCost, 0.1f);
+				ImGui::Separator();
+
+				// クールダウン・ステート情報
+				ImGui::Text(u8"魔法クールダウン: %f", magicCoolDownTimer);
+				ImGui::Separator();
+
+				// 迎撃
+				ImGui::DragFloat(u8"迎撃の感知範囲", &interceptRadius, 0.01f);
+
+				starDust.DrawGUI(starDustConfig);
 			}
-			else
-			{
-				onChargeMagic = false;
-			}
-			ImGui::SameLine();
-			ImGui::Checkbox(u8"連射魔法", &onRapidMagic);
-			ImGui::Separator();
-
-			// 体力
-			ImGui::Text(u8"体力 : %f.0", status.currentHp);
-			ImGui::DragFloat(u8"体力", &status.currentHp, 0.1f);
-			ImGui::Separator();
-
-			// 魔力
-			ImGui::Text(u8"魔力 : %f.0", status.currentMagic);
-			ImGui::Text(u8"魔力の回復速度 : %f.0", status.currentMagicRecoverSpeed);
-			ImGui::Text(u8"魔力の回復する遅延 : %f.0", status.magicRecoverDelayTimer);
-			ImGui::DragFloat(u8"魔力", &status.currentMagic, 0.1f);
-			ImGui::DragFloat(u8"基本の魔力回復速度", &status.magicRecoverSpeed, 0.1f);
-			ImGui::DragFloat(u8"魔力の回復する遅延", &magicRecoverDelay, 0.1f);
-
-			// 防御魔法
-			ImGui::Text(u8"防御魔法の耐久値 : %f.0", status.currentDefenseDurability);
-			ImGui::DragFloat(u8"防御魔法の魔力消費量", &status.defenseMagicCost, 0.1f);
-			ImGui::Separator();
-
-			// クールダウン・ステート情報
-			ImGui::Text(u8"魔法クールダウン: %f", magicCoolDownTimer);
-			ImGui::Separator();
-
-			// 迎撃
-			ImGui::DragFloat(u8"迎撃の感知範囲", &interceptRadius, 0.01f);
 
 			// ホバー中の上下移動
 			if (ImGui::CollapsingHeader(u8"ホバーの上下移動"))
@@ -897,7 +913,7 @@ bool Enemy::UpdateForcedState(float elapsedTime)
 }
 
 // 第2形態に移行するまでの継続ダメージを計算する
-void Enemy::CulcAcclimateDamge(float elapsedTime)
+void Enemy::CalcAcclimateDamge(float elapsedTime)
 {
 	if (canStage2) return;
 	float rate = status.currentHp / status.maxHp;
@@ -1003,4 +1019,18 @@ void Enemy::debugShot(float elapsedTime)
 	{
 		status.isRapidFire = false;
 	}
+
+		MagicSpawnInfo spawnInfo;
+	if (onStarDust)
+	{
+		spawnInfo.position = position;
+		spawnInfo.direction = dir;
+		spawnInfo.owner = this;
+		spawnInfo.target = &player;
+		DirectX::XMFLOAT3 playerPos = player.GetPosition();
+		playerPos.y += 1.2f;
+		spawnInfo.targetPos = playerPos;
+		spawnInfo.holdTime = 3.0f;
+	}
+		starDust.Update(elapsedTime, &magicManager, spawnInfo, starDustConfig, onStarDust);
 }

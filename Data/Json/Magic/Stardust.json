@@ -1,0 +1,20 @@
+{
+    "damage": 5.0,
+    "guardDamage": 5.0,
+    "hitHeight": 1.0,
+    "hitRadius": 1.0,
+    "homingDulation": 4.0,
+    "homingRadius": 1.0,
+    "interval": 0.07999999821186066,
+    "lifeTimer": 7.0,
+    "magicCost": 1.0,
+    "scale": 1.0,
+    "spawnOffsetX": 0.0,
+    "spawnOffsetY": 10.0,
+    "spawnOffsetZ": -2.0,
+    "speed": 25.0,
+    "spreadStrength": 1.5,
+    "starSpace": 3.0,
+    "starSpawnInterval": 0.20000000298023224,
+    "turnSpeed": 90.0
+}

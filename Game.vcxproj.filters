@@ -316,6 +316,9 @@
     <Filter Include="Shader\RadialBlur">
       <UniqueIdentifier>{06b6d4e4-76c4-4ff7-b081-7e587d848f6a}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Source\GamepPlay\Object\Magic\MagicType\Stardust">
+      <UniqueIdentifier>{c3330f43-fb54-4bdf-bab5-3a58edb3f688}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="External\imgui-docking\imconfig.h">
@@ -744,6 +747,9 @@
     <ClInclude Include="Source\System\Shader\RadialBlur\RadialBlur.h">
       <Filter>Source\System\Shader\RadialBlur</Filter>
     </ClInclude>
+    <ClInclude Include="Source\GamePlay\Object\Magic\MagicType\Stardust\Stardust.h">
+      <Filter>Source\GamepPlay\Object\Magic\MagicType\Stardust</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="External\imgui-docking\imgui.cpp">
@@ -1114,6 +1120,9 @@
     </ClCompile>
     <ClCompile Include="Source\System\Shader\RadialBlur\RadialBlur.cpp">
       <Filter>Source\System\Shader\RadialBlur</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\GamePlay\Object\Magic\MagicType\Stardust\Stardust.cpp">
+      <Filter>Source\GamepPlay\Object\Magic\MagicType\Stardust</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>

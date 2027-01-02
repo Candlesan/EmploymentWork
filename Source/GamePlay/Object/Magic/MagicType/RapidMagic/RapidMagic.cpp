@@ -27,7 +27,7 @@ void RapidMagic::Initialize()
 // 魔法を生成
 void RapidMagic::Emit(MagicManager* manager, const MagicSpawnInfo& info, const RapidMagicConfig& config)
 {
-	// ============================ 発射方向＋拡散の値を計算する ================================
+	// 発射方向＋拡散の値を計算する
 	DirectX::XMFLOAT3 startPos = CalcSpawnPosition(currentSpawnIndex, info, config);
 	DirectX::XMVECTOR S = DirectX::XMLoadFloat3(&startPos);
 	DirectX::XMVECTOR T = DirectX::XMLoadFloat3(&info.targetPos);
@@ -48,8 +48,6 @@ void RapidMagic::Emit(MagicManager* manager, const MagicSpawnInfo& info, const R
 
 	aimDir.x += offsetX;
 	aimDir.y += offsetY;
-
-	// ==========================================================================================
 
 	// 弾を生成
 	MagicProjectile* magic = new MagicProjectile(manager, rapidMagic);
@@ -171,8 +169,7 @@ DirectX::XMFLOAT3 RapidMagic::CalcSpawnPosition(int index, const MagicSpawnInfo&
 		config.spawnOffset.z + localOffset.z,
 	};
 
-
-	// ======================== 6か所の発射位置のワールド座標を計算する ===========================
+	// 6か所の発射位置のワールド座標を計算する
 	// 水平方向の前方向
 	float len = sqrtf(info.direction.x * info.direction.x + info.direction.z * info.direction.z);
 	DirectX::XMFLOAT3 forward = { 0.0f, 0.0f, 0.0f };
@@ -191,8 +188,6 @@ DirectX::XMFLOAT3 RapidMagic::CalcSpawnPosition(int index, const MagicSpawnInfo&
 	resultStartPos.x = info.position.x + (right.x * totalOffset.x) + (forward.x * totalOffset.z);
 	resultStartPos.y = info.position.y + totalOffset.y;
 	resultStartPos.z = info.position.z + (right.z * totalOffset.x) + (forward.z * totalOffset.z);
-
-	// ============================================================================================
 
 	return resultStartPos;
 }

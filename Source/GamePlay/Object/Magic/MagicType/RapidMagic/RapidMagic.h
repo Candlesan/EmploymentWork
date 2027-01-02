@@ -1,5 +1,4 @@
 #pragma once
-
 #include "System/UI/EffectEditor/EffectManager/CustomEffectManager.h" 
 
 #include "GamePlay/Object/Magic/MagicManager.h"
@@ -100,7 +99,7 @@ public:
     // ‰Šú‰»
     void Initialize();
 
-    // ”­ËŠÖ”
+    // –‚–@‚ğ¶¬
     void Emit(MagicManager* manager, const MagicSpawnInfo& info, const RapidMagicConfig& config);
 
     // XVˆ—
